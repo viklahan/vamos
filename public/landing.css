@@ -2,6 +2,33 @@
    with a scrubber of the career where a hero picture would go. */
 .t-about{--bg:#f4f2ec;--ink:#121417;--mut:#585d64;--acc:#c8381f;--line:#d8d3c6;--card:#fbfaf6;--disp:'Instrument Serif',Georgia,serif;--body:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
 .lp{padding-top:40px}
+/* Immersive 3D Signal Swarm runway (active only when WebGL + motion are available) */
+.swarm-runway{display:none}
+.replay-btn{display:none}
+#about.swarm-active{padding-top:0;animation:none}
+#about.swarm-active .swarm-runway{display:block;position:relative;height:270vh;background:var(--swarm-bg,#0f1114)}
+#about.swarm-active .swarm-sticky{position:sticky;top:var(--bar-h,57px);height:calc(100vh - var(--bar-h,57px));width:100%;overflow:hidden;background:var(--swarm-bg,#0f1114);cursor:crosshair}
+.swarm-canvas-wrap{position:absolute;inset:0;width:100%;height:100%}
+.swarm-canvas{display:block;width:100%;height:100%}
+.swarm-hud{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:34px 24px 22px;pointer-events:none;color:var(--swarm-ink,#ede9df)}
+.swarm-beat{position:absolute;left:0;right:0;margin:0 auto;width:min(740px,90vw);text-align:center;will-change:transform,opacity}
+.swarm-beat-1{top:clamp(28px,7vh,72px)}
+.swarm-beat-2{bottom:clamp(88px,14vh,136px);opacity:0}
+.swarm-kicker,.swarm-role-line{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--swarm-mut,#9e9a91);margin:0}
+.swarm-signal-line{font-family:var(--disp);font-size:clamp(24px,3.1vw,36px);line-height:1.18;margin:10px auto 0;max-width:22em;color:var(--swarm-ink,#ede9df);text-wrap:balance}
+.swarm-quote{font-family:var(--disp);font-style:italic;font-size:clamp(26px,3.4vw,42px);line-height:1.15;margin:10px auto 0;max-width:19em;color:var(--swarm-ink,#ede9df);text-wrap:balance}
+.swarm-dock{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;border-radius:999px;background:rgba(15,17,20,.88);border:1px solid rgba(237,233,223,.18);color:#ede9df;pointer-events:auto;max-width:min(94vw,620px);white-space:nowrap}
+.swarm-progress-track{display:inline-block;width:64px;height:3px;background:rgba(237,233,223,.2);border-radius:99px;overflow:hidden;flex:none}
+.swarm-progress-track i{display:block;width:100%;height:100%;background:var(--acc);transform-origin:left center;transform:scaleX(0)}
+.swarm-cue{font-family:var(--mono);font-size:12px;color:#b8b3a8;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis}
+.swarm-btn{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#ede9df;background:rgba(237,233,223,.08);border:1px solid rgba(237,233,223,.24);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;white-space:nowrap;flex:none;transition:border-color .18s,background .18s}
+.swarm-btn:hover{border-color:#ede9df;background:rgba(237,233,223,.16)}
+.swarm-btn-primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.swarm-btn-primary:hover{background:#b03019;border-color:#b03019}
+#about.swarm-active .about-body{padding-top:44px;will-change:transform,opacity}
+#about.swarm-active .replay-btn{display:inline-flex;align-items:center;font-family:var(--body);font-weight:600;font-size:15px;color:var(--mut);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;transition:border-color .18s,color .18s}
+#about.swarm-active .replay-btn:hover{border-color:var(--acc);color:var(--ink)}
+#about.swarm-disabled .swarm-runway{display:none}
 .lp .kick{font-family:var(--mono);font-size:13px;color:var(--acc);margin:0 0 10px;font-weight:600}
 .lp .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 56px;align-items:center;padding-bottom:44px;border-bottom:2px solid var(--ink)}
 .lp .rec{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--mut);margin:0}
@@ -82,6 +109,6 @@
 .contact li b{font-family:var(--mono);font-size:12.5px;color:var(--mut);font-weight:500;padding-top:2px}
 .contact .ph{font-family:var(--mono);font-size:12px;background:#fff2a8;color:#3b3300;border-radius:3px;padding:1px 6px}
 .vow{font-family:var(--disp);font-style:italic;font-size:clamp(24px,2.8vw,32px);line-height:1.2;margin:0}
-@media (max-width:860px){.lp .hero,.half,.contact{grid-template-columns:1fr}.career>ol>li{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.track .lane{grid-template-columns:7.5em minmax(0,1fr)}.track .over{left:calc(7.5em + 10px)}}
-@media (prefers-reduced-motion:reduce){.lp .rec i{animation:none}}
-.draftbar{margin:0;padding:8px 16px;background:#fff2a8;color:#3b3300;font:600 13px/1.3 ui-monospace,monospace;text-align:center;border-bottom:1px solid #c9b200}
+@media (max-width:860px){.lp .hero,.half,.contact{grid-template-columns:1fr}.career>ol>li{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.track .lane{grid-template-columns:7.5em minmax(0,1fr)}.track .over{left:calc(7.5em + 10px)}.swarm-dock{gap:8px;padding:7px 10px 7px 12px}.swarm-progress-track{display:none}.swarm-cue{font-size:11.5px}.swarm-btn{min-height:40px;padding:6px 12px}}
+@media (max-width:520px){.swarm-cue{display:none}}
+@media (prefers-reduced-motion:reduce){.lp .rec i{animation:none}#about .swarm-runway{display:none!important}#about.swarm-active .about-body{opacity:1!important;transform:none!important}}

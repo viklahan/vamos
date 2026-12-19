@@ -10,14 +10,6 @@ export interface RenderOptions {
   css: { shared: string; themes: Record<string, string> };
   /** Add data-fact and data-tier to every number that comes from a fact (the desk shows them as dots). */
   marks?: boolean;
-  /** Where the faces come from. Left out, Google Fonts (the desk). A build passes its own self-hosted sheet. */
-  fontsHref?: string;
-  /** More for the head: description, sharing cards, structured data. A build passes it (build.ts). */
-  head?: string;
-  /** The résumé the build made, e.g. "resume.pdf". The landing page offers it and the Résumé row links it. */
-  resume?: string;
-  /** A line across the top of every page, for draft builds. */
-  banner?: string;
 }
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -71,15 +63,15 @@ export class Renderer {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(this.site.title)} · ${esc(this.site.owner)}</title>
-<link rel="stylesheet" href="${esc(this.o.fontsHref || FONTS_LINK)}">
-${this.o.head || ''}${css.shared}
+<link rel="stylesheet" href="${esc(FONTS_LINK)}">
+${css.shared}
 <style>
 ${themes.map(themeRule).join('\n')}
 </style>
 ${this.site.order.map(id => css.themes[id] || '').join('\n')}
 </head>
 <body class="t-about">
-${this.o.banner ? `<p class="draftbar" role="status">${esc(this.o.banner)}</p>\n` : ''}${this.bar()}
+${this.bar()}
 ${this.about()}
 ${this.contents()}
 ${this.site.order.map(id => this.spread(id)).join('\n')}
@@ -257,6 +249,28 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
     const years: number[] = []; for (let y = from; y <= now; y += 2) years.push(y);
     const code = a.elsewhere.find(r => r[0] === 'Code')?.[1];
     return `<section class="sp t-about lp" id="about" data-label="About">
+<div class="swarm-runway" id="swarm-runway" data-owner="${esc(this.site.owner)}" data-line="${esc(a.h2)}" data-kicker="${esc(a.kicker)}" data-role="${esc(a.role)} · ${esc(a.employer)}">
+<div class="swarm-sticky">
+<div class="swarm-canvas-wrap" id="swarm-canvas-wrap" aria-hidden="true"></div>
+<div class="swarm-hud">
+<div class="swarm-beat swarm-beat-1" id="swarm-beat-1">
+<p class="swarm-kicker">${esc(a.kicker)} · ${esc(a.team)}</p>
+<p class="swarm-signal-line">15,000 live devices. 3,000 traced on one site. Move to fracture the signal.</p>
+</div>
+<div class="swarm-beat swarm-beat-2" id="swarm-beat-2">
+<p class="swarm-role-line">${esc(a.role)} · ${esc(a.employer)}</p>
+<p class="swarm-quote">${esc(a.h2)}</p>
+</div>
+<div class="swarm-dock" role="region" aria-label="Intro controls">
+<span class="swarm-progress-track" aria-hidden="true"><i id="swarm-progress-fill"></i></span>
+<span class="swarm-cue" id="swarm-cue">Scroll to resolve</span>
+<button type="button" class="swarm-btn" id="swarm-pulse">Send pulse</button>
+<button type="button" class="swarm-btn swarm-btn-primary" id="swarm-skip">Skip intro</button>
+</div>
+</div>
+</div>
+</div>
+<div class="about-body" id="about-body">
 <div class="wrap">
 <div class="hero">
 <div class="hi">
@@ -266,7 +280,7 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
 <p class="say">${esc(a.h2)}</p>
 <p class="lede">${esc(a.lede)}</p>
 <p class="where">${esc(a.location)} · ${esc(a.team)}</p>
-<div class="cta"><a class="go" href="#contents">See the work</a>${this.o.resume ? `<a href="${esc(this.o.resume)}">Résumé${/\.pdf$/i.test(this.o.resume) ? ' (PDF)' : ''}</a>` : ''}${code ? `<a href="${esc(code)}">GitHub</a>` : ''}<a href="#career">Career</a></div>
+<div class="cta"><a class="go" href="#contents">See the work</a>${code ? `<a href="${esc(code)}">GitHub</a>` : ''}<a href="#career">Career</a><button type="button" class="replay-btn" id="swarm-replay">Replay intro</button></div>
 </div>
 <figure class="scrub">
 <figcaption><span>Career</span><span>${from} to now</span></figcaption>
@@ -302,9 +316,10 @@ ${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
 <div class="contact">
 <div>
 <p class="kick">Elsewhere</p>
-<ul>${a.elsewhere.map(([label, addr, tier, ph, after]) => `<li><b>${esc(label)}</b><span>${tier === 'BUILD' && this.o.resume ? `<a href="${esc(this.o.resume)}">${esc(this.o.resume)}</a>${esc(after)}` : addr ? `<a href="${esc(/^[^@\s:/]+@[^@\s/]+$/.test(addr) ? 'mailto:' + addr : addr)}">${esc(addr.replace(/^https?:\/\/|^mailto:/, ''))}</a>` : `<span class="ph">${esc(ph)}</span>${esc(after)}`}</span></li>`).join('')}</ul>
+<ul>${a.elsewhere.map(([label, addr, , ph, after]) => `<li><b>${esc(label)}</b><span>${addr ? `<a href="${esc(addr)}">${esc(addr.replace(/^https?:\/\//, ''))}</a>` : `<span class="ph">${esc(ph)}</span>${esc(after)}`}</span></li>`).join('')}</ul>
 </div>
 <p class="vow">${esc(a.vow || 'Every number on this site names its source. A claim is either observed, or it isn’t made.')}</p>
+</div>
 </div>
 </div>
 </section>`;
@@ -343,7 +358,8 @@ ${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
 </script>
 <script>
 ${CHARTS.replace('__SERIES__', JSON.stringify(series).replace(/</g, '\\u003c'))}
-</script>`;
+</script>
+<script type="module" src="/public/about-swarm.js"></script>`;
   }
 }
 
