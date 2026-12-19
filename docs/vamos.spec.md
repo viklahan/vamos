@@ -255,7 +255,7 @@ site is served from is still open (9).
    the golden file: the two spreads in the preview must match it), the check and its list.
 2. Editing: inspector, palette, themes, uploads, reorder, undo, autosave, the git and mcp pullers, the
    inbox. Done, see 12. The resized WebP copies of uploads (2.5) are made by the build, in slice 3.
-3. Build and publish: dist/, self-hosted fonts, résumé PDF, the pull request.
+3. Build and publish: dist/, self-hosted fonts, résumé PDF, the pull request. Done, see 13.
 
 
 8. NOT IN V1
@@ -270,7 +270,8 @@ site is served from is still open (9).
 
 - Where the public site lives (a domain or subdomain, and what serves it). The build does not depend on it.
 - The vamos repository: V creates it. Slice 1 starts once it exists and V says go.
-- playwright-core for the résumé PDF (0).
+- playwright-core for the résumé PDF (0): no longer needed. Slice 3 prints with Edge or Chrome already on the
+  machine (13).
 - The four spreads not in the preview (DONUT, Quiet Shelf, GoonerGraphics, MeadowBee) come over from the
   sample in slice 1, with their facts as LEADs until their repositories are read.
 
@@ -337,3 +338,34 @@ About page, stylish and rich enough that recruiters want to go through it.
     no longer has those files, so the file mix is left as a LEAD, not refreshed, until V chooses.
   - GoonerGraphics: viklahan/goonergraphics added as a source (none of its facts is a repository count).
   - DONUT (private) and Onvify (no repository found) are not read yet.
+
+
+13. SLICE 3, AS BUILT (19 Dec 2026)
+
+- npm run site builds dist/; npm run site:draft builds drafts/site/ whatever holds (a banner on every page,
+  noindex, never published); npm run publish builds and opens the pull request (6.3); --dry-run prints it instead.
+  The desk's Publish… builds either and serves them at /built/site/ and /built/draft/.
+- The check now also reads a spread header's kicker, dek, contents line, status and tags for numbers (Quiet Shelf's
+  "Five free tools" was not read before).
+- Build order: check (refuse on any hold) → stylesheets → faces → pictures → résumé → site rendered with marks →
+  trace → marks stripped → written. Everything goes to .cache/stage-* first and replaces dist/ only when whole.
+- The trace (6.2): every element with a fact mark must name a fact that passes, and every place a fact's value is
+  shown (facts grids, charts, profile bars, file mixes, landing numbers) must carry a mark. Numbers in prose are
+  held by the prose check (1.2), not by the trace.
+- Faces (2.3): fetched once from Google Fonts with a current Chrome's user agent, Latin and Latin Extended blocks
+  only, kept in .cache/fonts/; each family's OFL.txt from github.com/google/fonts is kept with them and written to
+  dist/fonts/LICENSES.txt. All thirteen families Vamos offers are OFL (checked 19 Dec 2026).
+- Résumé: resume.ts, Letter paper. A project's "resume" field (fact keys) picks its numbers; otherwise the first
+  three of its facts grid that are OBSERVED or DERIVED, numeric and not held. Each project card names its sources,
+  a worked-out fact speaking for the fact it rests on.
+- PDF: browser.ts finds Edge or Chrome (VAMOS_BROWSER first; on Windows Edge first) and runs it headless with a
+  temporary profile: --print-to-pdf, no header or footer. No dependency added. With no browser, or if printing
+  fails, the site links resume.html and the build says why. Not yet run against a real browser: the cloud machine
+  that built slice 3 could not download one, so the tests use a stand-in script.
+- Head: description, Open Graph and schema.org Person (name, role, employer, place, links). site.json "url"
+  (https) adds the canonical address and puts the site on the résumé; still open (9).
+- Publish commits content/, img/ and inbox/ (inbox/ added: confirming or dismissing a proposal changes it). The
+  branch is site/<date>, or site/<date>-2 and on if taken locally or on origin. It refuses when nothing in those
+  folders changed.
+- Not done: the 1600 and 800 px WebP copies of pictures (2.5). They need an image tool, and the only one on hand
+  without a new dependency is the browser, which could not be tested here. Pictures are copied as stored.

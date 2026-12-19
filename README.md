@@ -14,6 +14,9 @@ name its source. The full design is in [docs/vamos.spec.md](docs/vamos.spec.md).
 npm install
 npm run vamos      # the desk on http://localhost:3000/ (PORT and HOST change it)
 npm run check      # the covenant check in the terminal; exits 1 while anything is held back
+npm run site:draft # the site and résumé as they stand, into drafts/site/, with a draft banner; never public
+npm run site       # the public site and résumé into dist/; refuses while anything is held back
+npm run publish    # build, then a branch site/<date> with content/, img/ and inbox/, pushed, and a pull request
 npm test
 ```
 
@@ -41,4 +44,26 @@ others on your network).
   dismiss proposals from chat waiting in `inbox/`.
 - Pictures: drop them onto a gallery, picture, matrix or header, or choose a file. They go to `img/<project>/`.
 
-What it does not do yet: build the site and résumé and open the pull request (slice 3).
+## Build and publish (slice 3)
+
+- **The build** checks first and refuses while anything holds back publish. It then renders the site with a mark on
+  every number that comes from a fact, traces each mark to a fact that passes (and fails if a number shows with
+  no mark), takes the marks off and writes `dist/`: `index.html` (About first), `css/`, `img/` (only the pictures
+  the site shows), `fonts/` and the résumé. A failed build leaves the old `dist/` as it was.
+- **Faces are self-hosted.** The first build fetches the faces the site uses from Google Fonts (Latin and Latin
+  Extended only) and keeps them in `.cache/fonts/`, with each face's licence (all SIL Open Font License) in
+  `dist/fonts/LICENSES.txt`. The public site asks no font host.
+- **The résumé** (`resume.html`, Letter paper) is made from the same data: About, the landing numbers, the career,
+  the field story, the skills and each project with up to three of its numbers and their source. It never shows
+  a number that holds back publish, even in a draft. A project's `resume` field picks its numbers; left out, the
+  first that pass from its facts grid. `resume.pdf` is printed by **Edge or Chrome already on your machine**,
+  headless and with a throwaway profile, so Vamos adds no dependency. `VAMOS_BROWSER` names a browser by path.
+  With none found, the site links `resume.html` instead and the build says so.
+- **Recruiter extras** in the head: a description, sharing card tags and schema.org Person data. Set `url` in
+  `site.json` once hosting is settled to add the canonical address.
+- **Publish** builds again, then, with your own git and gh: a new branch `site/<date>`, a commit of `content/`,
+  `img/` and `inbox/` only, a push, and a pull request into main listing what changed and the check's result.
+  It stops there; merging and deploying are yours. `npm run publish -- --dry-run` changes nothing and prints the
+  pull request it would open. After publishing you are on the new branch; once it is merged,
+  `git switch main && git pull`.
+- In the desk, **Publish…** now builds a draft or the site and opens it at `/built/draft/` or `/built/site/`.
