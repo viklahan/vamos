@@ -1,0 +1,337 @@
+{
+  "vamos": 1,
+  "id": "donut",
+  "name": "DONUT",
+  "kicker": "Edge AI · Video analytics",
+  "dek": "Watches camera streams, detects what is in frame, and raises alerts. All inference runs on one small edge computer, so a frame costs nothing to analyze.",
+  "toc": "Camera analytics that runs its own inference on one small edge computer.",
+  "status": "Running",
+  "tags": [
+    "v2 planned",
+    "2026"
+  ],
+  "theme": {
+    "cls": "t-donut",
+    "bg": "#17120f",
+    "ink": "#f6ece2",
+    "mut": "#b9a99c",
+    "acc": "#ff9ec0",
+    "line": "#3d312a",
+    "card": "#211a16",
+    "disp": "Epilogue",
+    "body": "Epilogue",
+    "mono": "JetBrains Mono",
+    "dark": true
+  },
+  "sources": [],
+  "facts": {
+    "pipelineStages": {
+      "l": "Pipeline stages",
+      "v": 5,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "services": {
+      "l": "Services",
+      "v": 3,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "apiResources": {
+      "l": "API resources",
+      "v": 5,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "cloudInferenceCost": {
+      "l": "Cloud inference cost",
+      "v": "$0",
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "don1",
+      "t": "header"
+    },
+    {
+      "id": "don2",
+      "t": "intro",
+      "h": "What it does",
+      "paras": [
+        "An analyzer pulls frames from a live stream, runs object detection on the GPU, and posts each detection to a local API. The API stores it and serves cameras, detections, alerts with acknowledgement, and stats to a dashboard.",
+        "The first version sent frames to a paid cloud vision API. I replaced that with a local model compiled for the device's GPU. Same pipeline, no per-frame bill."
+      ],
+      "stackH": "Stack",
+      "stack": [
+        [
+          "Model",
+          "YOLO11n, exported to a TensorRT engine"
+        ],
+        [
+          "Vision",
+          "Ultralytics, OpenCV, PyTorch with CUDA"
+        ],
+        [
+          "API",
+          "FastAPI, SQLAlchemy, pydantic, uvicorn"
+        ],
+        [
+          "Data",
+          "PostgreSQL"
+        ],
+        [
+          "Dashboard",
+          "React 19"
+        ],
+        [
+          "Runtime",
+          "Jetson Orin Nano, systemd units"
+        ]
+      ],
+      "pull": "Stream in, detections out, nothing leaves the box.",
+      "plan": {
+        "h": "Built vs planned",
+        "text": "Built: the single-box pipeline below, managed as system services that survive a reboot. Planned: the same parts as workloads on a small Kubernetes cluster, with agents that operate the system."
+      }
+    },
+    {
+      "id": "don3",
+      "t": "flow",
+      "h": "Architecture, as built",
+      "steps": [
+        [
+          "Camera stream",
+          "HLS video over the network"
+        ],
+        [
+          "Edge analyzer",
+          "Frame capture, YOLO11n on the GPU through TensorRT",
+          1
+        ],
+        [
+          "REST API",
+          "Key-authenticated. Cameras, detections, alerts, stats, health"
+        ],
+        [
+          "PostgreSQL",
+          "Detections and alert state"
+        ],
+        [
+          "Dashboard",
+          "Cameras, detections, alert acknowledgement"
+        ]
+      ],
+      "pipe": true,
+      "note": "Analyzer, API and dashboard each run as their own service on the same device. The analyzer talks to the API over HTTP, so any stage can move to another machine without a rewrite."
+    },
+    {
+      "id": "don4",
+      "t": "arch",
+      "h": "Where every part lives",
+      "lanes": [
+        [
+          "Source",
+          "Outside the box",
+          0,
+          [
+            [
+              "Camera stream",
+              "HLS over the network"
+            ]
+          ]
+        ],
+        [
+          "Inference",
+          "GPU on the device",
+          0,
+          [
+            [
+              "Frame capture",
+              "OpenCV pulls frames from the stream"
+            ],
+            [
+              "YOLO11n engine",
+              "TensorRT build of the model, run on the GPU",
+              1
+            ],
+            [
+              "Poster",
+              "Sends each detection to the API over HTTP"
+            ]
+          ]
+        ],
+        [
+          "API",
+          "FastAPI",
+          0,
+          [
+            [
+              "Endpoints",
+              "health, cameras, detections, alerts, stats",
+              1
+            ],
+            [
+              "Key check",
+              "Every route but health needs an API key"
+            ]
+          ]
+        ],
+        [
+          "Data",
+          "PostgreSQL",
+          0,
+          [
+            [
+              "Camera",
+              "Registered streams"
+            ],
+            [
+              "Detection",
+              "What was seen, and when"
+            ],
+            [
+              "Alert",
+              "Raised, then acknowledged"
+            ],
+            [
+              "APIKey, WebhookConfig",
+              "Access and outbound hooks"
+            ]
+          ]
+        ],
+        [
+          "Dashboard",
+          "React 19",
+          0,
+          [
+            [
+              "Operator view",
+              "Cameras, detections, alert acknowledgement"
+            ]
+          ]
+        ],
+        [
+          "Runtime",
+          "systemd today",
+          0,
+          [
+            [
+              "Three services",
+              "Analyzer, API and dashboard restart on boot"
+            ]
+          ]
+        ],
+        [
+          "Planned",
+          "Not built yet",
+          1,
+          [
+            [
+              "Kubernetes",
+              "Analyzer per camera as a pod; API and database as cluster services"
+            ],
+            [
+              "Agents",
+              "Add cameras, tune thresholds, triage alerts"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "don5",
+      "t": "stackfull",
+      "h": "Stack, in full",
+      "groups": [
+        [
+          "Vision",
+          [
+            "YOLO11n",
+            "Ultralytics",
+            "TensorRT",
+            "PyTorch with CUDA",
+            "OpenCV"
+          ]
+        ],
+        [
+          "API",
+          [
+            "FastAPI 0.162",
+            "SQLAlchemy 2",
+            "pydantic 2",
+            "uvicorn"
+          ]
+        ],
+        [
+          "Data",
+          [
+            "PostgreSQL"
+          ]
+        ],
+        [
+          "Front end",
+          [
+            "React 19"
+          ]
+        ],
+        [
+          "Runtime",
+          [
+            "Jetson Orin Nano",
+            "systemd"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "don6",
+      "t": "stats",
+      "left": [
+        {
+          "k": "list",
+          "h": "Where each stage runs",
+          "rows": [
+            [
+              "Today",
+              "Five stages, one device, three long-running services"
+            ],
+            [
+              "Next",
+              "Analyzer per camera as a pod; API and database as cluster services"
+            ],
+            [
+              "Later",
+              "Agents that add cameras, tune thresholds and triage alerts"
+            ]
+          ]
+        }
+      ],
+      "facts": [
+        "pipelineStages",
+        "services",
+        "apiResources",
+        "cloudInferenceCost"
+      ]
+    },
+    {
+      "id": "don7",
+      "t": "links",
+      "items": []
+    }
+  ],
+  "tocStatus": "Running · v2 planned"
+}

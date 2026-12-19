@@ -26,7 +26,11 @@ files are in /mnt/project-files/vamos/preview/.
     this is enough);
   - playwright-core with a local Chromium, for the résumé PDF only (slice 3). This one needs V's yes.
   - git and gh, for the pullers and the pull request.
-- Command: npm run vamos. It takes the first free port from 8120 up and prints the address. (Port is my call.)
+- Command: npm run vamos. It takes the first free port from PORT up (3000 unless set) on HOST (0.0.0.0 unless
+  set) and prints the address. (V changed this from 127.0.0.1:8120 on 19 Dec 2026, commit a1f1ae1.) Because it
+  can listen beyond this machine, the desk takes changes only from this machine, only from its own page (a
+  header the page sends, and no other site's origin), unless VAMOS_EDIT_FROM_ANYWHERE=1 is set. Reading is open
+  to whoever can reach the port.
 
 
 1. THE COVENANT
@@ -169,9 +173,15 @@ the About page and the other four as stubs.
     your word; the facts the block shows, each with value, tier, source, where, read date and its issues.
   - Theme: six colours, three faces, and the contrast of ink on ground.
   - Sources: the project's sources, "Re-read sources now", the change table after a re-read, every fact.
-- Undo: every change, Ctrl or Cmd+Z. Autosave to drafts/ after each change (the preview keeps it in the
-  browser instead).
-- Keyboard: every control is a button or a field; Enter selects a focused block; Escape closes a menu.
+- Undo: every change, Ctrl or Cmd+Z, for as long as the desk is open (typing in one field counts as one
+  change). Every change is saved to content/ at once (typing waits for a pause), after the server's own check
+  of the whole content; a save that would leave content/ with problems is refused with the reasons. Each file a
+  save replaces is kept in drafts/history/ (the last 200), so nothing is lost past the desk's own undo.
+  (Changed from "autosave to drafts/": git already shows what changed in content/, and publish commits it.)
+- Keyboard: every control is a button or a field; Escape closes the publish list. (Built: the spread is the
+  real site in a frame, so blocks are chosen by clicking; Enter on a block is not there yet.)
+- As built in slice 2, the middle is the server's own render of the site in a frame, so the site's
+  narrow-screen rules apply at the middle column's width without container queries.
 
 
 5. THE PULLERS
@@ -186,15 +196,22 @@ value.
 - git.perDay: git log --format=%as on the branch, counted per day. Author dates in the author's own zone.
   VERIFIED 2026-12-19: this reproduces the sample's beuk series day for day through 16 Dec 2026. Committer
   dates (%cs) do not (they differ on 31 Oct, 1, 2 and 5 Nov, among others).
-- git.commits: the sum of git.perDay. git.busiest: its largest day.
-- git.fileMix: git ls-files, counted by extension, vendor/, node_modules/, dist/ and build/ left out,
+- Commits and the busiest day are DERIVED facts with a rule (src.calc: sum, max), worked out again whenever
+  the series changes, rather than pullers of their own. The rules: sum, max, count, days (first day of a series
+  to its read date, both counted) and mix:A+B (kinds in a file mix). A derived fact that disagrees with its
+  rule holds back publish.
+- git.fileMix: git ls-tree -r at the commit, counted by extension (as built; the cache is a bare clone), keeping
+  the kinds the fact already shows (V's pick) or the eight largest, vendor/, node_modules/, dist/ and build/ left out,
   images and fonts left out. VERIFIED 2026-12-19 on beuk main@be80d06: TypeScript 899, Markdown 435,
   JSON 356, TSX 210, HTML 179, MJS 75, CSS 46, SQL 35. The sample (read 18 Dec) had Markdown 436 and MJS 77,
   so the counts move with the repo, as they should.
 - git.stack: package.json dependencies, requirements.txt or pyproject.toml, Dockerfile FROM lines and
   docker-compose service images. Offered as stack chips, each with its file as source. V picks which show.
-- Test counts: only from a test run log or a CI run (its id is the source). A count of test files needs its
-  glob recorded in "how". Without either, the fact stays a LEAD.
+- git.count: the number of files matching src.glob (e.g. migrations/*.sql, **/*.test.{ts,tsx}). The glob
+  goes into the fact's "how". This is how a count of test files is read.
+- Test counts passing: only from a test run log or a CI run (its id is the source). Without one, the fact
+  stays a LEAD.
+- A repository source may pin a commit (src.at): every git puller then reads that commit, not the branch.
 
 5.2 help (README and help files)
 - Reads README.md and docs/ or help/ in the repository at the same commit.
@@ -205,6 +222,9 @@ value.
 - For a project with an MCP server, the tool list is read with tools/list. The tool count and names become
   facts with source "MCP server, tool list".
 - Read 2026-12-19: the Beuk server lists 11 tools, the same 11 names the sample shows.
+- As built: mcp.tools fills the count from tools/list over streamable HTTP (JSON or event-stream answers,
+  paged). The server address is the source's ref; it must be https (or http on this machine). A token, when
+  the server wants one, comes from VAMOS_MCP_TOKEN. The names are offered beside the MCP block.
 
 5.4 chat
 - Through the inbox only (2.6).
@@ -234,7 +254,7 @@ site is served from is still open (9).
 1. Read-only: load content/, render the contents page and spreads exactly as the sample does (the sample is
    the golden file: the two spreads in the preview must match it), the check and its list.
 2. Editing: inspector, palette, themes, uploads, reorder, undo, autosave, the git and mcp pullers, the
-   inbox.
+   inbox. Done, see 12. The resized WebP copies of uploads (2.5) are made by the build, in slice 3.
 3. Build and publish: dist/, self-hosted fonts, résumé PDF, the pull request.
 
 
@@ -285,3 +305,35 @@ About page, stylish and rich enough that recruiters want to go through it.
   off the list.
 - The contents page and the six spreads are still held to the Catalog sample word for word. About no longer is;
   its test checks that every About line the sample had is still there, apart from the old three-line career.
+
+
+12. SLICE 2, AS BUILT (19 Dec 2026)
+
+- The desk writes. Routes, all refused unless the request comes from this machine and the desk page (0):
+  PUT /api/project/<id>, PUT /api/site, POST /api/project (a new project, outside the contents order until
+  added), POST /api/picture?project=&name= (the picture as sent, into img/<project>/, never over another file;
+  SVG with script refused; pictures are served with a sandboxing policy), POST /api/pull/<id> (re-read),
+  POST /api/inbox/<id>/confirm and /dismiss.
+- Typing over a value (spec 2.3) is enforced by the server, not only the page: a value that changes while its
+  tier and source stay the same becomes "your word", read today, with the old value and source in the note,
+  and loses its puller, so a re-read never writes over it.
+- New fields: src.calc (derived rule), src.glob (file count), src.at (pinned commit), a block's origin (where
+  its words came from: a help file at a commit, a confirmed chat line), about.vow (the covenant line at the foot
+  of the landing page; built-in line when empty), and a picture block (one picture, alt text, caption).
+- The inbox (2.6): a proposal may say where it goes once confirmed: "fact" (with fact: key, l, v), "para" (the
+  default: a text block before the links, or an About paragraph) or "vow". Confirmed, it carries the chat as its
+  source; dismissed, the file is deleted.
+- tests/fixtures/catalog/ keeps the content as imported from the sample: the render tests hold that to the
+  sample word for word, while content/ itself moves as the pullers read fresh numbers.
+- First reads, 19 Dec 2026 (in content/):
+  - beuk, main@be80d06: 2,669 commits (sample 2,664), Markdown 435 and MJS 75 (sample 436, 77); 593 test files
+    (**/*.test.{ts,tsx,mjs,js}); 35 SQL migrations (migrations/*.sql); 40 route modules (src/routes/*.ts);
+    11 MCP tools, read through Claude's Beuk connector. Still held: server tests passing (needs a run) and
+    import formats: the spread says seven, and the README at be80d06 lists eight (Word, OpenDocument, web page,
+    Markdown, plain text, RTF, PDF, EPUB). That one is V's to settle.
+  - MeadowBee, viklahan/meadowbee main@d888107: the sample’s series matches through 17 Dec; 35 commits now.
+  - Quiet Shelf, viklahan/quietshelf main@a9f868e: the sample's series matches through 21 Aug; 133 commits.
+    The sample's file mix matches the tree at 2de1f59 (7 Dec 2026) exactly, but main was rebuilt on 18 Dec and
+    no longer has those files, so the file mix is left as a LEAD, not refreshed, until V chooses.
+  - GoonerGraphics: viklahan/goonergraphics added as a source (none of its facts is a repository count).
+  - DONUT (private) and Onvify (no repository found) are not read yet.

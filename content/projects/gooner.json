@@ -23,7 +23,12 @@
     "mono": "IBM Plex Mono",
     "dark": true
   },
-  "sources": [],
+  "sources": [
+    {
+      "k": "repo",
+      "ref": "viklahan/goonergraphics main"
+    }
+  ],
   "facts": {
     "flyerKinds": {
       "l": "Flyer kinds",

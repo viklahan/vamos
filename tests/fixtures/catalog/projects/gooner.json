@@ -1,0 +1,406 @@
+{
+  "vamos": 1,
+  "id": "gooner",
+  "name": "GoonerGraphics",
+  "kicker": "Fan tool · MCP server",
+  "dek": "Ask an assistant for tonight's lineup card or the league table and get a finished flyer back. An unofficial fan tool with no club marks in it.",
+  "toc": "Matchday flyers and live football stats, asked for in plain words.",
+  "status": "In build",
+  "tags": [
+    "gunners.studio",
+    "2026"
+  ],
+  "theme": {
+    "cls": "t-gooner",
+    "bg": "#a50f1c",
+    "ink": "#fff6e6",
+    "mut": "#f6d3c8",
+    "acc": "#ffd166",
+    "line": "#c9434c",
+    "card": "#8c0c17",
+    "disp": "Archivo",
+    "body": "Archivo",
+    "mono": "IBM Plex Mono",
+    "dark": true
+  },
+  "sources": [],
+  "facts": {
+    "flyerKinds": {
+      "l": "Flyer kinds",
+      "v": 5,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "designs": {
+      "l": "Designs",
+      "v": 7,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "sizes": {
+      "l": "Sizes",
+      "v": 3,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "mcpTools": {
+      "l": "MCP tools",
+      "v": 8,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "dataProviders": {
+      "l": "Data providers",
+      "v": 5,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "testsPassing": {
+      "l": "Tests passing",
+      "v": 135,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "goo1",
+      "t": "header"
+    },
+    {
+      "id": "goo2",
+      "t": "intro",
+      "h": "What it does",
+      "paras": [
+        "The server exposes football stats and a render engine as tools an AI assistant can call. Flyer types: matchday announcement, lineup, full-time result, league table and player stat card.",
+        "Free data sources each refuse something. So every capability has its own ordered list of providers. When one refuses, the server remembers the refusal for a day and moves to the next. The engine is club-agnostic. Version one ships with one club's fan themes."
+      ],
+      "stackH": "Stack",
+      "stack": [
+        [
+          "Server",
+          "Python 3.12, MCP SDK, pydantic"
+        ],
+        [
+          "Data",
+          "httpx clients, five providers, cache with expiry"
+        ],
+        [
+          "Render",
+          "Jinja2 templates to HTML, Playwright to PNG"
+        ],
+        [
+          "Config",
+          "One YAML file per club"
+        ],
+        [
+          "Ship",
+          "Docker image, Compose files per host"
+        ]
+      ],
+      "pull": "Five flyers. Seven designs. Live numbers."
+    },
+    {
+      "id": "goo3",
+      "t": "arch",
+      "h": "Architecture: five layers",
+      "lanes": [
+        [
+          "Assistant",
+          "Any MCP client",
+          0,
+          [
+            [
+              "Tool call",
+              "Plain words in, a tool name and arguments out"
+            ]
+          ]
+        ],
+        [
+          "Server",
+          "Python 3.12",
+          0,
+          [
+            [
+              "MCP server",
+              "Eight tools, over stdio or HTTP",
+              1
+            ],
+            [
+              "Stats service",
+              "Turns provider payloads into one answer shape"
+            ],
+            [
+              "Budget",
+              "Caps upstream requests"
+            ],
+            [
+              "Cache",
+              "Answers kept with a lifetime per kind"
+            ],
+            [
+              "Database",
+              "Remembered refusals survive a restart"
+            ]
+          ]
+        ],
+        [
+          "Providers",
+          "Five, in a waterfall",
+          0,
+          [
+            [
+              "Waterfall",
+              "An ordered list per capability, from one YAML file",
+              1
+            ],
+            [
+              "Sources",
+              "API-Football, API-Ninjas, TheSportsDB, football-data.org, SportAPI"
+            ]
+          ]
+        ],
+        [
+          "Render",
+          "HTML to PNG",
+          0,
+          [
+            [
+              "Templates",
+              "Five flyer kinds in Jinja2"
+            ],
+            [
+              "Designs",
+              "Seven themes, two files each"
+            ],
+            [
+              "Headless browser",
+              "Playwright draws the page offline, fonts inlined"
+            ],
+            [
+              "Fonts",
+              "Archivo, Anton, Alfa Slab One, all open licence"
+            ]
+          ]
+        ],
+        [
+          "Output",
+          "What comes back",
+          0,
+          [
+            [
+              "PNG and notes",
+              "The flyer plus where its numbers came from"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "goo4",
+      "t": "stackfull",
+      "h": "Stack, in full",
+      "groups": [
+        [
+          "Server",
+          [
+            "Python 3.12",
+            "MCP SDK",
+            "pydantic",
+            "httpx",
+            "PyYAML"
+          ]
+        ],
+        [
+          "Render",
+          [
+            "Jinja2",
+            "Playwright",
+            "Chromium"
+          ]
+        ],
+        [
+          "Ship",
+          [
+            "Docker",
+            "Compose"
+          ]
+        ],
+        [
+          "Test",
+          [
+            "pytest",
+            "Recorded API payloads"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "goo5",
+      "t": "mcp",
+      "h": "Works inside an AI assistant · MCP",
+      "say": "“Make tonight’s lineup card in the ticket design, story size.”",
+      "intro": "Eight tools: seven answer with live data, one draws. Every answer carries notes on where its numbers came from.",
+      "tools": [
+        [
+          "get_next_fixture",
+          "Next match, opponent, kick-off, venue"
+        ],
+        [
+          "get_fixtures",
+          "Season fixtures and results"
+        ],
+        [
+          "get_table",
+          "Current league table"
+        ],
+        [
+          "get_h2h",
+          "Recent meetings with an opponent"
+        ],
+        [
+          "get_lineup",
+          "Starting XI, substitutes, formation"
+        ],
+        [
+          "get_match",
+          "Score and events for a match"
+        ],
+        [
+          "get_player_stats",
+          "Season totals for a player"
+        ],
+        [
+          "render_flyer",
+          "Kind, design and size in, PNG out"
+        ]
+      ]
+    },
+    {
+      "id": "goo6",
+      "t": "gallery",
+      "h": "Seven designs, rendered",
+      "items": [
+        {
+          "src": "img/gg-ticket.jpg",
+          "alt": "Matchday flyer in the ticket design",
+          "cap": "Matchday · ticket",
+          "w": 432,
+          "h": 540
+        },
+        {
+          "src": "img/gg-chalkboard.jpg",
+          "alt": "Lineup flyer in the chalkboard design",
+          "cap": "Lineup · chalkboard",
+          "w": 432,
+          "h": 540
+        },
+        {
+          "src": "img/gg-backpage.jpg",
+          "alt": "Result flyer in the backpage design",
+          "cap": "Result · backpage",
+          "w": 432,
+          "h": 540
+        },
+        {
+          "src": "img/gg-floodlight.jpg",
+          "alt": "Player flyer in the floodlight design",
+          "cap": "Player · floodlight",
+          "w": 432,
+          "h": 540
+        },
+        {
+          "src": "img/gg-pitch.jpg",
+          "alt": "Table flyer in the pitch design",
+          "cap": "Table · pitch",
+          "w": 432,
+          "h": 540
+        },
+        {
+          "src": "img/gg-sash.jpg",
+          "alt": "Matchday flyer in the sash design",
+          "cap": "Matchday · sash",
+          "w": 432,
+          "h": 540
+        },
+        {
+          "src": "img/gg-scarf.jpg",
+          "alt": "Lineup flyer in the scarf design",
+          "cap": "Lineup · scarf",
+          "w": 432,
+          "h": 540
+        }
+      ],
+      "note": "Drawn by the project’s own render engine from match data recorded on 12 Nov 2026. No club marks, no photos, no outside images."
+    },
+    {
+      "id": "goo7",
+      "t": "matrix",
+      "h": "Render matrix: all 105 combinations",
+      "cols": [
+        "matchday",
+        "lineup",
+        "result",
+        "table",
+        "player"
+      ],
+      "rows": [
+        "scarf",
+        "pitch",
+        "floodlight",
+        "ticket",
+        "chalkboard",
+        "backpage",
+        "sash"
+      ],
+      "src": "img/gg-matrix.jpg",
+      "alt": "A grid of 105 small flyers: seven designs down, five kinds across, each in square, portrait and story size",
+      "iw": 1244,
+      "ih": 993,
+      "note": "Seven designs down, five flyer kinds across, each in 1:1, 4:5 and 9:16. Every tile is a real render."
+    },
+    {
+      "id": "goo8",
+      "t": "stats",
+      "left": [
+        {
+          "k": "heading",
+          "h": "By the numbers",
+          "note": "Test count is a snapshot of 12 Nov 2026."
+        }
+      ],
+      "facts": [
+        "flyerKinds",
+        "designs",
+        "sizes",
+        "mcpTools",
+        "dataProviders",
+        "testsPassing"
+      ]
+    },
+    {
+      "id": "goo9",
+      "t": "links",
+      "items": []
+    }
+  ],
+  "title": "Gooner Graphics"
+}

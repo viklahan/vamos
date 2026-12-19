@@ -1,0 +1,447 @@
+{
+  "vamos": 1,
+  "id": "onvify",
+  "name": "Onvify",
+  "kicker": "SaaS · Test tooling",
+  "dek": "Tells a camera maker whether a device is ready for ONVIF conformance, and what to fix, before they pay for membership and a test lab.",
+  "toc": "Conformance readiness for cameras, before the certification bill arrives.",
+  "status": "Pre-production",
+  "tags": [
+    "2026",
+    "Solo build"
+  ],
+  "theme": {
+    "cls": "t-onvify",
+    "bg": "#FBFAF7",
+    "ink": "#15241F",
+    "mut": "#4c5b55",
+    "acc": "#0C6B58",
+    "line": "#d9ddd6",
+    "card": "#ffffff",
+    "disp": "Bitter",
+    "body": "Lato",
+    "mono": "IBM Plex Mono"
+  },
+  "sources": [],
+  "facts": {
+    "profileS": {
+      "l": "Profile S",
+      "v": "49 of 126",
+      "tier": "LEAD",
+      "src": {
+        "k": "repo",
+        "label": "the probe's profile tables"
+      },
+      "read": "2026-12-18",
+      "note": "The sample does not say which repository or file was read."
+    },
+    "profileT": {
+      "l": "Profile T",
+      "v": "75 of 206",
+      "tier": "LEAD",
+      "src": {
+        "k": "repo",
+        "label": "the probe's profile tables"
+      },
+      "read": "2026-12-18",
+      "note": "The sample does not say which repository or file was read."
+    },
+    "profileG": {
+      "l": "Profile G",
+      "v": "48 of 133",
+      "tier": "LEAD",
+      "src": {
+        "k": "repo",
+        "label": "the probe's profile tables"
+      },
+      "read": "2026-12-18",
+      "note": "The sample does not say which repository or file was read."
+    },
+    "profileM": {
+      "l": "Profile M",
+      "v": "32 of 87",
+      "tier": "LEAD",
+      "src": {
+        "k": "repo",
+        "label": "the probe's profile tables"
+      },
+      "read": "2026-12-18",
+      "note": "The sample does not say which repository or file was read."
+    },
+    "commitsPerMonth": {
+      "l": "Commits per month",
+      "v": "May:12 Jun:7 Jul:0 Aug:0 Sep:0 Oct:0 Nov:5",
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "profileMTestCases": {
+      "l": "Profile M test cases",
+      "v": 82,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "gates": {
+      "l": "Gates",
+      "v": 11,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "requirementRows": {
+      "l": "Requirement rows",
+      "v": 552,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "runnableToday": {
+      "l": "Runnable today",
+      "v": 204,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "officialCasesCrossReferenced": {
+      "l": "Official cases cross-referenced",
+      "v": 1403,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "testSpecifications": {
+      "l": "Test specifications",
+      "v": 25,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "probeUnitTests": {
+      "l": "Probe unit tests",
+      "v": 97,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "mcpTools": {
+      "l": "MCP tools",
+      "v": 6,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "onv1",
+      "t": "header"
+    },
+    {
+      "id": "onv2",
+      "t": "intro",
+      "h": "What it does",
+      "paras": [
+        "A small probe runs on the same network as the camera and exercises it against the Profile M test inventory. Mandatory cases form a binary gate. Conditional and optional cases produce a readiness score over the cases that apply to that device.",
+        "Each failure gets a three-part diagnosis: the assertion the specification makes, the failure pattern seen on the wire, and a suggested fix. That remediation layer is the product."
+      ],
+      "stackH": "Stack",
+      "stack": [
+        [
+          "App",
+          "Next.js 14, React 18, TypeScript"
+        ],
+        [
+          "UI",
+          "Tailwind, Radix primitives, Recharts"
+        ],
+        [
+          "Data",
+          "Prisma ORM on SQLite, single node today"
+        ],
+        [
+          "Probe",
+          "Python, zeep SOAP client, WS-Discovery, pydantic"
+        ],
+        [
+          "Agents",
+          "MCP server alongside the web app"
+        ],
+        [
+          "Hosting",
+          "AWS for the control plane, an edge box for the probe"
+        ]
+      ],
+      "pull": "One verdict per device, and a reason for every failure.",
+      "verdict": [
+        "BLOCKED",
+        "CONFORMANCE-READY"
+      ],
+      "statesH": "A gate moves through four states",
+      "states": [
+        "Untested",
+        "Incomplete",
+        "Blocked",
+        "Ready"
+      ],
+      "note": "82 Profile M test cases roll up into 11 gates. One blocked mandatory gate blocks the device."
+    },
+    {
+      "id": "onv3",
+      "t": "arch",
+      "h": "Architecture: five layers",
+      "lanes": [
+        [
+          "Device network",
+          "Where the cameras live",
+          0,
+          [
+            [
+              "ONVIF device",
+              "The camera under test. Any make."
+            ],
+            [
+              "WS-Discovery",
+              "Finds devices on the local network"
+            ]
+          ]
+        ],
+        [
+          "Probe",
+          "Python, on an edge box",
+          0,
+          [
+            [
+              "Agent",
+              "Signs in with an agent token, runs cases, reports results and logs",
+              1
+            ],
+            [
+              "Test registry",
+              "The catalogue of cases the probe knows"
+            ],
+            [
+              "Validators",
+              "Core and extended response checks"
+            ],
+            [
+              "Schema check",
+              "Responses against the service WSDLs"
+            ],
+            [
+              "Event probes",
+              "Subscriptions and live events"
+            ],
+            [
+              "Change cases",
+              "Run only when changes to the device are allowed"
+            ]
+          ]
+        ],
+        [
+          "Control plane",
+          "Next.js on AWS",
+          0,
+          [
+            [
+              "API routes",
+              "Fourteen groups: devices, device models, test runs, test results, reports, agent tokens, agent status, agent logs, workspace, auth",
+              1
+            ],
+            [
+              "Verdict engine",
+              "Untested, incomplete, blocked or ready"
+            ],
+            [
+              "Report builder",
+              "Per-device conformance report"
+            ],
+            [
+              "Guards",
+              "Sessions, rate limiting, crypto helpers"
+            ]
+          ]
+        ],
+        [
+          "Data",
+          "Prisma on SQLite",
+          0,
+          [
+            [
+              "Tenancy",
+              "Workspace, User, Session"
+            ],
+            [
+              "Fleet",
+              "DeviceModel, Device"
+            ],
+            [
+              "Runs",
+              "TestRun, TestResult, ConformanceReport"
+            ],
+            [
+              "Agents",
+              "AgentToken, AgentStatus, AgentLog"
+            ]
+          ]
+        ],
+        [
+          "Interfaces",
+          "How people reach it",
+          0,
+          [
+            [
+              "Web app",
+              "Bench, certification, dashboard, devices, fleet, reports, test runs, settings"
+            ],
+            [
+              "MCP server",
+              "Six tools for an AI assistant"
+            ],
+            [
+              "Provision scripts",
+              "Stand up and tear down the cloud host"
+            ]
+          ]
+        ]
+      ],
+      "note": "The probe sits beside the cameras because they are behind NAT. Everything above the probe is ordinary web software."
+    },
+    {
+      "id": "onv4",
+      "t": "stackfull",
+      "h": "Stack, in full",
+      "groups": [
+        [
+          "Web",
+          [
+            "Next.js 14.1",
+            "React 18",
+            "TypeScript",
+            "Tailwind",
+            "Radix UI",
+            "Recharts"
+          ]
+        ],
+        [
+          "Data",
+          [
+            "Prisma 5",
+            "SQLite"
+          ]
+        ],
+        [
+          "Probe",
+          [
+            "Python",
+            "zeep",
+            "onvif-zeep",
+            "WS-Discovery",
+            "httpx",
+            "pydantic",
+            "MQTT client",
+            "psutil"
+          ]
+        ],
+        [
+          "Ops",
+          [
+            "AWS",
+            "Shell provisioning",
+            "MCP"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "onv5",
+      "t": "mcp",
+      "h": "Works inside an AI assistant · MCP",
+      "say": "“Start a conformance run on the lobby camera and tell me what blocks it.”",
+      "intro": "A server with six tools sits beside the web app, so a run can be started and read from a chat.",
+      "tools": [
+        [
+          "onvify_status",
+          "Is the service up, and is a probe connected"
+        ],
+        [
+          "list_devices",
+          "Devices registered for testing"
+        ],
+        [
+          "list_runs",
+          "Test runs, newest first, filtered by device or status"
+        ],
+        [
+          "start_run",
+          "Kick off a run on a device"
+        ],
+        [
+          "get_run",
+          "One run and its verdict"
+        ],
+        [
+          "get_results",
+          "Per-case results for a run"
+        ]
+      ]
+    },
+    {
+      "id": "onv6",
+      "t": "stats",
+      "left": [
+        {
+          "k": "profile",
+          "h": "Requirement rows the probe can run, by profile",
+          "facts": [
+            "profileS",
+            "profileT",
+            "profileG",
+            "profileM"
+          ],
+          "note": "552 requirement rows transcribed from the four profile specifications. 204 map to an operation the probe can run today. Rows marked not runnable include streaming, authentication and metadata-content requirements. {source}"
+        },
+        {
+          "k": "bars",
+          "h": "Commits per month",
+          "fact": "commitsPerMonth"
+        }
+      ],
+      "facts": [
+        "profileMTestCases",
+        "gates",
+        "requirementRows",
+        "runnableToday",
+        "officialCasesCrossReferenced",
+        "testSpecifications",
+        "probeUnitTests",
+        "mcpTools"
+      ]
+    },
+    {
+      "id": "onv7",
+      "t": "links",
+      "items": []
+    }
+  ],
+  "logo": "img/logo-onvify.svg",
+  "logoAlt": "Onvify logo: a letter O cut by a lightning bolt"
+}

@@ -1,0 +1,8 @@
+/* onvify: what the theme adds beyond its colours and faces. The colours and faces live in projects/onvify.json. */
+.t-onvify .hd h2{font-weight:700;letter-spacing:-.03em}
+.t-onvify .pull{font-family:var(--body);font-weight:900;letter-spacing:-.01em;line-height:1.15}
+.verd{display:inline-flex;gap:0;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;font-family:var(--mono);font-size:13px;letter-spacing:.06em;margin:4px 0 16px}
+.verd span{padding:7px 12px} .verd .x{background:#f6e3df;color:#8a2412} .verd .y{background:#dff0ea;color:#0a5647;border-left:1.5px solid var(--ink)}
+.gates{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:6px}
+.gates i{display:block;aspect-ratio:1;border:1.5px solid var(--acc);border-radius:3px}
+.toc a.t-onvify .nm{font-family:'Bitter',serif;font-weight:700}

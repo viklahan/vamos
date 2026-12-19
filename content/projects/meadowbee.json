@@ -21,42 +21,54 @@
     "body": "Fredoka",
     "mono": "Fredoka"
   },
-  "sources": [],
+  "sources": [
+    {
+      "k": "repo",
+      "ref": "viklahan/meadowbee main"
+    }
+  ],
   "facts": {
     "perDay": {
       "l": "Commits per day",
-      "v": "2026-12-15:3 2026-12-16:4 2026-12-17:13 2026-12-18:1",
-      "tier": "LEAD",
+      "v": "2026-12-15:3 2026-12-16:4 2026-12-17:13 2026-12-18:14 2026-12-19:1",
+      "tier": "OBSERVED",
       "src": {
         "k": "repo",
-        "label": "repository history"
+        "ref": "viklahan/meadowbee main@d888107",
+        "label": "repository history",
+        "how": "git log --format=%as, counted per day"
       },
-      "read": "2026-12-18",
-      "note": "The sample does not say which repository or file was read."
+      "read": "2026-12-19",
+      "note": "Was 2026-12-15:3 2026-12-16:4 2026-12-17:13 … (OBSERVED, viklahan/meadowbee main@907962f) before the read on 2026-12-19.",
+      "pull": "git.perDay"
     },
     "daysOld": {
       "l": "Days old",
-      "v": 4,
+      "v": 5,
       "tier": "DERIVED",
       "src": {
         "k": "derived",
         "ref": "days from the first commit to the last read",
         "from": [
           "perDay"
-        ]
-      }
+        ],
+        "calc": "days"
+      },
+      "read": "2026-12-19"
     },
     "commits": {
       "l": "Commits",
-      "v": 21,
+      "v": 35,
       "tier": "DERIVED",
       "src": {
         "k": "derived",
         "ref": "sum of commits per day",
         "from": [
           "perDay"
-        ]
-      }
+        ],
+        "calc": "sum"
+      },
+      "read": "2026-12-19"
     },
     "uiComponents": {
       "l": "UI components",
