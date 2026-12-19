@@ -8,6 +8,10 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "node --import tsx src/server.ts",
+    "start": "node --import tsx src/server.ts",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "tsc --noEmit -p tsconfig.json",
     "vamos": "node --import tsx src/server.ts",
     "test": "node --import tsx --test \"tests/*.test.ts\"",
     "check": "node --import tsx src/cli-check.ts",

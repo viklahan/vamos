@@ -53,12 +53,13 @@ export function app(root = ROOT) {
   });
 }
 
-/** Listen on the first free port from 8120 up, on 127.0.0.1 only. */
-export function listen(server: Server, port = 8120): Promise<number> {
+/** Listen on the first free port from `port` up on `host` (defaults to 127.0.0.1:8120). */
+export function listen(server: Server, port = 8120, host = '127.0.0.1'): Promise<number> {
   return new Promise((ok, fail) => {
+    const maxPort = port + 80;
     const tryPort = (p: number) => {
-      server.once('error', (e: NodeJS.ErrnoException) => e.code === 'EADDRINUSE' && p < 8200 ? tryPort(p + 1) : fail(e));
-      server.listen(p, '127.0.0.1', () => ok(p));
+      server.once('error', (e: NodeJS.ErrnoException) => e.code === 'EADDRINUSE' && p < maxPort ? tryPort(p + 1) : fail(e));
+      server.listen(p, host, () => ok(p));
     };
     tryPort(port);
   });
@@ -66,5 +67,7 @@ export function listen(server: Server, port = 8120): Promise<number> {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const s = app();
-  listen(s).then(p => console.log(`Vamos desk: http://127.0.0.1:${p}/  (read-only; Ctrl+C to stop)`));
+  const port = Number(process.env.PORT) || 3000;
+  const host = process.env.HOST || '0.0.0.0';
+  listen(s, port, host).then(p => console.log(`Vamos desk: http://${host}:${p}/  (read-only; Ctrl+C to stop)`));
 }
