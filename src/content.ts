@@ -29,6 +29,7 @@ export function validate(c: Content): string[] {
   if (site.vamos !== 1) out.push('site.json: "vamos" must be 1');
   for (const id of site.order) if (!projects[id]) out.push(`site.json: the contents order names "${id}", which has no projects/${id}.json`);
   if (new Set(site.order).size !== site.order.length) out.push('site.json: a project is in the contents order twice');
+  if (site.url !== undefined && !/^https:\/\/[^\s/]+(\/\S*)?$/.test(site.url)) out.push(`site.json: url must be an https address, not "${site.url}"`);
   for (const p of Object.values(projects)) {
     const at = `projects/${p.id}.json`;
     if (p.vamos !== 1) out.push(`${at}: "vamos" must be 1`);
@@ -54,6 +55,7 @@ export function validate(c: Content): string[] {
       ids.add(b.id);
       for (const k of factKeys(b)) if (!p.facts[k]) out.push(`${at}: block ${b.id} shows fact "${k}", which does not exist`);
     });
+    for (const k of p.resume || []) if (!p.facts[k]) out.push(`${at}: the résumé shows fact "${k}", which does not exist`);
     if (p.blocks[0]?.t !== 'header') out.push(`${at}: the first block must be the header`);
     if (p.blocks.filter(b => b.t === 'header').length > 1) out.push(`${at}: only one header`);
   }

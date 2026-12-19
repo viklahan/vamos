@@ -84,3 +84,4 @@
 .vow{font-family:var(--disp);font-style:italic;font-size:clamp(24px,2.8vw,32px);line-height:1.2;margin:0}
 @media (max-width:860px){.lp .hero,.half,.contact{grid-template-columns:1fr}.career>ol>li{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.track .lane{grid-template-columns:7.5em minmax(0,1fr)}.track .over{left:calc(7.5em + 10px)}}
 @media (prefers-reduced-motion:reduce){.lp .rec i{animation:none}}
+.draftbar{margin:0;padding:8px 16px;background:#fff2a8;color:#3b3300;font:600 13px/1.3 ui-monospace,monospace;text-align:center;border-bottom:1px solid #c9b200}

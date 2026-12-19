@@ -40,9 +40,10 @@ export function factIssues(p: Project, k: string, f: Fact, today: string): [Leve
 }
 
 /** All the prose in a block: what the number check reads. */
-export function prose(b: Block): string {
+export function prose(b: Block, p?: Project): string {
   const t: (string | undefined)[] = [];
   switch (b.t) {
+    case 'header': if (p) t.push(p.kicker, p.dek, p.toc, p.status, p.tocStatus, ...p.tags); break;
     case 'intro': t.push(b.pull, ...b.paras, b.note, b.plan?.text, ...(b.chips || [])); break;
     case 'arch': t.push(...b.lanes.flatMap(l => [l[0], l[1], ...l[3].flatMap(c => [c[0], c[1]])]), b.note); break;
     case 'flow': t.push(...b.steps.flatMap(s => [s[0], s[1]]), b.note); break;
@@ -61,7 +62,7 @@ export function prose(b: Block): string {
 /** Numbers that make a claim. Left out: a version after a name ("Node 22", "OAuth 2.1"), a number joined to a
  *  word ("two-step"), a date ("12 Nov 2026"), a ratio ("4:5"), and numbers that the block's own facts show. */
 export function numbersIn(p: Project, b: Block): string[] {
-  const text = prose(b), found = new Set<string>();
+  const text = prose(b, p), found = new Set<string>();
   for (const m of text.matchAll(NUM)) {
     const before = text.slice(Math.max(0, m.index! - 24), m.index!), after = text.slice(m.index! + m[0].length, m.index! + m[0].length + 2);
     if (/[A-Z][\w./]*\s$/.test(before) && /\d/.test(m[0])) continue;

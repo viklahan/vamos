@@ -115,6 +115,8 @@ export interface Project {
   blocks: Block[];
   /** Numbers in prose that V tied to a fact key, or "v" for his own word. Keyed by block id, then number. */
   ties?: Record<string, Record<string, string>>;
+  /** Up to three fact keys the résumé shows for this project. Left out, the first of its facts grid that pass. */
+  resume?: string[];
 }
 
 export interface Site {
@@ -125,6 +127,9 @@ export interface Site {
   season: string;
   buildLabel: string;
   order: string[];
+  /** Where the public site will be served, e.g. "https://example.com/". Left out until V settles hosting; with
+   *  it, the build adds the canonical address and the résumé names the site. */
+  url?: string;
   contents: { h1: string; lede: string; meta: string[]; src: Source[] };
   about: {
     kicker: string;

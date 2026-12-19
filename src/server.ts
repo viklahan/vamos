@@ -10,10 +10,11 @@ import { Renderer } from './render.ts';
 import { check, numbersIn, factIssues } from './check.ts';
 import { Refused, saveProject, saveSite, newProject, savePicture, inbox, settle, reread, isFile, MAX_UPLOAD } from './store.ts';
 import { FONTS } from './fonts.ts';
+import { build, type BuildOptions } from './build.ts';
 import type { Project } from './types.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const TYPES: Record<string, string> = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+const TYPES: Record<string, string> = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8' };
 
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -53,10 +54,11 @@ async function json<T>(req: IncomingMessage): Promise<T> {
 
 const WRITES: [string, RegExp][] = [
   ['PUT', /^\/api\/project\/([a-z0-9]+)$/], ['PUT', /^\/api\/site$/], ['POST', /^\/api\/project$/], ['POST', /^\/api\/picture$/],
-  ['POST', /^\/api\/pull\/([a-z0-9]+)$/], ['POST', /^\/api\/inbox\/([\w.-]+)\/(confirm|dismiss)$/]
+  ['POST', /^\/api\/pull\/([a-z0-9]+)$/], ['POST', /^\/api\/build$/], ['POST', /^\/api\/inbox\/([\w.-]+)\/(confirm|dismiss)$/]
 ];
 
-export function app(root = ROOT) {
+/** The desk. buildWith passes a font fetcher or browser to the build (tests use stand-ins). */
+export function app(root = ROOT, buildWith: Partial<BuildOptions> = {}) {
   return createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const send = (code: number, type: string, b: string | Buffer, extra: Record<string, string> = {}) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra }); res.end(b); };
@@ -87,6 +89,10 @@ export function app(root = ROOT) {
         else if (url.pathname === '/api/project') { const b = await json<{ id: string; name: string }>(req); extra = { made: newProject(root, String(b?.id || ''), String(b?.name || '')).id }; }
         else if (url.pathname === '/api/picture') extra = { path: savePicture(root, url.searchParams.get('project') || '', url.searchParams.get('name') || '', await body(req, MAX_UPLOAD)) };
         else if (url.pathname.startsWith('/api/pull/')) extra = { pull: await reread(root, m[1], { today: today(), mcpToken: process.env.VAMOS_MCP_TOKEN }) };
+        else if (url.pathname === '/api/build') {
+          const r = await build(root, { ...buildWith, date: today(), draft: url.searchParams.get('draft') === '1' });
+          extra = { built: { draft: r.draft, files: r.files.length, resume: r.resume, traced: r.traced, notes: r.notes, open: r.draft ? '/built/draft/' : '/built/site/' } };
+        }
         else extra = { said: settle(root, m[1], m[2] === 'confirm', today()) };
         return sendJson(200, { ...state(), ...extra });
       }
@@ -102,6 +108,13 @@ export function app(root = ROOT) {
         return send(200, TYPES['.html'], html);
       }
       if (url.pathname === '/' || url.pathname === '/desk') return send(200, TYPES['.html'], readFileSync(join(root, 'public', 'desk.html')));
+      /* What a build wrote, to look at before publishing: /built/site/ is dist/, /built/draft/ is drafts/site/. */
+      const bm = /^\/built\/(site|draft)\/(.*)$/.exec(url.pathname);
+      if (bm) {
+        const p = safe(resolve(root, bm[1] === 'site' ? 'dist' : 'drafts/site'), decodeURIComponent(bm[2]) || 'index.html');
+        if (p) return send(200, TYPES[extname(p).toLowerCase()] || 'application/octet-stream', readFileSync(p));
+        return send(404, 'text/plain', 'Not built yet. Build from Publish… first.');
+      }
       const m = /^\/(img|public|themes)\/(.+)$/.exec(url.pathname);
       if (m) {
         const base = m[1] === 'themes' ? 'content/themes' : m[1];

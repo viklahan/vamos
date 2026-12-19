@@ -15,6 +15,9 @@
     "vamos": "node --import tsx src/server.ts",
     "test": "node --import tsx --test \"tests/*.test.ts\"",
     "check": "node --import tsx src/cli-check.ts",
+    "site": "node --import tsx src/cli-site.ts",
+    "site:draft": "node --import tsx src/cli-site.ts --draft",
+    "publish": "node --import tsx src/cli-publish.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "import-sample": "node --import tsx tools/import-sample.ts"
   },

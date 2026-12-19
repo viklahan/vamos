@@ -390,8 +390,16 @@ function publish() {
     <p class="small">A claim is either observed, or it is not made. Nothing below reaches the public site until it has a source or your word.</p>
     <div class="cols3"><div><b>${hs.length}</b><span>Held back</span></div><div><b>${g('word').length}</b><span>On your word</span></div><div><b>${g('look').length}</b><span>Worth a look</span></div></div>
     <h3>Held back</h3>${list(hs)}<h3>Rests on your word</h3>${list(g('word'))}<h3>Worth a look</h3>${list(g('look'))}
-    <div class="mfoot"><button id="closePub">Back to editing</button></div>
-    <p class="small">Building the site and résumé, and the pull request, come in slice 3.</p></div></div>`;
+    <h3>Build</h3>
+    <p class="small">${hs.length ? 'A draft shows the site and résumé as they stand, with a banner across the top. It never goes public.' : 'The build checks again, traces every number on the page to its fact, and writes the site and résumé to dist/.'}</p>
+    <div class="mfoot"><button id="buildDraft">Build a draft to look at</button><button id="buildSite" ${hs.length ? 'disabled title="Something still holds back publish"' : ''}>Build the site</button><button id="closePub">Back to editing</button></div>
+    <div id="buildOut" aria-live="polite">${builtNote()}</div>
+    <p class="small">To publish, run <code>npm run publish</code> in a terminal. It builds again, then commits content/, img/ and inbox/ to a new branch and opens a pull request. <code>npm run publish -- --dry-run</code> shows what it would do. Merging and deploying stay yours.</p></div></div>`;
+}
+let lastBuild = null;
+function builtNote() {
+  const b = lastBuild; if (!b) return '';
+  return `<div class="card"><b>${b.draft ? 'Draft built' : 'Site built'}</b><p class="small">${b.files} files · résumé ${esc(b.resume)} · ${b.traced} numbers traced to their facts</p>${b.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}<p><a href="${esc(b.open)}" target="_blank" rel="noopener">Open the ${b.draft ? 'draft' : 'site'}</a> · <a href="${esc(b.open)}${esc(b.resume)}" target="_blank" rel="noopener">Open the résumé</a></p></div>`;
 }
 
 /* ---------- events ---------- */
@@ -450,6 +458,12 @@ document.addEventListener('click', async e => {
   if (t.id === 'marks') { marks = !marks; t.setAttribute('aria-pressed', marks); t.textContent = marks ? 'Sources shown' : 'Reader view'; return loadSite(); }
   if (t.id === 'reload') { undo.length = 0; return get(); }
   if (t.id === 'pub') { $('#pubwrap').dataset.open = '1'; $('#pubwrap').innerHTML = publish(); return $('#closePub').focus(); }
+  if (t.id === 'buildDraft' || t.id === 'buildSite') {
+    t.disabled = true; $('#buildOut').innerHTML = '<p class="small">Building…</p>';
+    try { const r = await call('POST', `/api/build${t.id === 'buildDraft' ? '?draft=1' : ''}`); lastBuild = r.built; }
+    catch (err) { lastBuild = null; showErr(err); }
+    $('#pubwrap').innerHTML = publish(); return;
+  }
   if (t.id === 'closePub') { $('#pubwrap').dataset.open = '0'; $('#pubwrap').innerHTML = ''; return; }
   if (t.dataset.goto !== undefined) { $('#pubwrap').dataset.open = '0'; $('#pubwrap').innerHTML = ''; return go(t.dataset.goto, t.dataset.blk || null); }
   if (t.dataset.mv) { const id = t.dataset.id, d = +t.dataset.mv; return edit('site', 'site', q => { const o = q.order, i = o.indexOf(id), j = i + d; if (j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, id); }); }
