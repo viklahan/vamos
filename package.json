@@ -1,0 +1,22 @@
+{
+  "name": "vamos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "V's private editor for The Catalog, a public portfolio site. Every claim on the site is observed or it is not made.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "vamos": "node --import tsx src/server.ts",
+    "test": "node --import tsx --test \"tests/*.test.ts\"",
+    "check": "node --import tsx src/cli-check.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "import-sample": "node --import tsx tools/import-sample.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  }
+}

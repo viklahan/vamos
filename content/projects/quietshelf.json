@@ -1,0 +1,337 @@
+{
+  "vamos": 1,
+  "id": "quietshelf",
+  "name": "Quiet Shelf",
+  "kicker": "Free tool · Publishing",
+  "dek": "A writer hands over a manuscript and gets back finished things: an ebook, back-cover copy, a promo shot list, a map of the story.",
+  "toc": "Five free tools that take a manuscript to the shelf.",
+  "status": "Live",
+  "tags": [
+    "quietshelf.studio",
+    "Open source"
+  ],
+  "theme": {
+    "cls": "t-quiet",
+    "bg": "#e7eaee",
+    "ink": "#1f2a37",
+    "mut": "#515e6b",
+    "acc": "#3d5a80",
+    "line": "#cbd2da",
+    "card": "#f3f5f7",
+    "disp": "Cormorant Garamond",
+    "body": "Lato",
+    "mono": "IBM Plex Mono"
+  },
+  "sources": [],
+  "facts": {
+    "fileMix": {
+      "l": "Files by type",
+      "v": "Python:65 JSX:56 CSS:49 HTML:46 Markdown:35 TypeScript:21",
+      "tier": "LEAD",
+      "src": {
+        "k": "repo",
+        "label": "repository file list"
+      },
+      "read": "2026-12-18",
+      "note": "The sample does not say which repository or file was read."
+    },
+    "perDay": {
+      "l": "Commits per day",
+      "v": "2026-06-12:1 2026-06-13:1 2026-06-20:18 2026-06-21:5 2026-06-22:6 2026-06-25:1 2026-07-05:2 2026-07-06:3 2026-07-07:3 2026-07-08:1 2026-07-11:8 2026-07-12:2 2026-07-17:1 2026-07-18:1 2026-07-25:1 2026-07-26:22 2026-07-27:9 2026-07-28:15 2026-08-07:10 2026-08-19:1 2026-08-20:13 2026-08-21:5",
+      "tier": "LEAD",
+      "src": {
+        "k": "repo",
+        "label": "repository history"
+      },
+      "read": "2026-12-18",
+      "note": "The sample does not say which repository or file was read."
+    },
+    "services": {
+      "l": "Services",
+      "v": 5,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "commits": {
+      "l": "Commits",
+      "v": 130,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      },
+      "note": "The series gives 129; the sample shows 130."
+    },
+    "testFunctions": {
+      "l": "Test functions",
+      "v": 207,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "accountsNeeded": {
+      "l": "Accounts needed",
+      "v": 0,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "qui1",
+      "t": "header"
+    },
+    {
+      "id": "qui2",
+      "t": "intro",
+      "h": "What it does",
+      "paras": [
+        "Quiet Shelf is free and has no accounts and no billing. It runs on free-tier or fully local AI, and the formatting service uses no AI at all. Each of the five services stands alone. They share a provider layer and file ingestion, and nothing else.",
+        "Story Map is a mirror. It reflects the characters and relationships that are on the page and does not invent. A separate, opt-in door lets a writer ask it to imagine a cast, and everything imagined is stamped as invented."
+      ],
+      "stackH": "Stack",
+      "stack": [
+        [
+          "Server",
+          "Python, FastAPI, pydantic"
+        ],
+        [
+          "Documents",
+          "python-docx, pandoc, lxml, Pillow"
+        ],
+        [
+          "AI layer",
+          "Swappable providers, hosted free tiers or local"
+        ],
+        [
+          "Front end",
+          "Own design system: tokens, components, UI kits"
+        ],
+        [
+          "Hosting",
+          "One small VPS, Docker, nginx, automatic HTTPS"
+        ]
+      ],
+      "pull": "Hand over the hard part."
+    },
+    {
+      "id": "qui3",
+      "t": "cards",
+      "h": "Five independent services",
+      "cards": [
+        [
+          "Format",
+          "DOCX, RTF or TXT in, a themed EPUB out. No AI."
+        ],
+        [
+          "Blurb",
+          "Back-cover copy, taglines and store keywords."
+        ],
+        [
+          "Scout",
+          "What readers are searching and asking, before you write."
+        ],
+        [
+          "Promote",
+          "A stock-footage shot list, thumbnails and narration drafts."
+        ],
+        [
+          "Story Map",
+          "Characters and relationships, reflected from the page."
+        ]
+      ],
+      "steps": [
+        [
+          "Upload",
+          "Shared file ingestion"
+        ],
+        [
+          "Service",
+          "One of five, each independent of the others",
+          1
+        ],
+        [
+          "Provider layer",
+          "Routes a request to whichever model backend is configured"
+        ],
+        [
+          "Result",
+          "A file or a page the writer keeps"
+        ]
+      ]
+    },
+    {
+      "id": "qui4",
+      "t": "arch",
+      "h": "Architecture: four layers",
+      "lanes": [
+        [
+          "Browser",
+          "Own design system",
+          0,
+          [
+            [
+              "Front end",
+              "Components, tokens and UI kits"
+            ]
+          ]
+        ],
+        [
+          "App",
+          "FastAPI",
+          0,
+          [
+            [
+              "Ingest",
+              "DOCX, RTF and TXT in, shared by every service"
+            ],
+            [
+              "Five services",
+              "Format, Blurb, Scout, Promote, Story Map. None imports another",
+              1
+            ],
+            [
+              "Rate limiting",
+              "Keeps free tiers inside their quotas"
+            ]
+          ]
+        ],
+        [
+          "Provider layer",
+          "Swap the model, keep the service",
+          0,
+          [
+            [
+              "Waterfall",
+              "Falls through an ordered list of backends",
+              1
+            ],
+            [
+              "Registry",
+              "Which backends are configured"
+            ],
+            [
+              "JSON engine",
+              "Structured answers from any backend"
+            ],
+            [
+              "Backends",
+              "Groq, Gemini, Cerebras, OpenRouter, or Ollama on your own machine"
+            ]
+          ]
+        ],
+        [
+          "Host",
+          "One small server",
+          0,
+          [
+            [
+              "Docker",
+              "One container"
+            ],
+            [
+              "nginx and certbot",
+              "HTTPS in front"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "qui5",
+      "t": "stackfull",
+      "h": "Stack, in full",
+      "groups": [
+        [
+          "Server",
+          [
+            "Python",
+            "FastAPI 0.136",
+            "pydantic 2",
+            "httpx"
+          ]
+        ],
+        [
+          "Documents",
+          [
+            "python-docx",
+            "pandoc",
+            "lxml",
+            "Pillow"
+          ]
+        ],
+        [
+          "Models",
+          [
+            "Groq",
+            "Gemini",
+            "Cerebras",
+            "OpenRouter",
+            "Ollama"
+          ]
+        ],
+        [
+          "Platform",
+          [
+            "Docker",
+            "nginx",
+            "certbot"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "qui6",
+      "t": "mix",
+      "h": "What the repository is made of",
+      "fact": "fileMix",
+      "note": "Tracked files by type. Fonts and images not shown. {source}"
+    },
+    {
+      "id": "qui7",
+      "t": "stats",
+      "left": [
+        {
+          "k": "area",
+          "h": "Commits, cumulative",
+          "fact": "perDay"
+        },
+        {
+          "k": "heat",
+          "h": "Days with commits",
+          "fact": "perDay"
+        },
+        {
+          "k": "note",
+          "text": "{range}, plus one commit in December. {source}"
+        }
+      ],
+      "facts": [
+        "services",
+        "commits",
+        "testFunctions",
+        "accountsNeeded"
+      ]
+    },
+    {
+      "id": "qui8",
+      "t": "links",
+      "items": [
+        [
+          "Visit quietshelf.studio",
+          "https://quietshelf.studio/"
+        ]
+      ]
+    }
+  ],
+  "logo": "img/logo-quiet.png",
+  "logoAlt": "Quiet Shelf logo: three books on a shelf"
+}

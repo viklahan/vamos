@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vamos desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Literata:opsz,wght@7..72,600..700&display=swap">
+<style>
+html,body{height:100%}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:#15161a}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg,#ecebe6);color:var(--ink,#15161a)}
+*{box-sizing:border-box;min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 16px;background:var(--ink,#15161a);color:var(--bg,#ecebe6)}
+.brand{font:700 19px/1 Literata,Georgia,serif}.brand small{font:500 13px Inter,sans-serif;opacity:.75;margin-left:8px}
+.top .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bg,#fff) 40%,transparent);background:transparent;color:var(--bg,#fff);cursor:pointer}
+#sum{font-size:14px;opacity:.9}
+.work{display:grid;grid-template-columns:220px minmax(0,1fr) 360px;min-height:0}
+#rail,#side{background:var(--card,#f6f5f1);overflow:auto;padding:14px}
+#rail{border-right:1px solid var(--line,#ccc)}#side{border-left:1px solid var(--line,#ccc)}
+iframe{width:100%;height:100%;border:0;background:#fff}
+h2{font:600 13px Inter,sans-serif;color:var(--mut,#555);margin:0 0 8px}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+ol button{width:100%;display:flex;gap:8px;align-items:center;min-height:42px;padding:6px 8px;border-radius:6px;border:1px solid transparent;background:none;color:var(--ink);font:500 15px Inter,sans-serif;text-align:left;cursor:pointer}
+ol button[aria-current=page]{background:var(--bg);border-color:var(--line)}
+.no{font:500 12px ui-monospace,monospace;color:var(--mut);width:1.6em}.nm{flex:1}
+.hc{font:700 12px Inter,sans-serif;background:#b3261e;color:#fff;border-radius:999px;padding:1px 7px}
+.grp{margin:14px 0 6px;font:700 14px Inter,sans-serif}
+.it{display:block;width:100%;text-align:left;font:14px/1.4 Inter,sans-serif;padding:8px 10px;margin:0 0 6px;border-radius:6px;border:1px solid transparent;cursor:pointer}
+.hold{background:#fbe3e0;color:#7d1a12}.word{background:#e7eefc;color:#1f3d7a}.look{background:#fdf1d8;color:#6b4708}
+.it:focus-visible,button:focus-visible{outline:2px solid var(--acc,#1f3bd6);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin:6px 0 0}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.probs{background:#fbe3e0;color:#7d1a12;padding:10px;border-radius:6px;white-space:pre-wrap}
+.empty{color:var(--mut)}
+@media (max-width:1000px){body{overflow:auto}#app{height:auto}.work{grid-template-columns:1fr}iframe{height:80vh}#rail,#side{border:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top"><span class="brand">Vamos<small>The Catalog · read-only desk</small></span><span id="sum"></span>
+    <div class="r"><button id="marks" aria-pressed="true">Tiers shown</button><button id="reload">Read content again</button></div></header>
+  <div class="work">
+    <nav id="rail" aria-label="Pages"></nav>
+    <main><iframe id="site" title="The Catalog as it will be built"></iframe></main>
+    <aside id="side" aria-label="The covenant check"></aside>
+  </div>
+</div>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let D = null, page = (location.hash || '#contents').slice(1), marks = true;
+  const name = id => id === 'contents' ? 'Contents' : id === 'about' ? 'About' : D.projects[id]?.name || id;
+  async function get() {
+    D = await (await fetch('/api/content', { cache: 'no-store' })).json();
+    $('#site').src = '/site?marks=' + (marks ? 1 : 0) + '#' + page;
+    draw();
+  }
+  function draw() {
+    const t = D.projects[page]?.theme;
+    const app = $('#app');
+    app.style.cssText = t ? `--bg:${t.bg};--ink:${t.ink};--mut:${t.mut};--acc:${t.acc};--line:${t.line};--card:${t.card}` : '';
+    const holds = pg => D.items.filter(x => x.page === pg && x.lvl === 'hold').length;
+    const ids = ['contents', ...D.site.order, 'about'];
+    $('#rail').innerHTML = `<h2>Pages</h2><ol>${ids.map(id => `<li><button data-go="${esc(id)}" ${id === page ? 'aria-current="page"' : ''}><span class="no">${D.site.order.includes(id) ? String(D.site.order.indexOf(id) + 1).padStart(2, '0') : ''}</span><span class="nm">${esc(name(id))}</span>${holds(id) ? `<span class="hc">${holds(id)}</span>` : ''}</button></li>`).join('')}</ol>`;
+    const all = D.items, mine = all.filter(x => x.page === page);
+    const n = l => all.filter(x => x.lvl === l).length;
+    $('#sum').textContent = D.problems.length ? 'content/ has problems' : `${n('hold')} held back · ${n('word')} on your word · ${n('look')} worth a look`;
+    if (D.problems.length) { $('#side').innerHTML = `<h2>content/ has problems</h2><div class="probs">${esc(D.problems.join('\n'))}</div>`; return; }
+    const grp = (l, title) => { const xs = mine.filter(x => x.lvl === l); return `<p class="grp">${title} (${xs.length})</p>${xs.length ? xs.map(x => `<button class="it ${l}" data-block="${esc(x.block || '')}">${esc(x.msg)}</button>`).join('') : '<p class="empty">None.</p>'}`; };
+    $('#side').innerHTML = `<h2>The covenant check: ${esc(name(page))}</h2>
+      <div class="key"><span><i style="background:#1d7a4f"></i>Observed</span><span><i style="background:#2f5fb3"></i>Derived</span><span><i style="background:#c27c0e"></i>Lead</span><span><i style="background:#b3261e"></i>Request</span></div>
+      ${grp('hold', 'Held back')}${grp('word', 'Rests on your word')}${grp('look', 'Worth a look')}`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.go) { page = b.dataset.go; history.replaceState(null, '', '#' + page); $('#site').contentWindow.location.hash = page; draw(); }
+    if (b.id === 'marks') { marks = !marks; b.setAttribute('aria-pressed', marks); b.textContent = marks ? 'Tiers shown' : 'Reader view'; get(); }
+    if (b.id === 'reload') get();
+    if (b.dataset.block !== undefined && b.dataset.block) {
+      const doc = $('#site').contentDocument, el = doc?.querySelector(`#${CSS.escape(page)} [data-block="${CSS.escape(b.dataset.block)}"]`);
+      if (el) { doc.querySelectorAll('.vamos-hit').forEach(x => x.classList.remove('vamos-hit')); el.classList.add('vamos-hit'); el.scrollIntoView({ block: 'center' }); }
+    }
+  });
+  $('#site').addEventListener('load', () => {
+    const w = $('#site').contentWindow;
+    w.addEventListener('hashchange', () => { const h = w.location.hash.slice(1) || 'contents'; if (h !== page) { page = h; history.replaceState(null, '', '#' + page); draw(); } });
+  });
+  get();
+}
+</script>
+</body>
+</html>

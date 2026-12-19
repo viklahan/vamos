@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="Onvify Bergen Didone App Tile">
+  <defs>
+    
+    <mask id="onvify-bergen-didone-tile-krona-bolt-cut">
+      <rect x="0" y="0" width="256" height="256" fill="white" />
+      <polygon
+        points="214,42 96,120 128,120 42,214 160,136 128,136"
+        fill="black"
+        stroke="black"
+        stroke-width="22"
+        stroke-linejoin="miter"
+      />
+    </mask>
+    <mask id="onvify-bergen-didone-tile-stencil-bolt-cut">
+      <rect x="0" y="0" width="256" height="256" fill="white" />
+      <polygon
+        points="214,42 96,120 128,120 42,214 160,136 128,136"
+        fill="black"
+        stroke="black"
+        stroke-width="20"
+        stroke-linejoin="miter"
+      />
+    </mask>
+    <mask id="onvify-bergen-didone-tile-didone-bolt-cut">
+      <rect x="0" y="0" width="256" height="256" fill="white" />
+      <polygon
+        points="210,42 104,122 128,122 46,214 152,134 128,134"
+        fill="black"
+        stroke="black"
+        stroke-width="14"
+        stroke-linejoin="miter"
+      />
+    </mask>
+  
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#FBFAF7" stroke="#15241F" stroke-width="2" />
+  <g transform="translate(26, 26) scale(0.796875)">
+    
+      <path
+        d="M 128 32
+           C 182 32, 214 72, 214 128
+           C 214 184, 182 224, 128 224
+           C 74 224, 42 184, 42 128
+           C 42 72, 74 32, 128 32 Z
+           M 128 39
+           C 95 39, 78 76, 78 128
+           C 78 180, 95 217, 128 217
+           C 161 217, 178 180, 178 128
+           C 178 76, 161 39, 128 39 Z"
+        fill="#15241F"
+        fill-rule="evenodd"
+        mask="url(#onvify-bergen-didone-tile-didone-bolt-cut)"
+      />
+      <polygon points="210,42 104,122 128,122 46,214 152,134 128,134" fill="#0C6B58" />
+      <!-- Editorial rangefinder cross-ticks inside counter -->
+      <path
+        d="M 96 100 V 88 H 108 M 160 156 V 168 H 148"
+        fill="none"
+        stroke="#52615B"
+        stroke-width="2.5"
+        stroke-linecap="square"
+      />
+    
+  </g>
+</svg>

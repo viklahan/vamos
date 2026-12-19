@@ -1,0 +1,114 @@
+{
+  "vamos": 1,
+  "title": "The Catalog",
+  "owner": "Vikrant Lahankar",
+  "edition": "Catalog No. 1",
+  "season": "Winter 2026",
+  "buildLabel": "Sample build",
+  "order": [
+    "onvify",
+    "donut",
+    "beuk",
+    "quietshelf",
+    "gooner",
+    "meadowbee"
+  ],
+  "contents": {
+    "h1": "Things I built, and how they are put together.",
+    "lede": "I am Vikrant Lahankar, Senior Software Test Engineer at Motorola Solutions. Eighteen years of testing video security taught me how software fails. These six products are what I built with that knowledge: designed, shipped and run by me, with the stack, the architecture and the real history laid open.",
+    "meta": [
+      "Fresno, California",
+      "Motorola Solutions · Video security"
+    ],
+    "src": [
+      {
+        "k": "v",
+        "ref": "V's own words"
+      }
+    ]
+  },
+  "about": {
+    "kicker": "About the builder",
+    "h2": "Eighteen years of finding out why it broke.",
+    "paras": [
+      "I’m a Senior Software Test Engineer at Motorola Solutions on the video security integrations team. My work sits at the intersection of IP cameras, video management systems, access control, and the ONVIF protocols that make them talk to each other. My range runs from a single-board Linux computer on my desk to live, remote deployments of 15,000 devices. On one 3,000-device site, I traced recording gaps to a firmware defect, scripted the configuration fix across the system, and stayed until the corrected build was validated. That failure became a full test suite.",
+      "This catalog is the other half of my work—both professional tools and deeply personal projects. Most of them started the same way: someone needed something that didn’t exist yet. QuietShelf (and Beuk) came from a friend’s real need. GoonerGraphics started as a request. MeadowBee was built out of love for my daughter.",
+      "I design, build, and operate these products myself, with AI agents as my engineering team. The reasons for building them vary, but the standard never does: a claim is either observed, or it isn’t made."
+    ],
+    "src": [
+      {
+        "k": "v",
+        "ref": "V's own words"
+      }
+    ],
+    "works": [
+      [
+        "Protocols",
+        "ONVIF Profiles S, T, G and M, RTSP, SOAP"
+      ],
+      [
+        "Test",
+        "Python, Robot Framework, pytest, CI pipelines"
+      ],
+      [
+        "Build",
+        "TypeScript, Node, React, FastAPI, Postgres"
+      ],
+      [
+        "Edge",
+        "Embedded Linux, Jetson, TensorRT, k3s"
+      ],
+      [
+        "Ops",
+        "Docker, reverse proxies, tunnels, small VPS hosting"
+      ]
+    ],
+    "career": [
+      [
+        "2020 to now",
+        "Motorola Solutions",
+        "Senior Software Test Engineer. Integrations, access control, intercom, single sign-on, CI on Azure DevOps."
+      ],
+      [
+        "2017 to 2020",
+        "Pelco",
+        "Led a technical team of four. Full test lifecycle for network storage and recorders in Python and Robot Framework."
+      ],
+      [
+        "2010 to 2017",
+        "Schneider Electric",
+        "Test engineer on Pelco video products. Team lead through a company-wide integration program."
+      ]
+    ],
+    "elsewhere": [
+      [
+        "Résumé",
+        "",
+        "BUILD",
+        "YOUR RÉSUMÉ PDF",
+        " generated from this same data"
+      ],
+      [
+        "Code",
+        "https://github.com/viklahan",
+        "OBSERVED",
+        "",
+        ""
+      ],
+      [
+        "LinkedIn",
+        "",
+        "REQUEST",
+        "YOUR LINKEDIN URL",
+        ""
+      ],
+      [
+        "Email",
+        "",
+        "REQUEST",
+        "YOUR CONTACT EMAIL",
+        ""
+      ]
+    ]
+  }
+}

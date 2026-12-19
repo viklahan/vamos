@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Catalog sample</title>
+<meta name="claude:search" content="A sample portfolio website laid out like a publisher's catalog. A contents page links to six project spreads and an about page; each spread has its own typeface and palette, a stack list, an architecture flow and a small chart of commit history. Also called a personal site, portfolio or project showcase.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bitter:wght@400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..600&family=Epilogue:wght@400..800&family=Fredoka:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400..700&family=Karla:wght@400..800&family=Lato:wght@400;700;900&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap">
+<style>
+/* Layout idea: a publisher's catalog. One contents page, then numbered spreads; each spread swaps the whole page's palette and type. */
+:root,.t-shell{--bg:#ecebe6;--ink:#15161a;--mut:#55585f;--acc:#1f3bd6;--line:#c9c8c2;--card:#f6f5f1;--disp:'Bricolage Grotesque',system-ui,sans-serif;--body:'Bricolage Grotesque',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .35s,color .35s}
+a{color:var(--acc)} :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.sp{background:var(--bg);color:var(--ink);font-family:var(--body);padding:56px 0 72px;border-bottom:1px solid var(--line)}
+.js .sp{display:none;border-bottom:0;min-height:calc(100vh - 58px)} .js .sp.on{display:block;animation:turn .45s ease}
+@keyframes turn{from{transform:translateX(18px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="t-shell">
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);transition:background .35s}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-height:57px}
+.bar .home{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;font-weight:600}
+.bar nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.bar nav a{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:10px 12px;border:1px solid transparent;border-radius:4px}
+.bar nav a:hover{border-color:var(--line)}
+.bar .pos{font-family:var(--mono);font-size:12.5px;color:var(--mut);min-width:4.5em;text-align:center}
+</style>
+<header class="bar">
+<div class="wrap">
+<a class="home" href="#contents">The Catalog · Vikrant Lahankar</a>
+<nav aria-label="Pages">
+<a href="#contents" id="prev" aria-label="Previous page">← Prev</a>
+<span class="pos" id="pos">Contents</span>
+<a href="#onvify" id="next" aria-label="Next page">Next →</a>
+<a href="#about">About</a>
+</nav>
+</div>
+</header>
+
+<!-- ================= CONTENTS ================= -->
+<style>
+.cv h1{font-family:var(--disp);font-weight:800;font-size:clamp(44px,8.4vw,116px);line-height:.92;letter-spacing:-.035em;margin:10px 0 0}
+.cv .lede{max-width:34em;font-size:20px;line-height:1.5;margin:26px 0 0}
+.cv .meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:22px}
+.toc{list-style:none;margin:48px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.toc a{display:grid;align-items:center;grid-template-columns:64px minmax(0,1.1fr) minmax(0,1.6fr) 190px;gap:8px 22px;padding:18px 20px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.toc a:hover{transform:translateX(8px);box-shadow:-8px 0 0 var(--acc)}
+.toc .no,.toc .st{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.toc .ds{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+.toc .no{font-size:13px;color:var(--mut)}
+.toc .nm{font-size:34px;line-height:1.05}
+.toc .ds{color:var(--mut);font-size:16px}
+.toc .st{justify-self:end;background:var(--acc);border-color:var(--acc)!important;color:var(--bg);font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--ink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+@media (max-width:760px){.toc a{grid-template-columns:44px 1fr}.toc .ds,.toc .st{grid-column:2}.toc .st{justify-self:start}}
+</style>
+<section class="sp t-shell cv" id="contents" data-label="Contents">
+<div class="wrap">
+<p class="mono">Catalog No. 1 · Winter 2026 · Six works</p>
+<h1>Things I built, and how they are put together.</h1>
+<p class="lede">I am Vikrant Lahankar, Senior Software Test Engineer at Motorola Solutions. Eighteen years of testing video security taught me how software fails. These six products are what I built with that knowledge: designed, shipped and run by me, with the stack, the architecture and the real history laid open.</p>
+<div class="meta mono"><span>Fresno, California</span><span>Motorola Solutions · Video security</span><span>Sample build · 18 Dec 2026</span></div>
+<ol class="toc">
+<li><a class="t-onvify" href="#onvify"><span class="no">No. 01</span><span class="nm" style="font-family:'Bitter',serif;font-weight:700"><img class="lg" src="img/logo-onvify.svg" alt="">Onvify</span><span class="ds">Conformance readiness for cameras, before the certification bill arrives.</span><span class="st">Pre-production</span></a></li>
+<li><a class="t-donut" href="#donut"><span class="no">No. 02</span><span class="nm" style="font-family:'Epilogue',sans-serif;font-weight:800;letter-spacing:-.03em">DONUT</span><span class="ds">Camera analytics that runs its own inference on one small edge computer.</span><span class="st">Running · v2 planned</span></a></li>
+<li><a class="t-beuk" href="#beuk"><span class="no">No. 03</span><span class="nm" style="font-family:'Literata',serif;font-weight:700"><img class="lg" src="img/logo-beuk.png" alt="">beuk</span><span class="ds">A writing studio that turns a manuscript into EPUB and print-ready PDF.</span><span class="st">Live · invite stage</span></a></li>
+<li><a class="t-quiet" href="#quietshelf"><span class="no">No. 04</span><span class="nm" style="font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic"><img class="lg" src="img/logo-quiet.png" alt="">Quiet Shelf</span><span class="ds">Five free tools that take a manuscript to the shelf.</span><span class="st">Live</span></a></li>
+<li><a class="t-gooner" href="#gooner"><span class="no">No. 05</span><span class="nm" style="font-family:'Archivo',sans-serif;font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:29px;overflow-wrap:anywhere">GoonerGraphics</span><span class="ds">Matchday flyers and live football stats, asked for in plain words.</span><span class="st">In build</span></a></li>
+<li><a class="t-meadow" href="#meadowbee"><span class="no">No. 06</span><span class="nm" style="font-family:'Fredoka',sans-serif;font-weight:600"><img class="lg" src="img/logo-meadow.png" alt="">MeadowBee</span><span class="ds">Spelling bee practice a child can run alone.</span><span class="st">New · Dec 2026</span></a></li>
+</ol>
+</div>
+</section>
+
+<!-- ================= shared spread parts ================= -->
+<style>
+.hd{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 56px;align-items:end;padding-bottom:34px;border-bottom:2px solid var(--ink)}
+.hd h2{font-family:var(--disp);font-size:clamp(54px,10vw,132px);line-height:.9;margin-top:14px}
+.hd .dek{font-size:21px;line-height:1.45;margin:0}
+.hd .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--ink);border-radius:999px;padding:3px 11px}
+.tag.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+
+.toc .nm{display:flex;align-items:center;gap:14px}
+.toc .lg{width:44px;height:44px;object-fit:contain;border-radius:9px;flex:none}
+.hlogo{display:block;width:84px;height:84px;object-fit:contain;border-radius:16px;margin:18px 0 0}
+.hd h2{margin-top:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px 56px;margin-top:38px}
+.grid h3,.full h3{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:10px}
+.grid p{margin:0 0 14px;max-width:38em}
+.pull{font-family:var(--disp);font-size:clamp(24px,3vw,34px);line-height:1.2;margin:8px 0 22px;max-width:20em}
+.stack{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.stack li{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.stack li b{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:500;padding-top:3px}
+.full{margin-top:44px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 0;overflow-x:auto;padding-bottom:4px}
+.flow .n{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:150px}
+.flow .n b{display:block;font-family:var(--disp);font-size:18px;line-height:1.2}
+.flow .n span{display:block;font-size:14px;color:var(--mut);margin-top:4px;line-height:1.4}
+.flow .n.k{border-color:var(--acc);border-width:2px}
+.flow .a{flex:0 0 34px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);color:var(--acc);font-size:18px}
+.note{font-size:14px;color:var(--mut);margin:12px 0 0;max-width:60em}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px 56px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:190px;border-bottom:1px solid var(--ink);padding-top:22px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;position:relative}
+.bars .b i{display:block;width:100%;height:calc(var(--h)*1%);min-height:2px;background:var(--acc);border-radius:3px 3px 0 0}
+.bars .b.z i{background:var(--line)}
+.bars .b em{font-family:var(--mono);font-style:normal;font-size:11.5px;color:var(--ink);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.lab{display:flex;gap:6px;margin-top:6px}
+.lab span{flex:1;text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--mut);min-width:0;overflow:hidden}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;align-content:start;align-self:start;border-top:1px solid var(--line)}
+.facts div{padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.facts dd{margin:2px 0 0;font-family:var(--disp);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}
+.links a{font-family:var(--mono);font-size:13px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:4px;padding:11px 16px}
+.links a.go{background:var(--ink);color:var(--bg)}
+.links a:hover{border-color:var(--acc)}
+
+.mcp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px 40px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px 24px}
+.mcp .say{font-family:var(--disp);font-size:clamp(20px,2.2vw,26px);line-height:1.3;margin:0}
+.mcp .mcpi{font-size:15.5px;margin:14px 0 0}
+.tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 22px;align-content:start}
+.tools li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+.tools code{font-family:'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace;font-size:13px;color:var(--acc);font-weight:600}
+.tools span{font-size:14px;color:var(--mut);line-height:1.35}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--mut)}
+.chart .end{fill:var(--ink);font-size:13px;font-weight:600}
+.chart .ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.6s ease-out}
+.chart .ar{animation:rise 1.6s ease-out}
+.chart .gr{stroke:var(--line);stroke-width:1}
+.chart .hc{animation:pop .5s ease-out backwards}
+@keyframes draw{from{stroke-dashoffset:1}} @keyframes rise{from{opacity:0}} @keyframes pop{from{opacity:0;transform:scale(.4)}}
+.stk{display:flex;flex-direction:column;gap:10px}
+.stk .r{display:grid;grid-template-columns:5.5em 1fr 6em;gap:12px;align-items:center}
+.stk b{font-family:var(--mono);font-size:12.5px;font-weight:500}
+.stk em{font-family:var(--mono);font-style:normal;font-size:12.5px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.stk .t{width:calc(var(--w)*1%);height:22px;border:1.5px solid var(--acc);border-radius:4px;overflow:hidden;background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
+.stk .t i{display:block;height:100%;width:calc(var(--f)*1%);background:var(--acc);animation:grow 1.2s ease-out}
+@keyframes grow{from{width:0}}
+.pipe{position:relative;height:18px;margin:14px 0 2px;border-bottom:2px solid var(--line)}
+.pipe i{position:absolute;bottom:-5px;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:flowx 5.5s linear infinite}
+@keyframes flowx{from{left:0}to{left:100%}}
+.fly{margin:0} .fly img{display:block;width:100%;max-width:440px;height:auto;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
+.fly figcaption{margin-top:18px}
+.mxh,.mr{display:grid;grid-template-columns:6.2em 1fr;gap:10px;align-items:center}
+.mxh div{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mxh em{font-family:var(--mono);font-style:normal;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:center}
+.mxg{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.mr b{font-family:var(--mono);font-size:12px;font-weight:500}
+.mc{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;align-items:end}
+.mc i{display:block;background:var(--acc);border-radius:2px;animation:pop .5s ease-out backwards}
+.mc i.r0{aspect-ratio:1} .mc i.r1{aspect-ratio:4/5} .mc i.r2{aspect-ratio:9/16}
+.mc i:nth-child(3n){margin-right:5px}
+.facts dd{font-size:28px}
+@media (max-width:820px){.mcp{grid-template-columns:1fr}}
+
+.arch{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.lane{display:grid;grid-template-columns:11.5em 1fr;border-top:1px solid var(--line);position:relative}
+.lane:first-child{border-top:0}
+.lane .ll{padding:16px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.lane .ll b{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.lane .ll span{font-size:13px;color:var(--mut);line-height:1.35}
+.lane:not(:first-child) .ll::before{content:"";position:absolute;left:5.75em;top:-9px;width:16px;height:16px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:translateX(-50%) rotate(45deg) scale(.6);background:var(--card)}
+.lane .bx{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:12px}
+.lane .c{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg)}
+.lane .c.k{border:2px solid var(--acc)}
+.lane .c strong{display:block;font-family:var(--disp);font-size:16.5px;line-height:1.2}
+.lane .c small{display:block;font-size:13.5px;color:var(--mut);line-height:1.4;margin-top:3px}
+.lane.plan .c{border-style:dashed} .lane.plan .ll b::after{content:" · planned"}
+.sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px}
+.sb h4{margin:0 0 8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sb p{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.sb span{font-family:var(--mono);font-size:12.5px;border:1px solid var(--ink);border-radius:4px;padding:3px 9px;background:var(--card)}
+.mix{display:flex;height:26px;border-radius:5px;overflow:hidden;gap:2px}
+.mix i{background:var(--acc);opacity:var(--o);min-width:4px}
+.mixl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-family:var(--mono);font-size:12.5px}
+.mixl i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--acc);opacity:var(--o);margin-right:6px}
+.mixl em{font-style:normal;color:var(--mut)}
+.states{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.states span{border:1.5px solid var(--ink);border-radius:4px;padding:6px 12px;background:var(--card)}
+.states .x{background:#f6e3df;color:#8a2412} .states .y{background:#dff0ea;color:#0a5647}
+.states i{font-style:normal;color:var(--mut)}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
+.gal figure{margin:0;flex:0 0 min(260px,70vw);scroll-snap-align:start}
+.gal img{display:block;width:100%;height:auto;border-radius:5px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.gal figcaption{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+.mxw{max-width:980px}
+.mxh2,.mxr{display:grid;grid-template-columns:6.4em 1fr;gap:10px}
+.mxh2 div{display:grid;grid-template-columns:repeat(5,1fr)}
+.mxh2 em{font-family:var(--mono);font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);text-align:center;padding-bottom:6px}
+.mxl{display:grid;grid-template-rows:repeat(7,1fr)}
+.mxl b{font-family:var(--mono);font-size:12px;font-weight:500;align-self:end;padding-bottom:6px}
+.mxr img{display:block;width:100%;height:auto}
+@media (max-width:820px){.lane{grid-template-columns:1fr}.lane .ll{border-right:0;border-bottom:1px solid var(--line)}.lane:not(:first-child) .ll::before{display:none}}
+@media (max-width:820px){.hd,.grid,.two{grid-template-columns:1fr}.flow .a{flex-basis:100%;transform:rotate(90deg);height:22px}}
+</style>
+
+<!-- ================= 01 ONVIFY ================= -->
+<style>
+.t-onvify{--bg:#FBFAF7;--ink:#15241F;--mut:#4c5b55;--acc:#0C6B58;--line:#d9ddd6;--card:#ffffff;--disp:'Bitter',Georgia,serif;--body:'Lato',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+.t-onvify .hd h2{font-weight:700;letter-spacing:-.03em}
+.t-onvify .pull{font-family:var(--body);font-weight:900;letter-spacing:-.01em;line-height:1.15}
+.verd{display:inline-flex;gap:0;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;font-family:var(--mono);font-size:13px;letter-spacing:.06em;margin:4px 0 16px}
+.verd span{padding:7px 12px} .verd .x{background:#f6e3df;color:#8a2412} .verd .y{background:#dff0ea;color:#0a5647;border-left:1.5px solid var(--ink)}
+.gates{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:6px}
+.gates i{display:block;aspect-ratio:1;border:1.5px solid var(--acc);border-radius:3px}
+</style>
+<section class="sp t-onvify" id="onvify" data-label="No. 01">
+<div class="wrap">
+<div class="hd">
+<div><p class="mono">Catalog No. 01 · SaaS · Test tooling</p><img class="hlogo" src="img/logo-onvify.svg" alt="Onvify logo: a letter O cut by a lightning bolt" width="84" height="84"><h2>Onvify</h2></div>
+<div><p class="dek">Tells a camera maker whether a device is ready for ONVIF conformance, and what to fix, before they pay for membership and a test lab.</p>
+<div class="tags"><span class="tag on">Pre-production</span><span class="tag">2026</span><span class="tag">Solo build</span></div></div>
+</div>
+
+<div class="grid">
+<div>
+<h3>What it does</h3>
+<p class="pull">One verdict per device, and a reason for every failure.</p>
+<div class="verd" aria-label="The two headline verdicts"><span class="x">BLOCKED</span><span class="y">CONFORMANCE-READY</span></div>
+<p>A small probe runs on the same network as the camera and exercises it against the Profile M test inventory. Mandatory cases form a binary gate. Conditional and optional cases produce a readiness score over the cases that apply to that device.</p>
+<p>Each failure gets a three-part diagnosis: the assertion the specification makes, the failure pattern seen on the wire, and a suggested fix. That remediation layer is the product.</p>
+<h3 style="margin-top:26px">A gate moves through four states</h3>
+<div class="states"><span>Untested</span><i>→</i><span>Incomplete</span><i>→</i><span class="x">Blocked</span><i>or</i><span class="y">Ready</span></div>
+<p class="note">82 Profile M test cases roll up into 11 gates. One blocked mandatory gate blocks the device.</p>
+</div>
+<div>
+<h3>Stack</h3>
+<ul class="stack">
+<li><b>App</b><span>Next.js 14, React 18, TypeScript</span></li>
+<li><b>UI</b><span>Tailwind, Radix primitives, Recharts</span></li>
+<li><b>Data</b><span>Prisma ORM on SQLite, single node today</span></li>
+<li><b>Probe</b><span>Python, zeep SOAP client, WS-Discovery, pydantic</span></li>
+<li><b>Agents</b><span>MCP server alongside the web app</span></li>
+<li><b>Hosting</b><span>AWS for the control plane, an edge box for the probe</span></li>
+</ul>
+</div>
+</div>
+
+<div class="full"><h3>Architecture: five layers</h3><div class="arch"><div class="lane "><div class="ll"><b>Device network</b><span>Where the cameras live</span></div><div class="bx"><div class="c"><strong>ONVIF device</strong><small>The camera under test. Any make.</small></div><div class="c"><strong>WS-Discovery</strong><small>Finds devices on the local network</small></div></div></div><div class="lane "><div class="ll"><b>Probe</b><span>Python, on an edge box</span></div><div class="bx"><div class="c k"><strong>Agent</strong><small>Signs in with an agent token, runs cases, reports results and logs</small></div><div class="c"><strong>Test registry</strong><small>The catalogue of cases the probe knows</small></div><div class="c"><strong>Validators</strong><small>Core and extended response checks</small></div><div class="c"><strong>Schema check</strong><small>Responses against the service WSDLs</small></div><div class="c"><strong>Event probes</strong><small>Subscriptions and live events</small></div><div class="c"><strong>Change cases</strong><small>Run only when changes to the device are allowed</small></div></div></div><div class="lane "><div class="ll"><b>Control plane</b><span>Next.js on AWS</span></div><div class="bx"><div class="c k"><strong>API routes</strong><small>Fourteen groups: devices, device models, test runs, test results, reports, agent tokens, agent status, agent logs, workspace, auth</small></div><div class="c"><strong>Verdict engine</strong><small>Untested, incomplete, blocked or ready</small></div><div class="c"><strong>Report builder</strong><small>Per-device conformance report</small></div><div class="c"><strong>Guards</strong><small>Sessions, rate limiting, crypto helpers</small></div></div></div><div class="lane "><div class="ll"><b>Data</b><span>Prisma on SQLite</span></div><div class="bx"><div class="c"><strong>Tenancy</strong><small>Workspace, User, Session</small></div><div class="c"><strong>Fleet</strong><small>DeviceModel, Device</small></div><div class="c"><strong>Runs</strong><small>TestRun, TestResult, ConformanceReport</small></div><div class="c"><strong>Agents</strong><small>AgentToken, AgentStatus, AgentLog</small></div></div></div><div class="lane "><div class="ll"><b>Interfaces</b><span>How people reach it</span></div><div class="bx"><div class="c"><strong>Web app</strong><small>Bench, certification, dashboard, devices, fleet, reports, test runs, settings</small></div><div class="c"><strong>MCP server</strong><small>Six tools for an AI assistant</small></div><div class="c"><strong>Provision scripts</strong><small>Stand up and tear down the cloud host</small></div></div></div></div><p class="note">The probe sits beside the cameras because they are behind NAT. Everything above the probe is ordinary web software.</p></div>
+<div class="full"><h3>Stack, in full</h3><div class="sb"><div><h4>Web</h4><p><span>Next.js 14.1</span><span>React 18</span><span>TypeScript</span><span>Tailwind</span><span>Radix UI</span><span>Recharts</span></p></div><div><h4>Data</h4><p><span>Prisma 5</span><span>SQLite</span></p></div><div><h4>Probe</h4><p><span>Python</span><span>zeep</span><span>onvif-zeep</span><span>WS-Discovery</span><span>httpx</span><span>pydantic</span><span>MQTT client</span><span>psutil</span></p></div><div><h4>Ops</h4><p><span>AWS</span><span>Shell provisioning</span><span>MCP</span></p></div></div></div>
+<div class="full"><h3>Works inside an AI assistant · MCP</h3><div class="mcp"><div class="mcpl"><p class="say">&ldquo;Start a conformance run on the lobby camera and tell me what blocks it.&rdquo;</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi">A server with six tools sits beside the web app, so a run can be started and read from a chat.</p></div><ul class="tools"><li><code>onvify_status</code><span>Is the service up, and is a probe connected</span></li><li><code>list_devices</code><span>Devices registered for testing</span></li><li><code>list_runs</code><span>Test runs, newest first, filtered by device or status</span></li><li><code>start_run</code><span>Kick off a run on a device</span></li><li><code>get_run</code><span>One run and its verdict</span></li><li><code>get_results</code><span>Per-case results for a run</span></li></ul></div></div>
+<div class="full two">
+<div>
+<h3>Requirement rows the probe can run, by profile</h3>
+<div class="stk">
+<div class="r"><b>Profile S</b><div class="t" style="--w:61.2"><i style="--f:38.9"></i></div><em>49 of 126</em></div>
+<div class="r"><b>Profile T</b><div class="t" style="--w:100"><i style="--f:36.4"></i></div><em>75 of 206</em></div>
+<div class="r"><b>Profile G</b><div class="t" style="--w:64.6"><i style="--f:36.1"></i></div><em>48 of 133</em></div>
+<div class="r"><b>Profile M</b><div class="t" style="--w:42.2"><i style="--f:36.8"></i></div><em>32 of 87</em></div>
+</div>
+<p class="note">552 requirement rows transcribed from the four profile specifications. 204 map to an operation the probe can run today. Rows marked not runnable include streaming, authentication and metadata-content requirements. Source: the probe's profile tables, read 18 Dec 2026.</p>
+<h3 style="margin-top:26px">Commits per month</h3>
+<div class="bars" style="height:120px"><div class="b" style="--h:100"><em>12</em><i></i></div><div class="b" style="--h:58"><em>7</em><i></i></div><div class="b z" style="--h:0"><em>0</em><i></i></div><div class="b z" style="--h:0"><em>0</em><i></i></div><div class="b z" style="--h:0"><em>0</em><i></i></div><div class="b z" style="--h:0"><em>0</em><i></i></div><div class="b" style="--h:42"><em>5</em><i></i></div></div>
+<div class="lab"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span></div>
+</div>
+<dl class="facts"><div><dt>Profile M test cases</dt><dd>82</dd></div><div><dt>Gates</dt><dd>11</dd></div><div><dt>Requirement rows</dt><dd>552</dd></div><div><dt>Runnable today</dt><dd>204</dd></div><div><dt>Official cases cross-referenced</dt><dd>1,403</dd></div><div><dt>Test specifications</dt><dd>25</dd></div><div><dt>Probe unit tests</dt><dd>97</dd></div><div><dt>MCP tools</dt><dd>6</dd></div></dl>
+</div>
+<div class="links"><a class="go" href="#donut">Next: DONUT →</a><a href="#contents">Contents</a></div>
+</div>
+</section>
+
+<!-- ================= 02 DONUT ================= -->
+<style>
+.t-donut{--bg:#17120f;--ink:#f6ece2;--mut:#b9a99c;--acc:#ff9ec0;--line:#3d312a;--card:#211a16;--disp:'Epilogue',system-ui,sans-serif;--body:'Epilogue',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+.t-donut .hd h2{font-weight:800;letter-spacing:-.05em}
+.plan{border:1.5px dashed var(--acc);border-radius:6px;padding:16px 18px;margin-top:14px}
+.plan b{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.plan p{margin:6px 0 0;font-size:15.5px}
+</style>
+<section class="sp t-donut" id="donut" data-label="No. 02">
+<div class="wrap">
+<div class="hd">
+<div><p class="mono">Catalog No. 02 · Edge AI · Video analytics</p><h2>DONUT</h2></div>
+<div><p class="dek">Watches camera streams, detects what is in frame, and raises alerts. All inference runs on one small edge computer, so a frame costs nothing to analyze.</p>
+<div class="tags"><span class="tag on">Running</span><span class="tag">v2 planned</span><span class="tag">2026</span></div></div>
+</div>
+
+<div class="grid">
+<div>
+<h3>What it does</h3>
+<p class="pull">Stream in, detections out, nothing leaves the box.</p>
+<p>An analyzer pulls frames from a live stream, runs object detection on the GPU, and posts each detection to a local API. The API stores it and serves cameras, detections, alerts with acknowledgement, and stats to a dashboard.</p>
+<p>The first version sent frames to a paid cloud vision API. I replaced that with a local model compiled for the device's GPU. Same pipeline, no per-frame bill.</p>
+<div class="plan"><b>Built vs planned</b><p>Built: the single-box pipeline below, managed as system services that survive a reboot. Planned: the same parts as workloads on a small Kubernetes cluster, with agents that operate the system.</p></div>
+</div>
+<div>
+<h3>Stack</h3>
+<ul class="stack">
+<li><b>Model</b><span>YOLO11n, exported to a TensorRT engine</span></li>
+<li><b>Vision</b><span>Ultralytics, OpenCV, PyTorch with CUDA</span></li>
+<li><b>API</b><span>FastAPI, SQLAlchemy, pydantic, uvicorn</span></li>
+<li><b>Data</b><span>PostgreSQL</span></li>
+<li><b>Dashboard</b><span>React 19</span></li>
+<li><b>Runtime</b><span>Jetson Orin Nano, systemd units</span></li>
+</ul>
+</div>
+</div>
+
+<div class="full">
+<h3>Architecture, as built</h3>
+<div class="flow">
+<div class="n"><b>Camera stream</b><span>HLS video over the network</span></div><div class="a">→</div>
+<div class="n k"><b>Edge analyzer</b><span>Frame capture, YOLO11n on the GPU through TensorRT</span></div><div class="a">→</div>
+<div class="n"><b>REST API</b><span>Key-authenticated. Cameras, detections, alerts, stats, health</span></div><div class="a">→</div>
+<div class="n"><b>PostgreSQL</b><span>Detections and alert state</span></div><div class="a">→</div>
+<div class="n"><b>Dashboard</b><span>Cameras, detections, alert acknowledgement</span></div>
+</div>
+<div class="pipe" aria-hidden="true"><i style="left:6%;animation-delay:-4.4s"></i><i style="left:28%;animation-delay:-3.3s"></i><i style="left:50%;animation-delay:-2.2s"></i><i style="left:72%;animation-delay:-1.1s"></i><i style="left:94%"></i></div>
+<p class="note">Analyzer, API and dashboard each run as their own service on the same device. The analyzer talks to the API over HTTP, so any stage can move to another machine without a rewrite.</p>
+</div>
+
+<div class="full"><h3>Where every part lives</h3><div class="arch"><div class="lane "><div class="ll"><b>Source</b><span>Outside the box</span></div><div class="bx"><div class="c"><strong>Camera stream</strong><small>HLS over the network</small></div></div></div><div class="lane "><div class="ll"><b>Inference</b><span>GPU on the device</span></div><div class="bx"><div class="c"><strong>Frame capture</strong><small>OpenCV pulls frames from the stream</small></div><div class="c k"><strong>YOLO11n engine</strong><small>TensorRT build of the model, run on the GPU</small></div><div class="c"><strong>Poster</strong><small>Sends each detection to the API over HTTP</small></div></div></div><div class="lane "><div class="ll"><b>API</b><span>FastAPI</span></div><div class="bx"><div class="c k"><strong>Endpoints</strong><small>health, cameras, detections, alerts, stats</small></div><div class="c"><strong>Key check</strong><small>Every route but health needs an API key</small></div></div></div><div class="lane "><div class="ll"><b>Data</b><span>PostgreSQL</span></div><div class="bx"><div class="c"><strong>Camera</strong><small>Registered streams</small></div><div class="c"><strong>Detection</strong><small>What was seen, and when</small></div><div class="c"><strong>Alert</strong><small>Raised, then acknowledged</small></div><div class="c"><strong>APIKey, WebhookConfig</strong><small>Access and outbound hooks</small></div></div></div><div class="lane "><div class="ll"><b>Dashboard</b><span>React 19</span></div><div class="bx"><div class="c"><strong>Operator view</strong><small>Cameras, detections, alert acknowledgement</small></div></div></div><div class="lane "><div class="ll"><b>Runtime</b><span>systemd today</span></div><div class="bx"><div class="c"><strong>Three services</strong><small>Analyzer, API and dashboard restart on boot</small></div></div></div><div class="lane plan"><div class="ll"><b>Planned</b><span>Not built yet</span></div><div class="bx"><div class="c"><strong>Kubernetes</strong><small>Analyzer per camera as a pod; API and database as cluster services</small></div><div class="c"><strong>Agents</strong><small>Add cameras, tune thresholds, triage alerts</small></div></div></div></div></div>
+<div class="full"><h3>Stack, in full</h3><div class="sb"><div><h4>Vision</h4><p><span>YOLO11n</span><span>Ultralytics</span><span>TensorRT</span><span>PyTorch with CUDA</span><span>OpenCV</span></p></div><div><h4>API</h4><p><span>FastAPI 0.162</span><span>SQLAlchemy 2</span><span>pydantic 2</span><span>uvicorn</span></p></div><div><h4>Data</h4><p><span>PostgreSQL</span></p></div><div><h4>Front end</h4><p><span>React 19</span></p></div><div><h4>Runtime</h4><p><span>Jetson Orin Nano</span><span>systemd</span></p></div></div></div>
+<div class="full two">
+<div>
+<h3>Where each stage runs</h3>
+<ul class="stack">
+<li><b>Today</b><span>Five stages, one device, three long-running services</span></li>
+<li><b>Next</b><span>Analyzer per camera as a pod; API and database as cluster services</span></li>
+<li><b>Later</b><span>Agents that add cameras, tune thresholds and triage alerts</span></li>
+</ul>
+</div>
+<dl class="facts">
+<div><dt>Pipeline stages</dt><dd>5</dd></div><div><dt>Services</dt><dd>3</dd></div>
+<div><dt>API resources</dt><dd>5</dd></div><div><dt>Cloud inference cost</dt><dd>$0</dd></div>
+</dl>
+</div>
+<div class="links"><a class="go" href="#beuk">Next: beuk →</a><a href="#onvify">← Onvify</a><a href="#contents">Contents</a></div>
+</div>
+</section>
+
+<!-- ================= 03 BEUK ================= -->
+<style>
+.t-beuk{--bg:#f8f4e9;--ink:#22333a;--mut:#5d6d66;--acc:#14607a;--line:#d5dcc9;--card:#fffdf4;--disp:'Literata',Georgia,serif;--body:'Karla',system-ui,sans-serif;--mono:'Karla',system-ui,sans-serif}
+.t-beuk .hd h2{font-weight:700;letter-spacing:-.02em}
+.t-beuk .mono,.t-beuk .tag,.t-beuk .grid h3,.t-beuk .full h3{font-weight:800;letter-spacing:.16em;font-size:11.5px}
+.t-beuk .pull{font-style:italic}
+</style>
+<section class="sp t-beuk" id="beuk" data-label="No. 03">
+<div class="wrap">
+<div class="hd">
+<div><p class="mono">Catalog No. 03 · SaaS · Publishing</p><img class="hlogo" src="img/logo-beuk.png" alt="Beuk logo: a lowercase b whose stem is a book spine" width="84" height="84"><h2>beuk</h2></div>
+<div><p class="dek">A studio where a writer drafts a book and leaves with a validated EPUB, a cover wrap and a print-ready PDF.</p>
+<div class="tags"><span class="tag on">Live · invite stage</span><span class="tag">beuk.studio</span></div></div>
+</div>
+
+<div class="grid">
+<div>
+<h3>What it does</h3>
+<p class="pull">Write it, typeset it, check it, export it. One place.</p>
+<p>The studio keeps a shelf of manuscripts and a typesetting editor. Export builds an EPUB and runs it through EPUBCheck, lays out a cover wrap, and renders print PDFs including PDF/X. An export job ends as done or as failed with a reason. It never reports a pass it did not earn.</p>
+<p>Imports accept seven manuscript formats. A weekly paper and a school of short courses run alongside the product.</p>
+</div>
+<div>
+<h3>Stack</h3>
+<ul class="stack">
+<li><b>Server</b><span>Node 22, TypeScript, Express, zod</span></li>
+<li><b>Data</b><span>PostgreSQL 16, SQL migrations</span></li>
+<li><b>Studio</b><span>React, TipTap on ProseMirror, Yjs (shared editing in progress)</span></li>
+<li><b>Exports</b><span>EPUBCheck, Ghostscript, pdf-lib, headless Chromium</span></li>
+<li><b>Auth</b><span>argon2 passwords, cookie sessions, OAuth 2.1 with PKCE</span></li>
+<li><b>Agents</b><span>Remote MCP server, plugin and skill</span></li>
+<li><b>Edge</b><span>Caddy behind a Cloudflare Tunnel, Docker Compose</span></li>
+</ul>
+</div>
+</div>
+
+<div class="full"><h3>Architecture: six layers</h3><div class="arch"><div class="lane "><div class="ll"><b>Browser</b><span>What the writer sees</span></div><div class="bx"><div class="c k"><strong>Studio</strong><small>React app: editor, outline, cover, insights, import, export, print preview, dictation, find and replace, history, goals</small></div><div class="c"><strong>Public site</strong><small>School, weekly paper, blog, help, status</small></div></div></div><div class="lane "><div class="ll"><b>Edge</b><span>No open ports</span></div><div class="bx"><div class="c"><strong>Cloudflare Tunnel</strong><small>TLS ends at the edge</small></div><div class="c"><strong>Caddy 2</strong><small>Reverse proxy to the app and the MCP server</small></div></div></div><div class="lane "><div class="ll"><b>App</b><span>Node, one container</span></div><div class="bx"><div class="c k"><strong>Express API</strong><small>Forty route modules: manuscripts, epub, exports, wrap, jobs, shares, themes, series covenants, auth, sessions, two-step, billing</small></div><div class="c"><strong>Job queue</strong><small>Single-flight, in process. Ends done or failed with a reason</small></div><div class="c"><strong>Mailer</strong><small>Invites, trial and reset mail</small></div></div></div><div class="lane "><div class="ll"><b>Workers</b><span>Heavy tools, kept apart</span></div><div class="bx"><div class="c"><strong>Tools container</strong><small>EPUBCheck on a JRE, Ghostscript</small></div><div class="c"><strong>Renderer</strong><small>Headless Chromium for print PDF</small></div></div></div><div class="lane "><div class="ll"><b>Assistant door</b><span>Its own container</span></div><div class="bx"><div class="c"><strong>MCP server</strong><small>Eleven tools over OAuth 2.1 with PKCE</small></div></div></div><div class="lane "><div class="ll"><b>Data</b><span>Postgres 16 and volumes</span></div><div class="bx"><div class="c"><strong>Database</strong><small>35 SQL migrations</small></div><div class="c"><strong>Export files</strong><small>Built EPUBs and PDFs</small></div><div class="c"><strong>Backups</strong><small>A volume of its own</small></div></div></div></div><p class="note">One machine under Docker Compose: database, app, MCP and proxy containers, with tunnel, tools and renderer overlays.</p></div>
+<div class="full"><h3>Stack, in full</h3><div class="sb"><div><h4>Server</h4><p><span>Node 22</span><span>TypeScript</span><span>Express</span><span>zod</span><span>pg</span><span>argon2</span><span>nodemailer</span><span>ws</span></p></div><div><h4>Documents</h4><p><span>pdf-lib</span><span>xmldom</span><span>canvas</span><span>qrcode</span><span>EPUBCheck</span><span>Ghostscript</span><span>Chromium</span></p></div><div><h4>Studio</h4><p><span>React</span><span>TipTap</span><span>ProseMirror</span><span>Yjs</span><span>y-indexeddb</span><span>transformers.js</span></p></div><div><h4>Platform</h4><p><span>PostgreSQL 16</span><span>Caddy 2</span><span>Docker Compose</span><span>Cloudflare Tunnel</span></p></div></div></div>
+<div class="full"><h3>What the repository is made of</h3><div class="mix"><i style="flex:899;--o:1.00" title="TypeScript: 899 files"></i><i style="flex:436;--o:0.89" title="Markdown: 436 files"></i><i style="flex:356;--o:0.78" title="JSON: 356 files"></i><i style="flex:210;--o:0.67" title="TSX: 210 files"></i><i style="flex:179;--o:0.56" title="HTML: 179 files"></i><i style="flex:77;--o:0.45" title="MJS: 77 files"></i><i style="flex:46;--o:0.34" title="CSS: 46 files"></i><i style="flex:35;--o:0.23" title="SQL: 35 files"></i></div><div class="mixl"><span><i style="--o:1.00"></i>TypeScript <em>899</em></span><span><i style="--o:0.89"></i>Markdown <em>436</em></span><span><i style="--o:0.78"></i>JSON <em>356</em></span><span><i style="--o:0.67"></i>TSX <em>210</em></span><span><i style="--o:0.56"></i>HTML <em>179</em></span><span><i style="--o:0.45"></i>MJS <em>77</em></span><span><i style="--o:0.34"></i>CSS <em>46</em></span><span><i style="--o:0.23"></i>SQL <em>35</em></span></div><p class="note">Tracked files by type, vendor and build folders left out. Images and fonts not shown. Source: repository file list, read 18 Dec 2026.</p></div>
+<div class="full"><h3>Works inside an AI assistant · MCP</h3><div class="mcp"><div class="mcpl"><p class="say">&ldquo;Check chapter three for continuity slips, fix the two typos, then export the EPUB and validate it.&rdquo;</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi">A remote server with eleven tools, signed in through OAuth 2.1 with PKCE. Packaged as a plugin with a skill, so an assistant can read the shelf, edit a chapter and ship a validated file.</p></div><ul class="tools"><li><code>list_books</code><span>The writer&rsquo;s shelf</span></li><li><code>get_chapter</code><span>Read a chapter</span></li><li><code>update_chapter</code><span>Write a chapter back</span></li><li><code>check_manuscript</code><span>Structural checks on a book</span></li><li><code>get_insights</code><span>Dialogue share, crutch words and other counts</span></li><li><code>export_epub</code><span>Build the EPUB as a job</span></li><li><code>run_epubcheck</code><span>Validate the build</span></li><li><code>get_job_status</code><span>Follow a job to done or failed</span></li><li><code>get_export_link</code><span>Download link for the file</span></li><li><code>list_series_covenants</code><span>Series canon documents</span></li><li><code>get_series_covenant</code><span>One canon, so edits respect it</span></li></ul></div></div>
+<div class="full two">
+<div>
+<h3>Every day since the first commit</h3>
+<div class="chart" data-chart="heat" data-series="beuk"></div>
+<h3 style="margin-top:26px">Commits, cumulative</h3>
+<div class="chart" data-chart="area" data-series="beuk"></div>
+<p class="note">24 Oct to 17 Dec 2026. Source: repository history, read 18 Dec 2026.</p>
+</div>
+<dl class="facts"><div><dt>Commits</dt><dd>2,664</dd></div><div><dt>Busiest day</dt><dd>167</dd></div><div><dt>Server tests passing</dt><dd>2,204</dd></div><div><dt>Test files</dt><dd>593</dd></div><div><dt>TypeScript files</dt><dd>1,109</dd></div><div><dt>MCP tools</dt><dd>11</dd></div><div><dt>Import formats</dt><dd>7</dd></div><div><dt>SQL migrations</dt><dd>35</dd></div></dl>
+</div>
+<div class="links"><a class="go" href="https://beuk.studio/">Visit beuk.studio</a><a href="https://github.com/viklahan/beuk">Source on GitHub</a><a href="#quietshelf">Next: Quiet Shelf →</a><a href="#contents">Contents</a></div>
+</div>
+</section>
+
+<!-- ================= 04 QUIET SHELF ================= -->
+<style>
+.t-quiet{--bg:#e7eaee;--ink:#1f2a37;--mut:#515e6b;--acc:#3d5a80;--line:#cbd2da;--card:#f3f5f7;--disp:'Cormorant Garamond',Georgia,serif;--body:'Lato',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+.t-quiet .hd h2{font-weight:600;font-style:italic;letter-spacing:-.01em}
+.t-quiet .pull{font-size:clamp(28px,3.4vw,40px);font-style:italic}
+.five{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.five div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.five b{font-family:var(--disp);font-size:26px;font-style:italic;display:block;line-height:1.1}
+.five span{font-size:14.5px;color:var(--mut);display:block;margin-top:4px;line-height:1.4}
+</style>
+<section class="sp t-quiet" id="quietshelf" data-label="No. 04">
+<div class="wrap">
+<div class="hd">
+<div><p class="mono">Catalog No. 04 · Free tool · Publishing</p><img class="hlogo" src="img/logo-quiet.png" alt="Quiet Shelf logo: three books on a shelf" width="84" height="84"><h2>Quiet Shelf</h2></div>
+<div><p class="dek">A writer hands over a manuscript and gets back finished things: an ebook, back-cover copy, a promo shot list, a map of the story.</p>
+<div class="tags"><span class="tag on">Live</span><span class="tag">quietshelf.studio</span><span class="tag">Open source</span></div></div>
+</div>
+
+<div class="grid">
+<div>
+<h3>What it does</h3>
+<p class="pull">Hand over the hard part.</p>
+<p>Quiet Shelf is free and has no accounts and no billing. It runs on free-tier or fully local AI, and the formatting service uses no AI at all. Each of the five services stands alone. They share a provider layer and file ingestion, and nothing else.</p>
+<p>Story Map is a mirror. It reflects the characters and relationships that are on the page and does not invent. A separate, opt-in door lets a writer ask it to imagine a cast, and everything imagined is stamped as invented.</p>
+</div>
+<div>
+<h3>Stack</h3>
+<ul class="stack">
+<li><b>Server</b><span>Python, FastAPI, pydantic</span></li>
+<li><b>Documents</b><span>python-docx, pandoc, lxml, Pillow</span></li>
+<li><b>AI layer</b><span>Swappable providers, hosted free tiers or local</span></li>
+<li><b>Front end</b><span>Own design system: tokens, components, UI kits</span></li>
+<li><b>Hosting</b><span>One small VPS, Docker, nginx, automatic HTTPS</span></li>
+</ul>
+</div>
+</div>
+
+<div class="full">
+<h3>Five independent services</h3>
+<div class="five">
+<div><b>Format</b><span>DOCX, RTF or TXT in, a themed EPUB out. No AI.</span></div>
+<div><b>Blurb</b><span>Back-cover copy, taglines and store keywords.</span></div>
+<div><b>Scout</b><span>What readers are searching and asking, before you write.</span></div>
+<div><b>Promote</b><span>A stock-footage shot list, thumbnails and narration drafts.</span></div>
+<div><b>Story Map</b><span>Characters and relationships, reflected from the page.</span></div>
+</div>
+<div class="flow" style="margin-top:14px">
+<div class="n"><b>Upload</b><span>Shared file ingestion</span></div><div class="a">→</div>
+<div class="n k"><b>Service</b><span>One of five, each independent of the others</span></div><div class="a">→</div>
+<div class="n"><b>Provider layer</b><span>Routes a request to whichever model backend is configured</span></div><div class="a">→</div>
+<div class="n"><b>Result</b><span>A file or a page the writer keeps</span></div>
+</div>
+</div>
+
+<div class="full"><h3>Architecture: four layers</h3><div class="arch"><div class="lane "><div class="ll"><b>Browser</b><span>Own design system</span></div><div class="bx"><div class="c"><strong>Front end</strong><small>Components, tokens and UI kits</small></div></div></div><div class="lane "><div class="ll"><b>App</b><span>FastAPI</span></div><div class="bx"><div class="c"><strong>Ingest</strong><small>DOCX, RTF and TXT in, shared by every service</small></div><div class="c k"><strong>Five services</strong><small>Format, Blurb, Scout, Promote, Story Map. None imports another</small></div><div class="c"><strong>Rate limiting</strong><small>Keeps free tiers inside their quotas</small></div></div></div><div class="lane "><div class="ll"><b>Provider layer</b><span>Swap the model, keep the service</span></div><div class="bx"><div class="c k"><strong>Waterfall</strong><small>Falls through an ordered list of backends</small></div><div class="c"><strong>Registry</strong><small>Which backends are configured</small></div><div class="c"><strong>JSON engine</strong><small>Structured answers from any backend</small></div><div class="c"><strong>Backends</strong><small>Groq, Gemini, Cerebras, OpenRouter, or Ollama on your own machine</small></div></div></div><div class="lane "><div class="ll"><b>Host</b><span>One small server</span></div><div class="bx"><div class="c"><strong>Docker</strong><small>One container</small></div><div class="c"><strong>nginx and certbot</strong><small>HTTPS in front</small></div></div></div></div></div>
+<div class="full"><h3>Stack, in full</h3><div class="sb"><div><h4>Server</h4><p><span>Python</span><span>FastAPI 0.136</span><span>pydantic 2</span><span>httpx</span></p></div><div><h4>Documents</h4><p><span>python-docx</span><span>pandoc</span><span>lxml</span><span>Pillow</span></p></div><div><h4>Models</h4><p><span>Groq</span><span>Gemini</span><span>Cerebras</span><span>OpenRouter</span><span>Ollama</span></p></div><div><h4>Platform</h4><p><span>Docker</span><span>nginx</span><span>certbot</span></p></div></div></div>
+<div class="full"><h3>What the repository is made of</h3><div class="mix"><i style="flex:65;--o:1.00" title="Python: 65 files"></i><i style="flex:56;--o:0.89" title="JSX: 56 files"></i><i style="flex:49;--o:0.78" title="CSS: 49 files"></i><i style="flex:46;--o:0.67" title="HTML: 46 files"></i><i style="flex:35;--o:0.56" title="Markdown: 35 files"></i><i style="flex:21;--o:0.45" title="TypeScript: 21 files"></i></div><div class="mixl"><span><i style="--o:1.00"></i>Python <em>65</em></span><span><i style="--o:0.89"></i>JSX <em>56</em></span><span><i style="--o:0.78"></i>CSS <em>49</em></span><span><i style="--o:0.67"></i>HTML <em>46</em></span><span><i style="--o:0.56"></i>Markdown <em>35</em></span><span><i style="--o:0.45"></i>TypeScript <em>21</em></span></div><p class="note">Tracked files by type. Fonts and images not shown. Source: repository file list, read 18 Dec 2026.</p></div>
+<div class="full two">
+<div>
+<h3>Commits, cumulative</h3>
+<div class="chart" data-chart="area" data-series="qs"></div>
+<h3 style="margin-top:26px">Days with commits</h3>
+<div class="chart" data-chart="heat" data-series="qs"></div>
+<p class="note">12 Jun to 21 Aug 2026, plus one commit in December. Source: repository history, read 18 Dec 2026.</p>
+</div>
+<dl class="facts"><div><dt>Services</dt><dd>5</dd></div><div><dt>Commits</dt><dd>130</dd></div><div><dt>Test functions</dt><dd>207</dd></div><div><dt>Accounts needed</dt><dd>0</dd></div></dl>
+</div>
+<div class="links"><a class="go" href="https://quietshelf.studio/">Visit quietshelf.studio</a><a href="#gooner">Next: GoonerGraphics →</a><a href="#contents">Contents</a></div>
+</div>
+</section>
+
+<!-- ================= 05 GOONERGRAPHICS ================= -->
+<style>
+.t-gooner{--bg:#a50f1c;--ink:#fff6e6;--mut:#f6d3c8;--acc:#ffd166;--line:#c9434c;--card:#8c0c17;--disp:'Archivo',system-ui,sans-serif;--body:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:dark}
+.t-gooner .hd h2{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:clamp(44px,7.4vw,96px);overflow-wrap:anywhere}
+.t-gooner .pull{font-stretch:75%;font-weight:800;text-transform:uppercase}
+.t-gooner .tag.on,.t-gooner .links a.go,.toc a.t-gooner .st{color:#3a0a0e}
+.mx{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.mx i{display:block;aspect-ratio:1;background:var(--acc);border-radius:2px}
+</style>
+<section class="sp t-gooner" id="gooner" data-label="No. 05">
+<div class="wrap">
+<div class="hd">
+<div><p class="mono">Catalog No. 05 · Fan tool · MCP server</p><h2>Gooner Graphics</h2></div>
+<div><p class="dek">Ask an assistant for tonight's lineup card or the league table and get a finished flyer back. An unofficial fan tool with no club marks in it.</p>
+<div class="tags"><span class="tag on">In build</span><span class="tag">gunners.studio</span><span class="tag">2026</span></div></div>
+</div>
+
+<div class="grid">
+<div>
+<h3>What it does</h3>
+<p class="pull">Five flyers. Seven designs. Live numbers.</p>
+<p>The server exposes football stats and a render engine as tools an AI assistant can call. Flyer types: matchday announcement, lineup, full-time result, league table and player stat card.</p>
+<p>Free data sources each refuse something. So every capability has its own ordered list of providers. When one refuses, the server remembers the refusal for a day and moves to the next. The engine is club-agnostic. Version one ships with one club's fan themes.</p>
+</div>
+<div>
+<h3>Stack</h3>
+<ul class="stack">
+<li><b>Server</b><span>Python 3.12, MCP SDK, pydantic</span></li>
+<li><b>Data</b><span>httpx clients, five providers, cache with expiry</span></li>
+<li><b>Render</b><span>Jinja2 templates to HTML, Playwright to PNG</span></li>
+<li><b>Config</b><span>One YAML file per club</span></li>
+<li><b>Ship</b><span>Docker image, Compose files per host</span></li>
+</ul>
+</div>
+</div>
+
+<div class="full"><h3>Architecture: five layers</h3><div class="arch"><div class="lane "><div class="ll"><b>Assistant</b><span>Any MCP client</span></div><div class="bx"><div class="c"><strong>Tool call</strong><small>Plain words in, a tool name and arguments out</small></div></div></div><div class="lane "><div class="ll"><b>Server</b><span>Python 3.12</span></div><div class="bx"><div class="c k"><strong>MCP server</strong><small>Eight tools, over stdio or HTTP</small></div><div class="c"><strong>Stats service</strong><small>Turns provider payloads into one answer shape</small></div><div class="c"><strong>Budget</strong><small>Caps upstream requests</small></div><div class="c"><strong>Cache</strong><small>Answers kept with a lifetime per kind</small></div><div class="c"><strong>Database</strong><small>Remembered refusals survive a restart</small></div></div></div><div class="lane "><div class="ll"><b>Providers</b><span>Five, in a waterfall</span></div><div class="bx"><div class="c k"><strong>Waterfall</strong><small>An ordered list per capability, from one YAML file</small></div><div class="c"><strong>Sources</strong><small>API-Football, API-Ninjas, TheSportsDB, football-data.org, SportAPI</small></div></div></div><div class="lane "><div class="ll"><b>Render</b><span>HTML to PNG</span></div><div class="bx"><div class="c"><strong>Templates</strong><small>Five flyer kinds in Jinja2</small></div><div class="c"><strong>Designs</strong><small>Seven themes, two files each</small></div><div class="c"><strong>Headless browser</strong><small>Playwright draws the page offline, fonts inlined</small></div><div class="c"><strong>Fonts</strong><small>Archivo, Anton, Alfa Slab One, all open licence</small></div></div></div><div class="lane "><div class="ll"><b>Output</b><span>What comes back</span></div><div class="bx"><div class="c"><strong>PNG and notes</strong><small>The flyer plus where its numbers came from</small></div></div></div></div></div>
+<div class="full"><h3>Stack, in full</h3><div class="sb"><div><h4>Server</h4><p><span>Python 3.12</span><span>MCP SDK</span><span>pydantic</span><span>httpx</span><span>PyYAML</span></p></div><div><h4>Render</h4><p><span>Jinja2</span><span>Playwright</span><span>Chromium</span></p></div><div><h4>Ship</h4><p><span>Docker</span><span>Compose</span></p></div><div><h4>Test</h4><p><span>pytest</span><span>Recorded API payloads</span></p></div></div></div>
+<div class="full"><h3>Works inside an AI assistant · MCP</h3><div class="mcp"><div class="mcpl"><p class="say">&ldquo;Make tonight&rsquo;s lineup card in the ticket design, story size.&rdquo;</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi">Eight tools: seven answer with live data, one draws. Every answer carries notes on where its numbers came from.</p></div><ul class="tools"><li><code>get_next_fixture</code><span>Next match, opponent, kick-off, venue</span></li><li><code>get_fixtures</code><span>Season fixtures and results</span></li><li><code>get_table</code><span>Current league table</span></li><li><code>get_h2h</code><span>Recent meetings with an opponent</span></li><li><code>get_lineup</code><span>Starting XI, substitutes, formation</span></li><li><code>get_match</code><span>Score and events for a match</span></li><li><code>get_player_stats</code><span>Season totals for a player</span></li><li><code>render_flyer</code><span>Kind, design and size in, PNG out</span></li></ul></div></div>
+<div class="full"><h3>Seven designs, rendered</h3>
+<div class="gal" tabindex="0" aria-label="Seven flyer designs, scroll sideways"><figure><img src="img/gg-ticket.jpg" alt="Matchday flyer in the ticket design" width="432" height="540" loading="lazy"><figcaption>Matchday · ticket</figcaption></figure><figure><img src="img/gg-chalkboard.jpg" alt="Lineup flyer in the chalkboard design" width="432" height="540" loading="lazy"><figcaption>Lineup · chalkboard</figcaption></figure><figure><img src="img/gg-backpage.jpg" alt="Result flyer in the backpage design" width="432" height="540" loading="lazy"><figcaption>Result · backpage</figcaption></figure><figure><img src="img/gg-floodlight.jpg" alt="Player flyer in the floodlight design" width="432" height="540" loading="lazy"><figcaption>Player · floodlight</figcaption></figure><figure><img src="img/gg-pitch.jpg" alt="Table flyer in the pitch design" width="432" height="540" loading="lazy"><figcaption>Table · pitch</figcaption></figure><figure><img src="img/gg-sash.jpg" alt="Matchday flyer in the sash design" width="432" height="540" loading="lazy"><figcaption>Matchday · sash</figcaption></figure><figure><img src="img/gg-scarf.jpg" alt="Lineup flyer in the scarf design" width="432" height="540" loading="lazy"><figcaption>Lineup · scarf</figcaption></figure></div>
+<p class="note">Drawn by the project&rsquo;s own render engine from match data recorded on 12 Nov 2026. No club marks, no photos, no outside images.</p></div>
+<div class="full"><h3>Render matrix: all 105 combinations</h3>
+<div class="mxw"><div class="mxh2"><span></span><div><em>matchday</em><em>lineup</em><em>result</em><em>table</em><em>player</em></div></div>
+<div class="mxr"><div class="mxl"><b>scarf</b><b>pitch</b><b>floodlight</b><b>ticket</b><b>chalkboard</b><b>backpage</b><b>sash</b></div><img src="img/gg-matrix.jpg" alt="A grid of 105 small flyers: seven designs down, five kinds across, each in square, portrait and story size" width="1244" height="993" loading="lazy"></div></div>
+<p class="note">Seven designs down, five flyer kinds across, each in 1:1, 4:5 and 9:16. Every tile is a real render.</p></div>
+<div class="full two"><div><h3>By the numbers</h3><p class="note" style="margin-top:0">Test count is a snapshot of 12 Nov 2026.</p></div>
+<dl class="facts"><div><dt>Flyer kinds</dt><dd>5</dd></div><div><dt>Designs</dt><dd>7</dd></div><div><dt>Sizes</dt><dd>3</dd></div><div><dt>MCP tools</dt><dd>8</dd></div><div><dt>Data providers</dt><dd>5</dd></div><div><dt>Tests passing</dt><dd>135</dd></div></dl>
+</div>
+<div class="links"><a class="go" href="#meadowbee">Next: MeadowBee →</a><a href="#quietshelf">← Quiet Shelf</a><a href="#contents">Contents</a></div>
+</div>
+</section>
+
+<!-- ================= 06 MEADOWBEE ================= -->
+<style>
+.t-meadow{--bg:#fff3c4;--ink:#2b2a12;--mut:#5f5a2a;--acc:#2f7d32;--line:#e4d285;--card:#fffbe6;--disp:'Fredoka',system-ui,sans-serif;--body:'Fredoka',system-ui,sans-serif;--mono:'Fredoka',system-ui,sans-serif}
+.t-meadow .hd h2{font-weight:600;letter-spacing:-.02em}
+.t-meadow .mono,.t-meadow .tag,.t-meadow .grid h3,.t-meadow .full h3{font-weight:600;letter-spacing:.1em}
+.t-meadow .flow .n,.t-meadow .tag,.t-meadow .links a{border-radius:14px}
+.comb{display:flex;flex-wrap:wrap;gap:8px}
+.comb span{background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:15px}
+</style>
+<section class="sp t-meadow" id="meadowbee" data-label="No. 06">
+<div class="wrap">
+<div class="hd">
+<div><p class="mono">Catalog No. 06 · Kids · Learning</p><img class="hlogo" src="img/logo-meadow.png" alt="MeadowBee logo: a smiling striped bee in a ring" width="84" height="84"><h2>MeadowBee</h2></div>
+<div><p class="dek">Spelling bee practice for a child. Say the word out loud, earn badges, play the small games, and let a parent see the progress.</p>
+<div class="tags"><span class="tag on">New · Dec 2026</span><span class="tag">Installable web app</span></div></div>
+</div>
+
+<div class="grid">
+<div>
+<h3>What it does</h3>
+<p class="pull">Practice that sounds like the real bee.</p>
+<p>The main round listens. A child hears a word, can ask for clues, and spells it aloud. A letters-only grader scores the answer. A review round and revision tracking bring words back.</p>
+<p>Around that sit calm mini-games with soft sound, a map of stages with gifts to unlock, points and badges. Each child signs in with a PIN on a family account. A gated Parent Hub syncs progress to the cloud and takes a custom word list.</p>
+<div class="comb"><span>Voice spelling bee</span><span>Flashcards</span><span>Letter scramble</span><span>Honeycomb review</span><span>Meadow map</span><span>Daily meadow</span><span>Word bank</span><span>Badges</span><span>Parent Hub</span></div>
+</div>
+<div>
+<h3>Stack</h3>
+<ul class="stack">
+<li><b>App</b><span>React, TypeScript, Vite, Tailwind</span></li>
+<li><b>Offline</b><span>Installable PWA, word data cached on the device</span></li>
+<li><b>Accounts</b><span>Firebase sign-in, Firestore with security rules</span></li>
+<li><b>Voice</b><span>Speech recognition in the browser</span></li>
+<li><b>Feel</b><span>Motion library, soft ASMR-style sound</span></li>
+</ul>
+</div>
+</div>
+
+<div class="full"><h3>Architecture: four layers</h3><div class="arch"><div class="lane "><div class="ll"><b>Device</b><span>Installable web app</span></div><div class="bx"><div class="c k"><strong>App</strong><small>React screens, games and progress, local first</small></div><div class="c"><strong>Speech</strong><small>Listens to a spelled word and grades letters only</small></div><div class="c"><strong>Word cache</strong><small>The list kept on the device after sign-in</small></div><div class="c"><strong>PWA shell</strong><small>Installable, with offline caching</small></div></div></div><div class="lane "><div class="ll"><b>Accounts</b><span>Firebase</span></div><div class="bx"><div class="c"><strong>Sign-in</strong><small>Google or email and password</small></div><div class="c k"><strong>Firestore</strong><small>A family document per parent: children, custom word lists, custom rewards, reward claims</small></div><div class="c"><strong>Rules</strong><small>Deny by default. A parent reads and writes only their own family</small></div></div></div><div class="lane "><div class="ll"><b>Tooling</b><span>Scripts in the repo</span></div><div class="bx"><div class="c"><strong>Dictionary enrichment</strong><small>Fills clues from a dictionary source</small></div><div class="c"><strong>List upload</strong><small>Pushes a word list to the cloud</small></div><div class="c"><strong>Rules check</strong><small>Tests the security rules</small></div></div></div><div class="lane "><div class="ll"><b>Assistant door</b><span>MCP</span></div><div class="bx"><div class="c"><strong>MCP tools</strong><small>Six tools: quiz, clues, spelling check, word of the day, study sheet, stickers</small></div></div></div></div></div>
+<div class="full"><h3>Works inside an AI assistant · MCP</h3><div class="mcp"><div class="mcpl"><p class="say">&ldquo;Give her a ten-word quiz from this week&rsquo;s list and make a study sheet for the ones she misses.&rdquo;</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi">Six tools bring practice into a chat.</p></div><ul class="tools"><li><code>meadowbee_start_spelling_quiz</code><span>Start a quiz</span></li><li><code>meadowbee_check_spelling</code><span>Grade an attempt</span></li><li><code>meadowbee_get_word_clues</code><span>Clues for a word</span></li><li><code>meadowbee_get_word_of_the_day</code><span>One word a day</span></li><li><code>meadowbee_generate_study_sheet</code><span>A sheet to practise from</span></li><li><code>meadowbee_get_sticker_pack</code><span>Stickers as rewards</span></li></ul></div></div>
+<div class="full"><h3>Stack, in full</h3><div class="sb"><div><h4>App</h4><p><span>React</span><span>TypeScript</span><span>Vite</span><span>Tailwind</span><span>Motion</span></p></div><div><h4>Offline</h4><p><span>PWA plugin</span><span>IndexedDB</span></p></div><div><h4>Cloud</h4><p><span>Firebase Auth</span><span>Firestore</span><span>Security rules</span></p></div><div><h4>Tooling</h4><p><span>tsx scripts</span><span>Node test runner</span><span>ESLint</span></p></div></div></div>
+<div class="full two">
+<div>
+<h3>Four days, cumulative commits</h3>
+<div class="chart" data-chart="area" data-series="mb"></div>
+<p class="note">15 to 18 Dec 2026, the whole history so far. Source: repository history, read 18 Dec 2026.</p>
+</div>
+<dl class="facts"><div><dt>Days old</dt><dd>4</dd></div><div><dt>Commits</dt><dd>21</dd></div><div><dt>UI components</dt><dd>28</dd></div><div><dt>Test files</dt><dd>7</dd></div><div><dt>MCP tools</dt><dd>6</dd></div></dl>
+</div>
+<div class="links"><a class="go" href="#about">Next: About →</a><a href="#gooner">← GoonerGraphics</a><a href="#contents">Contents</a></div>
+</div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<style>
+.ab h2{font-family:var(--disp);font-weight:800;font-size:clamp(40px,6.6vw,88px);line-height:.95;letter-spacing:-.03em;margin-top:10px;max-width:12em}
+.tl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.tl li{display:grid;grid-template-columns:9em 1fr;gap:6px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tl time{font-family:var(--mono);font-size:13px;color:var(--mut);padding-top:4px}
+.tl b{font-size:20px;display:block;line-height:1.25} .tl span{color:var(--mut);font-size:15.5px}
+.ph{font-family:var(--mono);font-size:12px;background:#fff2a8;color:#3b3300;border-radius:3px;padding:1px 6px}
+@media (max-width:600px){.tl li{grid-template-columns:1fr}}
+</style>
+<section class="sp t-shell ab" id="about" data-label="About">
+<div class="wrap">
+<p class="mono">About the builder</p>
+<h2>Eighteen years of finding out why it broke.</h2>
+<div class="grid">
+<div>
+<h3>Vikrant Lahankar</h3>
+<p>I&rsquo;m a Senior Software Test Engineer at Motorola Solutions on the video security integrations team. My work sits at the intersection of IP cameras, video management systems, access control, and the ONVIF protocols that make them talk to each other. My range runs from a single-board Linux computer on my desk to live, remote deployments of 15,000 devices. On one 3,000-device site, I traced recording gaps to a firmware defect, scripted the configuration fix across the system, and stayed until the corrected build was validated. That failure became a full test suite.</p>
+<p>This catalog is the other half of my work&mdash;both professional tools and deeply personal projects. Most of them started the same way: someone needed something that didn&rsquo;t exist yet. QuietShelf (and Beuk) came from a friend&rsquo;s real need. GoonerGraphics started as a request. MeadowBee was built out of love for my daughter.</p>
+<p>I design, build, and operate these products myself, with AI agents as my engineering team. The reasons for building them vary, but the standard never does: a claim is either observed, or it isn&rsquo;t made.</p>
+<h3 style="margin-top:26px">Career</h3>
+<ol class="tl">
+<li><time>2020 to now</time><div><b>Motorola Solutions</b><span>Senior Software Test Engineer. Integrations, access control, intercom, single sign-on, CI on Azure DevOps.</span></div></li>
+<li><time>2017 to 2020</time><div><b>Pelco</b><span>Led a technical team of four. Full test lifecycle for network storage and recorders in Python and Robot Framework.</span></div></li>
+<li><time>2010 to 2017</time><div><b>Schneider Electric</b><span>Test engineer on Pelco video products. Team lead through a company-wide integration program.</span></div></li>
+</ol>
+</div>
+<div>
+<h3>Works with</h3>
+<ul class="stack">
+<li><b>Protocols</b><span>ONVIF Profiles S, T, G and M, RTSP, SOAP</span></li>
+<li><b>Test</b><span>Python, Robot Framework, pytest, CI pipelines</span></li>
+<li><b>Build</b><span>TypeScript, Node, React, FastAPI, Postgres</span></li>
+<li><b>Edge</b><span>Embedded Linux, Jetson, TensorRT, k3s</span></li>
+<li><b>Ops</b><span>Docker, reverse proxies, tunnels, small VPS hosting</span></li>
+</ul>
+<h3 style="margin-top:26px">Elsewhere</h3>
+<ul class="stack">
+<li><b>Résumé</b><span><span class="ph">YOUR RÉSUMÉ PDF</span> generated from this same data</span></li>
+<li><b>Code</b><span><a href="https://github.com/viklahan">github.com/viklahan</a></span></li>
+<li><b>LinkedIn</b><span><span class="ph">YOUR LINKEDIN URL</span></span></li>
+<li><b>Email</b><span><span class="ph">YOUR CONTACT EMAIL</span></span></li>
+</ul>
+</div>
+</div>
+<div class="links"><a class="go" href="#contents">Back to contents</a><a href="#onvify">Start at No. 01</a></div>
+</div>
+</section>
+
+<script>
+(function(){
+  var ids=['contents','onvify','donut','beuk','quietshelf','gooner','meadowbee','about'];
+  var secs=ids.map(function(i){return document.getElementById(i)});
+  var prev=document.getElementById('prev'),next=document.getElementById('next'),pos=document.getElementById('pos');
+  document.documentElement.classList.add('js');
+  function show(){
+    var h=(location.hash||'').slice(1), i=ids.indexOf(h); if(i<0)i=0;
+    secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
+    var theme=(secs[i].className.match(/t-[a-z]+/)||['t-shell'])[0];
+    document.body.className=theme;
+    pos.textContent=secs[i].getAttribute('data-label');
+    prev.setAttribute('href','#'+ids[(i+ids.length-1)%ids.length]);
+    next.setAttribute('href','#'+ids[(i+1)%ids.length]);
+    window.scrollTo(0,0);
+  }
+  addEventListener('hashchange',show);
+  addEventListener('keydown',function(e){
+    if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+    if(e.key==='ArrowRight')location.hash=next.getAttribute('href');
+    if(e.key==='ArrowLeft')location.hash=prev.getAttribute('href');
+  });
+  show();
+})();
+</script>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg',uid=0;
+  var S={
+   beuk:"2026-10-24:83 2026-10-25:145 2026-10-26:49 2026-10-27:83 2026-10-28:38 2026-10-29:37 2026-10-30:55 2026-10-31:107 2026-11-01:31 2026-11-02:87 2026-11-03:13 2026-11-04:37 2026-11-05:27 2026-11-06:14 2026-11-08:9 2026-11-09:27 2026-11-10:7 2026-11-11:1 2026-11-12:33 2026-11-13:14 2026-11-14:4 2026-11-15:6 2026-11-16:9 2026-11-17:31 2026-11-18:22 2026-11-19:9 2026-11-20:51 2026-11-21:38 2026-11-22:98 2026-11-23:35 2026-11-24:32 2026-11-26:52 2026-11-27:48 2026-11-28:114 2026-11-29:28 2026-11-30:114 2026-12-01:167 2026-12-02:112 2026-12-03:49 2026-12-04:18 2026-12-05:13 2026-12-06:66 2026-12-07:48 2026-12-08:63 2026-12-09:66 2026-12-10:75 2026-12-11:128 2026-12-12:99 2026-12-13:26 2026-12-14:54 2026-12-15:51 2026-12-16:36 2026-12-17:5",
+   qs:"2026-06-12:1 2026-06-13:1 2026-06-20:18 2026-06-21:5 2026-06-22:6 2026-06-25:1 2026-07-05:2 2026-07-06:3 2026-07-07:3 2026-07-08:1 2026-07-11:8 2026-07-12:2 2026-07-17:1 2026-07-18:1 2026-07-25:1 2026-07-26:22 2026-07-27:9 2026-07-28:15 2026-08-07:10 2026-08-19:1 2026-08-20:13 2026-08-21:5",
+   mb:"2026-12-15:3 2026-12-16:4 2026-12-17:13 2026-12-18:1"
+  };
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function days(k){
+    var m={},keys=[];S[k].split(' ').forEach(function(p){var a=p.split(':');m[a[0]]=+a[1];keys.push(a[0])});
+    var out=[],d=new Date(keys[0]+'T00:00:00Z'),e=new Date(keys[keys.length-1]+'T00:00:00Z');
+    for(;d<=e;d=new Date(d.getTime()+864e5)){var iso=d.toISOString().slice(0,10);out.push({d:new Date(d),n:m[iso]||0})}
+    return out;
+  }
+  function el(n,a,t){var x=document.createElementNS(NS,n);for(var k in a)x.setAttribute(k,a[k]);if(t!=null)x.textContent=t;return x}
+  function lab(d){return d.getUTCDate()+' '+MON[d.getUTCMonth()]}
+  function area(box,k){
+    var ds=days(k),W=640,H=230,l=6,r=58,t=20,b=26,sum=0,pts=ds.map(function(x){sum+=x.n;return sum}),max=sum;
+    var X=function(i){return l+(W-l-r)*(ds.length>1?i/(ds.length-1):0)},Y=function(v){return t+(H-t-b)*(1-v/max)};
+    var id='g'+(++uid),svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Cumulative commits rising to '+max.toLocaleString()});
+    var df=el('defs',{}),g=el('linearGradient',{id:id,x1:0,y1:0,x2:0,y2:1});
+    g.appendChild(el('stop',{offset:'0','stop-color':'var(--acc)','stop-opacity':'.38'}));g.appendChild(el('stop',{offset:'1','stop-color':'var(--acc)','stop-opacity':'0'}));df.appendChild(g);svg.appendChild(df);
+    [0,.5,1].forEach(function(f){var y=Y(max*f);svg.appendChild(el('line',{x1:l,x2:W-r,y1:y,y2:y,class:'gr'}));if(f===.5)svg.appendChild(el('text',{x:l+2,y:y-5},Math.round(max*f).toLocaleString()))});
+    var dd='M'+X(0)+' '+Y(0)+pts.map(function(v,i){return' L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join('');
+    svg.appendChild(el('path',{d:dd+' L'+X(ds.length-1)+' '+Y(0)+' Z',fill:'url(#'+id+')',class:'ar'}));
+    svg.appendChild(el('path',{d:dd,class:'ln',pathLength:1}));
+    var ex=X(ds.length-1),ey=Y(max);
+    svg.appendChild(el('circle',{cx:ex,cy:ey,r:9,fill:'var(--acc)','fill-opacity':'.25'}));svg.appendChild(el('circle',{cx:ex,cy:ey,r:4.5,fill:'var(--acc)'}));
+    svg.appendChild(el('text',{x:ex+12,y:ey+5,class:'end'},max.toLocaleString()));
+    svg.appendChild(el('text',{x:l,y:H-6},lab(ds[0].d)));svg.appendChild(el('text',{x:W-r,y:H-6,'text-anchor':'end'},lab(ds[ds.length-1].d)));
+    box.appendChild(svg);
+  }
+  function heat(box,k){
+    var ds=days(k),c=15,gap=3,off=22,top=16,max=Math.max.apply(null,ds.map(function(x){return x.n}));
+    var first=(ds[0].d.getUTCDay()+6)%7,cols=Math.ceil((first+ds.length)/7),W=off+cols*(c+gap),H=top+7*(c+gap);
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Commits per day as a calendar. Busiest day '+max+' commits.'});
+    svg.style.maxWidth=Math.min(Math.max(W*2.3,300),560)+'px';
+    ['Mon','Wed','Fri'].forEach(function(w,i){svg.appendChild(el('text',{x:0,y:top+(i*2)*(c+gap)+11},w))});
+    var lastM=-1;
+    ds.forEach(function(x,i){
+      var p=first+i,col=Math.floor(p/7),row=p%7,xx=off+col*(c+gap),yy=top+row*(c+gap);
+      var m=x.d.getUTCMonth();if(m!==lastM&&(row===0||i===0)){svg.appendChild(el('text',{x:xx,y:10},MON[m]));lastM=m}
+      var rc=el('rect',{x:xx,y:yy,width:c,height:c,rx:3,class:'hc',fill:x.n?'var(--acc)':'var(--line)','fill-opacity':x.n?(.18+.82*Math.sqrt(x.n/max)).toFixed(2):'.7'});
+      rc.style.animationDelay=(col*18)+'ms';rc.style.transformOrigin=(xx+c/2)+'px '+(yy+c/2)+'px';
+      rc.appendChild(el('title',{},lab(x.d)+': '+x.n+' commit'+(x.n===1?'':'s')));svg.appendChild(rc);
+    });
+    box.appendChild(svg);
+  }
+  document.querySelectorAll('[data-chart]').forEach(function(b){(b.getAttribute('data-chart')==='heat'?heat:area)(b,b.getAttribute('data-series'))});
+})();
+</script>
+</body>
+</html>

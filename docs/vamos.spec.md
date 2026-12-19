@@ -1,0 +1,268 @@
+VAMOS: SPEC FOR V1
+
+vamos.spec.md. Written 2026-12-19 for the new repository "vamos" (not created yet). It stands alone. It follows
+the shape of tools/blogeditor.spec in viklahan/beuk (the Blog Desk). Where this file and later code disagree,
+the code wins: say what you found, then correct this file.
+
+The target output is V's "The Catalog sample" (claude.ai artifact 1BGMNJcA6vcZiJh937EXwt, version
+1797671193-2715): a contents page, six project spreads and an About page, each spread in its own palette and
+type. The working preview of the editor is the artifact "Vamos editor preview" (BeB7AZqimsBubQGtb9Xyg2); its
+files are in /mnt/project-files/vamos/preview/.
+
+
+0. WHAT IT IS, AND WHAT IT MAY TOUCH
+
+- A private, local tool for V that edits and builds a public portfolio site. It runs on V's machine and
+  answers on 127.0.0.1 only. It has no login, no database and no server anywhere else.
+- The editor is private. Everything it builds is public. So the build is held to the covenant (section 1).
+- It lives in its own repository, vamos. It never writes into another repository. It reads them.
+- It writes only inside its own repository: content/, img/, inbox/, drafts/ and dist/.
+- It never deploys and never merges. Publish ends at an open pull request on the vamos repository. Deploy is
+  V's.
+- Names: "Vamos" is the tool. "The site" is what it builds. "A spread" is one project's page.
+- Dependencies: none without V's yes. Proposed:
+  - Node 22 and TypeScript, run through tsx (as the Blog Desk runs);
+  - no web framework: node:http for the local server, plain modules for the editor page (the preview shows
+    this is enough);
+  - playwright-core with a local Chromium, for the résumé PDF only (slice 3). This one needs V's yes.
+  - git and gh, for the pullers and the pull request.
+- Command: npm run vamos. It takes the first free port from 8120 up and prints the address. (Port is my call.)
+
+
+1. THE COVENANT
+
+V's words: "a claim is either observed, or it isn't made." Every number and every factual line on the
+public site obeys it.
+
+1.1 Tiers. Every fact carries one.
+- OBSERVED: read from a named source, with where it was read and the date. A value V types himself is
+  OBSERVED with source "your word" and the date he typed it.
+- DERIVED: worked out from other facts, which are named. It is only as good as they are: a DERIVED fact
+  built on a LEAD is held back.
+- LEAD: a source is named but not read, or read without a path, or a chat proposal V has not confirmed.
+- REQUEST: nothing yet; it waits on V.
+
+1.2 What holds back publish (the build refuses):
+- any fact on a public page that is LEAD or REQUEST;
+- an OBSERVED fact with no source or no read date;
+- a DERIVED fact that rests on a fact that is not OBSERVED or DERIVED;
+- a number in prose (digits or number words, two and up) that is not tied to a fact or marked as V's word.
+  Left out of this check: a version right after a name ("Node 22", "OAuth 2.1") and a number joined to a
+  word ("two-step"). The words "one" and "a" are not counted;
+- a picture or logo with no alt text;
+- an About or contact field still waiting on V;
+- a chat proposal that has not been confirmed (it never reaches the site at all).
+
+1.3 What publish shows but lets through:
+- "Rests on your word": every number V typed or marked as his word, listed, so he sees them all at once.
+- "Worth a look": a repository read with no commit recorded; a read older than 30 days; ink on ground below
+  4.5 to 1 contrast.
+
+1.4 On the public page:
+- No tier marks and no editor chrome.
+- Under each chart or file mix, the note the sample already uses: "Source: repository history, read
+  18 Dec 2026." It is written from the facts, never typed.
+- Nothing from chat, mail or another session appears unless V confirmed it in the inbox (2.6).
+- Nothing about V's employer that is not public. A project marked work: true cannot be added to the
+  contents order until V ticks "cleared to show" on it. (Today all six projects are V's own.)
+
+
+2. THE STORED DATA
+
+2.1 The repository
+  content/site.json            the site: title, owner, edition, contents order, contents and About pages
+  content/projects/<id>.json   one per project: header, theme, sources, facts, blocks
+  img/<id>/...                 logos and pictures, as uploaded, plus resized copies (2.5)
+  inbox/<date>-<slug>.json     chat proposals waiting on V (2.6)
+  drafts/                      autosave; ignored by git
+  dist/                        the built site and résumé; ignored by git, built fresh each time
+Samples of site.json and two project files, in this format, filled from the Catalog sample, are in
+/mnt/project-files/vamos/sample-data/.
+
+2.2 site.json
+  { "vamos": 1, "title", "owner", "edition",
+    "order": ["onvify", "donut", "beuk", "quietshelf", "gooner", "meadowbee"],
+    "contents": { "h1", "lede", "ledeSrc": [source], "meta": [..] },
+    "about": { "h2", "paras": [..], "parasSrc": [source], "career": [[when, where, what]],
+               "elsewhere": [[label, address, tier, note]] } }
+- The order is the contents order. Catalog numbers (No. 01 …) come from it and are never stored.
+
+2.3 projects/<id>.json
+  { "vamos": 1, "id", "name", "kicker", "dek", "toc", "status", "tags": [..], "logo", "logoAlt",
+    "work": false,
+    "theme": { "bg", "ink", "mut", "acc", "line", "card", "disp", "body", "mono" },
+    "sources": [ { "k": "repo", "ref": "github.com/viklahan/beuk", "branch": "main" }, … ],
+    "facts": { "<key>": fact, … },
+    "blocks": [ block, … ] }
+- A fact:
+    { "l": "Commits", "v": 2669, "tier": "OBSERVED",
+      "src": { "k": "repo", "ref": "viklahan/beuk main@be80d06", "how": "git log --format=%as" },
+      "read": "2026-12-19", "pull": "git.commits", "note": "" }
+  - k is one of: repo, help (a help file or README), mcp, chat (confirmed by V), v (V's word), derived,
+    sample (carried from the Catalog sample, source not recorded).
+  - pull names the puller that refreshes it. A fact with no pull is never changed by a re-read.
+  - A series (commits per day) is a fact too: "2026-10-24:83 2026-10-25:145 …".
+  - When V types over a pulled value, the fact becomes source "your word", read today, with a note giving
+    the old value and its source. The old value is kept in that note, never silently lost.
+- Fonts: any family the site can serve. V1 offers the ten the sample loads: Archivo, Bitter, Cormorant
+  Garamond, Epilogue, Fredoka, IBM Plex Mono, JetBrains Mono, Karla, Lato, Literata. Fonts are self-hosted in
+  dist/ at build so the public site asks no font host (as Beuk's blog does).
+- A theme may carry the sample's small per-project touches (Onvify's heavy pull line, beuk's italic pull,
+  GoonerGraphics' narrow uppercase). In v1 they live in one stylesheet per theme in content/themes/<id>.css,
+  copied from the sample.
+
+2.4 Blocks. Each is { "id", "t", …fields }. See section 3.
+
+2.5 Pictures
+- Uploads are stored as sent in img/<id>/, and the build writes a 1600 px and an 800 px WebP of each (as
+  the Bodega picture was done). Alt text is required (1.2).
+- Logos keep their own format; SVG stays SVG.
+
+2.6 The inbox (chat as a source)
+- Vamos cannot read chat. A Claude session that V asks to look through chats writes proposals into inbox/:
+    { "id", "project", "what", "text", "from": "<chat title>, <date>", "excerpt": "<V's words, verbatim>" }
+- The excerpt must be V's own words, copied, never a summary. A proposal is a LEAD.
+- In Vamos, V confirms or dismisses each one. Confirmed, it becomes source "chat", tier OBSERVED, read on
+  the day he confirmed, with "from" kept. Dismissed, it is deleted.
+
+
+3. THE BLOCK MAP
+
+The sample's parts, as blocks. Fact fields name keys in the project's facts.
+ 1. header       name, kicker, logo, dek, status, tags. One per spread, always first.
+ 2. intro        h, pull, paras, optional verdict pair, states, note (+ noteFacts), stack rows. The
+                 sample's two-column "What it does" + "Stack".
+ 3. pull         one line set large, optional credit.
+ 4. text         paragraphs.
+ 5. arch         architecture lanes: [label, note, planned, [[part, what, key]]], and a note.
+ 6. flow         steps joined by arrows, one key step.
+ 7. stackfull    "Stack, in full": groups of chips. (Not in the preview; same pattern as arch.)
+ 8. mcp          example ask, intro, tool list, toolsFact.
+ 9. mix          file mix, from one fact.
+10. stats        charts (heatmap, cumulative line, monthly bars, profile bars) and a facts grid.
+11. picture      one upload, alt, caption.
+12. gallery      a sideways row of uploads (GoonerGraphics' seven designs).
+13. matrix       a picture with row and column labels (GoonerGraphics' render matrix).
+14. timeline     dated rows (the About career).
+15. links        buttons at the foot.
+Contents and About are pages, not projects. Their fields are in site.json.
+
+
+4. THE EDITOR
+
+Working preview: "Vamos editor preview". It runs on two real spreads (Onvify, beuk), with the contents page,
+the About page and the other four as stubs.
+- Top bar: where you are, Undo, Sources shown / Reader view, Publish…
+- Left, Pages: Contents, the projects in contents order, About. Drag a project, or use its arrows, to
+  reorder; catalog numbers follow at once. A red count shows how many things on that page hold back publish.
+- Middle, the spread as the site will show it, in the project's own theme. The whole editor takes that
+  theme while you are on the project (V's ask: "when we get to the project, its the same experience").
+  - Click a block to select it: move up, move down, duplicate, delete.
+  - "+ Add block" between blocks opens the palette.
+  - Sources shown: a dot after each fact, coloured by tier, with its source on hover. A block that holds back
+    publish has a red edge. Reader view hides all of it.
+  - Pictures can be dropped straight onto a picture or gallery block.
+  - The sample's narrow-screen rules apply at the middle column's width (container queries), so the spread
+    reflows as it will on a phone.
+- Right, the inspector, three tabs:
+  - Block: the block's fields; "Numbers in the text", one row per number, tie it to a fact or mark it as
+    your word; the facts the block shows, each with value, tier, source, where, read date and its issues.
+  - Theme: six colours, three faces, and the contrast of ink on ground.
+  - Sources: the project's sources, "Re-read sources now", the change table after a re-read, every fact.
+- Undo: every change, Ctrl or Cmd+Z. Autosave to drafts/ after each change (the preview keeps it in the
+  browser instead).
+- Keyboard: every control is a button or a field; Enter selects a focused block; Escape closes a menu.
+
+
+5. THE PULLERS
+
+They run on V's machine, with his own git and gh. Each fills only facts whose "pull" names it, and writes
+the commit it read into the fact's ref. A puller never turns a LEAD into OBSERVED unless it read that exact
+value.
+
+5.1 git (per repository source)
+- Fetch: git clone --filter=blob:none (history without file contents) into a cache folder, then
+  git fetch on later runs.
+- git.perDay: git log --format=%as on the branch, counted per day. Author dates in the author's own zone.
+  VERIFIED 2026-12-19: this reproduces the sample's beuk series day for day through 16 Dec 2026. Committer
+  dates (%cs) do not (they differ on 31 Oct, 1, 2 and 5 Nov, among others).
+- git.commits: the sum of git.perDay. git.busiest: its largest day.
+- git.fileMix: git ls-files, counted by extension, vendor/, node_modules/, dist/ and build/ left out,
+  images and fonts left out. VERIFIED 2026-12-19 on beuk main@be80d06: TypeScript 899, Markdown 435,
+  JSON 356, TSX 210, HTML 179, MJS 75, CSS 46, SQL 35. The sample (read 18 Dec) had Markdown 436 and MJS 77,
+  so the counts move with the repo, as they should.
+- git.stack: package.json dependencies, requirements.txt or pyproject.toml, Dockerfile FROM lines and
+  docker-compose service images. Offered as stack chips, each with its file as source. V picks which show.
+- Test counts: only from a test run log or a CI run (its id is the source). A count of test files needs its
+  glob recorded in "how". Without either, the fact stays a LEAD.
+
+5.2 help (README and help files)
+- Reads README.md and docs/ or help/ in the repository at the same commit.
+- Offers passages for prose blocks. A paragraph drafted from one keeps the file and commit in the block's
+  sources. Numbers in it still need their own fact or V's word (1.2).
+
+5.3 mcp
+- For a project with an MCP server, the tool list is read with tools/list. The tool count and names become
+  facts with source "MCP server, tool list".
+- Read 2026-12-19: the Beuk server lists 11 tools, the same 11 names the sample shows.
+
+5.4 chat
+- Through the inbox only (2.6).
+
+
+6. BUILD AND PUBLISH
+
+6.1 The check (section 1) runs first, on the content. Any hold stops the build and lists every hold, with
+"Go" to the block.
+
+6.2 The build writes dist/:
+- index.html: the contents page, every spread and About, with hash routes like the sample (#onvify …) and
+  the sample's previous/next bar and arrow keys.
+- the theme stylesheets, self-hosted fonts, pictures.
+- resume.pdf: from site.json's About and career, and each project's name, dek and top facts, printed by
+  Chromium. Same facts, same covenant. (Slice 3.)
+- The check runs again over the built HTML: every number left in it must trace to a fact (a data-fact
+  attribute the build adds and then strips).
+
+6.3 Publish: on a new branch site/<date> of the vamos repository, commit content/ and img/ (never drafts/
+or dist/), push, open a pull request listing what changed and the check's result. It ends there. Where the
+site is served from is still open (9).
+
+
+7. SLICES (each its own pull request)
+
+1. Read-only: load content/, render the contents page and spreads exactly as the sample does (the sample is
+   the golden file: the two spreads in the preview must match it), the check and its list.
+2. Editing: inspector, palette, themes, uploads, reorder, undo, autosave, the git and mcp pullers, the
+   inbox.
+3. Build and publish: dist/, self-hosted fonts, résumé PDF, the pull request.
+
+
+8. NOT IN V1
+
+- Editing on a phone. The editor is for a desktop browser; the built site works on phones.
+- Pulling from private repositories that gh on V's machine cannot read.
+- Any hosted or shared version of the editor.
+- Analytics, comments or forms on the public site.
+
+
+9. OPEN, FOR V
+
+- Where the public site lives (a domain or subdomain, and what serves it). The build does not depend on it.
+- The vamos repository: V creates it. Slice 1 starts once it exists and V says go.
+- playwright-core for the résumé PDF (0).
+- The four spreads not in the preview (DONUT, Quiet Shelf, GoonerGraphics, MeadowBee) come over from the
+  sample in slice 1, with their facts as LEADs until their repositories are read.
+
+
+10. WHAT THE SAMPLE CAN'T BACK YET (from the preview's check, 2026-12-19)
+
+These are the sample's own numbers. They may well be right; the covenant only says the site can't print
+them until a source is recorded.
+- Onvify: every fact (82 cases, 11 gates, 552 rows, 204 runnable, 1,403 cases cross-referenced, 25 specs,
+  97 unit tests, 6 MCP tools, the per-profile counts, commits per month). The sample names "the probe's
+  profile tables" for some, with no path. The Onvify repository was not reachable from here.
+- beuk: server tests passing (2,204) needs a run; test files (593) needs its glob; import formats (7) needs
+  a file that lists them. Prose numbers to tie: "seven manuscript formats", "Forty route modules", "Eleven
+  tools", "35 SQL migrations" (the last two now have facts: 11 tools and 35 migrations were read today).
+- About: LinkedIn and a public contact address wait on V.

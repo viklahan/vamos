@@ -1,0 +1,5 @@
+/* The desk only: a dot after every number that comes from a fact, coloured by tier. Never in a public build. */
+dd[data-tier]::after,em[data-tier]::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:7px;vertical-align:middle}
+[data-tier=OBSERVED]::after{background:#1d7a4f}[data-tier=DERIVED]::after{background:#2f5fb3}[data-tier=LEAD]::after{background:#c27c0e}[data-tier=REQUEST]::after{background:#b3261e}
+div[data-tier=LEAD],div[data-tier=REQUEST]{outline:2px dotted #c27c0e;outline-offset:5px}
+.vamos-hit{outline:3px solid #b3261e!important;outline-offset:8px;border-radius:4px}
