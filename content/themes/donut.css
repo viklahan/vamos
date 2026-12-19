@@ -1,0 +1,6 @@
+/* donut: what the theme adds beyond its colours and faces. The colours and faces live in projects/donut.json. */
+.t-donut .hd h2{font-weight:800;letter-spacing:-.05em}
+.plan{border:1.5px dashed var(--acc);border-radius:6px;padding:16px 18px;margin-top:14px}
+.plan b{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.plan p{margin:6px 0 0;font-size:15.5px}
+.toc a.t-donut .nm{font-family:'Epilogue',sans-serif;font-weight:800;letter-spacing:-.03em}

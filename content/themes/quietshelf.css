@@ -1,0 +1,8 @@
+/* quietshelf: what the theme adds beyond its colours and faces. The colours and faces live in projects/quietshelf.json. */
+.t-quiet .hd h2{font-weight:600;font-style:italic;letter-spacing:-.01em}
+.t-quiet .pull{font-size:clamp(28px,3.4vw,40px);font-style:italic}
+.five{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.five div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.five b{font-family:var(--disp);font-size:26px;font-style:italic;display:block;line-height:1.1}
+.five span{font-size:14.5px;color:var(--mut);display:block;margin-top:4px;line-height:1.4}
+.toc a.t-quiet .nm{font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic}
