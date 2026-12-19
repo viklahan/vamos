@@ -8,7 +8,8 @@ import { load, validate } from '../src/content.ts';
 import { Renderer } from '../src/render.ts';
 
 const golden = readFileSync('tests/golden/catalog-sample.html', 'utf8');
-const c = load();
+/* The sample-era content, kept as a fixture: content/ itself moves as the pullers read fresh numbers. */
+const c = load('tests/fixtures/catalog');
 const html = new Renderer(c, { buildDate: '2026-12-18', css: { shared: '', themes: {} } }).page();
 
 /** Each text node, trimmed and collapsed, in order. Scripts and styles left out. */

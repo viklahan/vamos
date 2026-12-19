@@ -182,6 +182,7 @@ ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
 <div class="mxw"><div class="mxh2"><span></span><div>${b.cols.map(x => `<em>${esc(x)}</em>`).join('')}</div></div>
 <div class="mxr"><div class="mxl">${b.rows.map(x => `<b>${esc(x)}</b>`).join('')}</div><img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.iw}" height="${b.ih}" loading="lazy"></div></div>
 ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
+      case 'picture': return `<figure class="full pic"${ap}>${b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.w || ''}" height="${b.h || ''}" loading="lazy">` : ''}${b.cap ? `<figcaption class="note">${esc(b.cap)}</figcaption>` : ''}</figure>`;
       case 'text': return `<div class="full"${ap}>${b.paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
       case 'pull': return `<div class="full"${ap}><p class="pull">${esc(b.pull)}</p>${b.cite ? `<p class="note">${esc(b.cite)}</p>` : ''}</div>`;
       case 'links': return `<div class="links"${ap}>${this.links(p, b.items)}</div>`;
@@ -295,7 +296,7 @@ ${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
 <p class="kick">Elsewhere</p>
 <ul>${a.elsewhere.map(([label, addr, , ph, after]) => `<li><b>${esc(label)}</b><span>${addr ? `<a href="${esc(addr)}">${esc(addr.replace(/^https?:\/\//, ''))}</a>` : `<span class="ph">${esc(ph)}</span>${esc(after)}`}</span></li>`).join('')}</ul>
 </div>
-<p class="vow">Every number on this site names its source. A claim is either observed, or it isn’t made.</p>
+<p class="vow">${esc(a.vow || 'Every number on this site names its source. A claim is either observed, or it isn’t made.')}</p>
 </div>
 </div>
 </section>`;

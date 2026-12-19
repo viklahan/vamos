@@ -1,0 +1,7 @@
+/* gooner: what the theme adds beyond its colours and faces. The colours and faces live in projects/gooner.json. */
+.t-gooner .hd h2{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:clamp(44px,7.4vw,96px);overflow-wrap:anywhere}
+.t-gooner .pull{font-stretch:75%;font-weight:800;text-transform:uppercase}
+.t-gooner .tag.on,.t-gooner .links a.go,.toc a.t-gooner .st{color:#3a0a0e}
+.mx{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.mx i{display:block;aspect-ratio:1;background:var(--acc);border-radius:2px}
+.toc a.t-gooner .nm{font-family:'Archivo',sans-serif;font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:29px;overflow-wrap:anywhere}

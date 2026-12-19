@@ -22,7 +22,12 @@
     "body": "Lato",
     "mono": "IBM Plex Mono"
   },
-  "sources": [],
+  "sources": [
+    {
+      "k": "repo",
+      "ref": "viklahan/quietshelf main"
+    }
+  ],
   "facts": {
     "fileMix": {
       "l": "Files by type",
@@ -33,18 +38,21 @@
         "label": "repository file list"
       },
       "read": "2026-12-18",
-      "note": "The sample does not say which repository or file was read."
+      "note": "Matches the tree at viklahan/quietshelf 2de1f59 (7 Dec 2026) exactly. Main was rebuilt on 18 Dec 2026 and no longer has these files, so this is not refreshed by a re-read until you choose."
     },
     "perDay": {
       "l": "Commits per day",
-      "v": "2026-06-12:1 2026-06-13:1 2026-06-20:18 2026-06-21:5 2026-06-22:6 2026-06-25:1 2026-07-05:2 2026-07-06:3 2026-07-07:3 2026-07-08:1 2026-07-11:8 2026-07-12:2 2026-07-17:1 2026-07-18:1 2026-07-25:1 2026-07-26:22 2026-07-27:9 2026-07-28:15 2026-08-07:10 2026-08-19:1 2026-08-20:13 2026-08-21:5",
-      "tier": "LEAD",
+      "v": "2026-06-12:1 2026-06-13:1 2026-06-20:18 2026-06-21:5 2026-06-22:6 2026-06-25:1 2026-07-05:2 2026-07-06:3 2026-07-07:3 2026-07-08:1 2026-07-11:8 2026-07-12:2 2026-07-17:1 2026-07-18:1 2026-07-25:1 2026-07-26:22 2026-07-27:9 2026-07-28:15 2026-08-07:10 2026-08-19:1 2026-08-20:13 2026-08-21:5 2026-12-07:1 2026-12-18:3",
+      "tier": "OBSERVED",
       "src": {
         "k": "repo",
-        "label": "repository history"
+        "ref": "viklahan/quietshelf main@a9f868e",
+        "label": "repository history",
+        "how": "git log --format=%as, counted per day"
       },
-      "read": "2026-12-18",
-      "note": "The sample does not say which repository or file was read."
+      "read": "2026-12-19",
+      "note": "Was 2026-06-12:1 2026-06-13:1 2026-06-20:18 … (LEAD, viklahan/quietshelf main) before the read on 2026-12-19.",
+      "pull": "git.perDay"
     },
     "services": {
       "l": "Services",
@@ -57,13 +65,18 @@
     },
     "commits": {
       "l": "Commits",
-      "v": 130,
-      "tier": "LEAD",
+      "v": 133,
+      "tier": "DERIVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
+        "k": "derived",
+        "ref": "sum of commits per day",
+        "from": [
+          "perDay"
+        ],
+        "calc": "sum"
       },
-      "note": "The series gives 129; the sample shows 130."
+      "note": "The sample showed 130; its series gave 129.",
+      "read": "2026-12-19"
     },
     "testFunctions": {
       "l": "Test functions",

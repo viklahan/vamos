@@ -1,15 +1,19 @@
-/* The desk, slice 1: read-only. npm run vamos, then open the address it prints.
-   It answers on 127.0.0.1 only, reads content/ fresh on every request, and writes nothing. */
-import { createServer, type Server } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+/* The desk. npm run vamos, then open the address it prints.
+   It reads content/ fresh on every request. From slice 2 it also writes: content/, img/ and inbox/ only, and only
+   for a request from this machine that the desk page itself made (see allowWrite). */
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { join, resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { load, validate } from './content.ts';
+import { load, validate, BLOCK_TYPES } from './content.ts';
 import { Renderer } from './render.ts';
-import { check } from './check.ts';
+import { check, numbersIn, factIssues } from './check.ts';
+import { Refused, saveProject, saveSite, newProject, savePicture, inbox, settle, reread, isFile, MAX_UPLOAD } from './store.ts';
+import { FONTS } from './fonts.ts';
+import type { Project } from './types.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const TYPES: Record<string, string> = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+const TYPES: Record<string, string> = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8' };
 
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -17,21 +21,79 @@ export const today = () => { const d = new Date(); return `${d.getFullYear()}-${
 function safe(dir: string, rel: string): string | null {
   if (!/^[\w.\-/]+$/.test(rel) || rel.includes('..')) return null;
   const p = resolve(dir, rel);
-  return p.startsWith(dir + sep) && existsSync(p) && statSync(p).isFile() ? p : null;
+  return p.startsWith(dir + sep) && isFile(p) ? p : null;
 }
 
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
+/** Who may change content: a request from this machine (or from anywhere, if VAMOS_EDIT_FROM_ANYWHERE=1 says so),
+ *  carrying the desk's own header, and not sent by another site open in the same browser. */
+export function allowWrite(req: IncomingMessage, env = process.env): string | null {
+  if (!LOOPBACK.has(req.socket.remoteAddress || '') && env.VAMOS_EDIT_FROM_ANYWHERE !== '1') return 'The desk only takes changes from this machine. Set VAMOS_EDIT_FROM_ANYWHERE=1 to allow others on your network.';
+  if (req.headers['x-vamos'] !== '1') return 'Changes come from the desk page only.';
+  const origin = req.headers.origin;
+  if (origin && origin !== `http://${req.headers.host}`) return 'Changes come from the desk page only.';
+  const site = req.headers['sec-fetch-site'];
+  if (site && site !== 'same-origin') return 'Changes come from the desk page only.';
+  return null;
+}
+
+function body(req: IncomingMessage, max: number): Promise<Buffer> {
+  return new Promise((ok, fail) => {
+    const parts: Buffer[] = []; let n = 0;
+    req.on('data', (b: Buffer) => { n += b.length; if (n > max) { fail(new Refused(`Too large: the desk takes up to ${Math.round(max / 1048576)} MB`)); req.destroy(); } else parts.push(b); });
+    req.on('end', () => ok(Buffer.concat(parts)));
+    req.on('error', fail);
+  });
+}
+async function json<T>(req: IncomingMessage): Promise<T> {
+  const b = await body(req, 5 * 1048576);
+  try { return JSON.parse(b.toString('utf8')) as T; } catch { throw new Refused('That was not JSON'); }
+}
+
+const WRITES: [string, RegExp][] = [
+  ['PUT', /^\/api\/project\/([a-z0-9]+)$/], ['PUT', /^\/api\/site$/], ['POST', /^\/api\/project$/], ['POST', /^\/api\/picture$/],
+  ['POST', /^\/api\/pull\/([a-z0-9]+)$/], ['POST', /^\/api\/inbox\/([\w.-]+)\/(confirm|dismiss)$/]
+];
+
 export function app(root = ROOT) {
-  return createServer((req, res) => {
+  return createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
-    const send = (code: number, type: string, body: string | Buffer) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(body); };
-    if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'text/plain', 'The desk is read-only in this slice.');
-    try {
+    const send = (code: number, type: string, b: string | Buffer, extra: Record<string, string> = {}) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra }); res.end(b); };
+    const sendJson = (code: number, data: unknown) => send(code, TYPES['.json'], JSON.stringify(data));
+    const state = () => {
       const c = load(join(root, 'content'), join(root, 'public'));
       const problems = validate(c);
-      if (url.pathname === '/api/content') {
-        return send(200, TYPES['.json'], JSON.stringify({ site: c.site, projects: c.projects, problems, items: problems.length ? [] : check(c, today()), today: today() }));
+      const t = today();
+      /* What the inspector shows beside each field: the numbers each block's text holds, and each fact's issues. */
+      const numbers = problems.length ? {} : Object.fromEntries(Object.values(c.projects).map(p => [p.id, Object.fromEntries(p.blocks.map(b => [b.id, numbersIn(p, b)]))]));
+      const issues = problems.length ? {} : Object.fromEntries([...Object.values(c.projects).map(p => [p.id, p] as const), ['about', { facts: c.site.about.facts } as unknown as Project] as const]
+        .map(([id, p]) => [id, Object.fromEntries(Object.entries(p.facts).map(([k, f]) => [k, factIssues(p, k, f, t)]))]));
+      return { site: c.site, projects: c.projects, problems, items: problems.length ? [] : check(c, t), today: t, inbox: inbox(root), fonts: FONTS, blocks: BLOCK_TYPES, numbers, issues };
+    };
+    try {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        const w = WRITES.find(([m, re]) => m === req.method && re.test(url.pathname));
+        if (!w) return send(405, 'text/plain', 'Not something the desk can change.');
+        const no = allowWrite(req);
+        if (no) return sendJson(403, { error: no });
+        const m = w[1].exec(url.pathname)!;
+        let extra: Record<string, unknown> = {};
+        if (req.method === 'PUT' && url.pathname.startsWith('/api/project/')) {
+          const p = await json<Project>(req);
+          if (p?.id !== m[1]) throw new Refused('The project in the body is not the one in the address');
+          extra = saveProject(root, p, today());
+        } else if (url.pathname === '/api/site') saveSite(root, await json(req), today());
+        else if (url.pathname === '/api/project') { const b = await json<{ id: string; name: string }>(req); extra = { made: newProject(root, String(b?.id || ''), String(b?.name || '')).id }; }
+        else if (url.pathname === '/api/picture') extra = { path: savePicture(root, url.searchParams.get('project') || '', url.searchParams.get('name') || '', await body(req, MAX_UPLOAD)) };
+        else if (url.pathname.startsWith('/api/pull/')) extra = { pull: await reread(root, m[1], { today: today(), mcpToken: process.env.VAMOS_MCP_TOKEN }) };
+        else extra = { said: settle(root, m[1], m[2] === 'confirm', today()) };
+        return sendJson(200, { ...state(), ...extra });
       }
+      if (url.pathname === '/api/content') return sendJson(200, state());
       if (url.pathname === '/site') {
+        const c = load(join(root, 'content'), join(root, 'public'));
+        const problems = validate(c);
         if (problems.length) return send(500, 'text/plain; charset=utf-8', 'content/ has problems:\n' + problems.join('\n'));
         const html = new Renderer(c, {
           buildDate: today(), marks: url.searchParams.get('marks') !== '0',
@@ -44,11 +106,12 @@ export function app(root = ROOT) {
       if (m) {
         const base = m[1] === 'themes' ? 'content/themes' : m[1];
         const p = safe(resolve(root, base), decodeURIComponent(m[2]));
-        if (p) return send(200, TYPES[extname(p).toLowerCase()] || 'application/octet-stream', readFileSync(p));
+        if (p) return send(200, TYPES[extname(p).toLowerCase()] || 'application/octet-stream', readFileSync(p), m[1] === 'img' ? { 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {});
       }
       return send(404, 'text/plain', 'Not on the desk.');
     } catch (e) {
-      return send(500, 'text/plain; charset=utf-8', String((e as Error).message));
+      if (e instanceof Refused) return sendJson(400, { error: e.message, detail: e.detail });
+      return sendJson(500, { error: String((e as Error).message) });
     }
   });
 }
@@ -69,5 +132,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const s = app();
   const port = Number(process.env.PORT) || 3000;
   const host = process.env.HOST || '0.0.0.0';
-  listen(s, port, host).then(p => console.log(`Vamos desk: http://${host}:${p}/  (read-only; Ctrl+C to stop)`));
+  listen(s, port, host).then(p => console.log(`Vamos desk: http://${host === '0.0.0.0' ? 'localhost' : host}:${p}/  (it takes changes from this machine only; Ctrl+C to stop)`));
 }

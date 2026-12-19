@@ -18,6 +18,15 @@ export interface Source {
   how?: string;
   /** For derived facts: the facts it was worked out from. */
   from?: string[];
+  /** For derived facts: how it is worked out, so Vamos can work it out again when what it rests on changes.
+   *  sum, max, count (entries in a series), days (first day of a series to its read date, both counted),
+   *  or mix:A+B (the sum of those kinds in a file mix). See derive.ts. */
+  calc?: string;
+  /** For a count of files (pull git.count): which files, as a glob over the repository's paths, e.g.
+   *  "migrations/*.sql" or "**\/*.test.{ts,tsx}". */
+  glob?: string;
+  /** For a repository: read this commit instead of the branch head (a pin, e.g. a tree that has since changed). */
+  at?: string;
 }
 
 export interface Fact {
@@ -42,10 +51,13 @@ export interface Theme {
   dark?: boolean;
 }
 
+/** What every block may carry: where its words came from (a help file at a commit, a confirmed chat line). */
+export interface BlockCommon { origin?: Source[] }
+
 /** A text field that may hold "{source}" (filled from facts) and "{range}" (filled from a series). */
 export type Text = string;
 
-export type Block =
+export type Block = BlockCommon & (
   | { id: string; t: 'header' }
   | { id: string; t: 'intro'; h: string; pull?: string; verdict?: [string, string]; paras: string[];
       statesH?: string; states?: string[]; note?: Text; noteFacts?: string[];
@@ -59,10 +71,11 @@ export type Block =
   | { id: string; t: 'stats'; left: StatPart[]; facts: string[] }
   | { id: string; t: 'gallery'; h: string; items: { src: string; alt: string; cap: string; w: number; h: number }[]; note?: Text }
   | { id: string; t: 'matrix'; h: string; cols: string[]; rows: string[]; src: string; alt: string; iw: number; ih: number; note?: Text }
+  | { id: string; t: 'picture'; src: string; alt: string; cap?: string; w: number; h: number }
   | { id: string; t: 'text'; paras: string[] }
   | { id: string; t: 'pull'; pull: string; cite?: string }
   /** Outside links only. The next, previous and Contents links are made from the contents order. */
-  | { id: string; t: 'links'; items: [string, string][] };
+  | { id: string; t: 'links'; items: [string, string][] });
 
 /** One lane: label, its note, planned or not, and its parts [name, what, key]. */
 export type Lane = [string, string, 0 | 1, [string, string, (0 | 1)?][]];
@@ -133,7 +146,24 @@ export interface Site {
     elsewhere: [string, string, 'OBSERVED' | 'REQUEST' | 'BUILD', string, string][];
     /** Parts Claude drafted from V's notes. Each holds publish until V confirms the words (removes it here). */
     drafted?: string[];
+    /** The covenant line at the foot of the landing page. Left out, the built-in line is used. */
+    vow?: string;
   };
+}
+
+/** A proposal from chat, waiting in inbox/ for V (spec 2.6). The excerpt is V's own words, copied. */
+export interface Proposal {
+  id: string;
+  /** A project id, or "about". */
+  project: string;
+  what: string;
+  text: string;
+  /** "<chat title>, <date>" */
+  from: string;
+  excerpt: string;
+  /** Where it goes once confirmed: a fact (with fact), a paragraph, or the landing page's covenant line. */
+  to?: 'fact' | 'para' | 'vow';
+  fact?: { key: string; l: string; v: number | string };
 }
 
 export interface Content { site: Site; projects: Record<string, Project> }

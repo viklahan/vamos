@@ -1,6 +1,7 @@
 /* The covenant check: "a claim is either observed, or it isn't made". vamos.spec.md, section 1. */
 import { factKeys } from './content.ts';
 import { fmt, dLabel } from './render.ts';
+import { mismatch } from './derive.ts';
 import type { Block, Content, Fact, Project } from './types.ts';
 
 export type Level = 'hold' | 'word' | 'look';
@@ -32,6 +33,8 @@ export function factIssues(p: Project, k: string, f: Fact, today: string): [Leve
       const b = p.facts[from];
       if (!b || b.tier === 'LEAD' || b.tier === 'REQUEST') out.push(['hold', `${f.l}: worked out from ${b?.l || from}, which is not observed`]);
     }
+    const n = mismatch(f, p.facts);
+    if (n !== undefined) out.push(['hold', `${f.l}: shows ${fmt(f.v)}, but ${f.src.calc} of ${p.facts[f.src.from![0]].l} gives ${fmt(n)}`]);
   }
   return out;
 }
@@ -47,6 +50,7 @@ export function prose(b: Block): string {
     case 'mcp': t.push(b.intro); break;
     case 'gallery': t.push(b.note); break;
     case 'matrix': t.push(b.note); break;
+    case 'picture': t.push(b.cap); break;
     case 'text': t.push(...b.paras); break;
     case 'pull': t.push(b.pull); break;
     case 'stats': t.push(...b.left.flatMap(s => s.k === 'note' ? [s.text] : s.k === 'heading' ? [s.note] : s.k === 'profile' ? [s.note] : [])); break;
@@ -89,6 +93,8 @@ export function check(c: Content, today: string): Item[] {
       }
       if (b.t === 'gallery') b.items.forEach((g, i) => { if (!g.alt) add({ lvl: 'hold', page: id, block: b.id, msg: `Gallery picture ${i + 1} has no alt text` }); });
       if (b.t === 'matrix' && !b.alt) add({ lvl: 'hold', page: id, block: b.id, msg: 'The matrix picture has no alt text' });
+      if (b.t === 'picture' && !b.src) add({ lvl: 'hold', page: id, block: b.id, msg: 'The picture block has no picture yet' });
+      if (b.t === 'picture' && b.src && !b.alt) add({ lvl: 'hold', page: id, block: b.id, msg: 'The picture has no alt text' });
     }
     for (const [k, bid] of shown) {
       const f = p.facts[k];

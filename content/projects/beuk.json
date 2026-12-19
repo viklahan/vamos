@@ -30,37 +30,45 @@
   "facts": {
     "fileMix": {
       "l": "Files by type",
-      "v": "TypeScript:899 Markdown:436 JSON:356 TSX:210 HTML:179 MJS:77 CSS:46 SQL:35",
+      "v": "TypeScript:899 Markdown:435 JSON:356 TSX:210 HTML:179 MJS:75 CSS:46 SQL:35",
       "tier": "OBSERVED",
       "src": {
         "k": "repo",
-        "ref": "viklahan/beuk main",
-        "label": "repository file list"
+        "ref": "viklahan/beuk main@be80d06",
+        "label": "repository file list",
+        "how": "git ls-tree -r, by extension; vendor, node_modules, dist, build, pictures and fonts left out"
       },
-      "read": "2026-12-18"
+      "read": "2026-12-19",
+      "pull": "git.fileMix",
+      "note": "Was TypeScript:899 Markdown:436 JSON:356 TSX… (OBSERVED, viklahan/beuk main) before the read on 2026-12-19."
     },
     "perDay": {
       "l": "Commits per day",
-      "v": "2026-10-24:83 2026-10-25:145 2026-10-26:49 2026-10-27:83 2026-10-28:38 2026-10-29:37 2026-10-30:55 2026-10-31:107 2026-11-01:31 2026-11-02:87 2026-11-03:13 2026-11-04:37 2026-11-05:27 2026-11-06:14 2026-11-08:9 2026-11-09:27 2026-11-10:7 2026-11-11:1 2026-11-12:33 2026-11-13:14 2026-11-14:4 2026-11-15:6 2026-11-16:9 2026-11-17:31 2026-11-18:22 2026-11-19:9 2026-11-20:51 2026-11-21:38 2026-11-22:98 2026-11-23:35 2026-11-24:32 2026-11-26:52 2026-11-27:48 2026-11-28:114 2026-11-29:28 2026-11-30:114 2026-12-01:167 2026-12-02:112 2026-12-03:49 2026-12-04:18 2026-12-05:13 2026-12-06:66 2026-12-07:48 2026-12-08:63 2026-12-09:66 2026-12-10:75 2026-12-11:128 2026-12-12:99 2026-12-13:26 2026-12-14:54 2026-12-15:51 2026-12-16:36 2026-12-17:5",
+      "v": "2026-10-24:83 2026-10-25:145 2026-10-26:49 2026-10-27:83 2026-10-28:38 2026-10-29:37 2026-10-30:55 2026-10-31:107 2026-11-01:31 2026-11-02:87 2026-11-03:13 2026-11-04:37 2026-11-05:27 2026-11-06:14 2026-11-08:9 2026-11-09:27 2026-11-10:7 2026-11-11:1 2026-11-12:33 2026-11-13:14 2026-11-14:4 2026-11-15:6 2026-11-16:9 2026-11-17:31 2026-11-18:22 2026-11-19:9 2026-11-20:51 2026-11-21:38 2026-11-22:98 2026-11-23:35 2026-11-24:32 2026-11-26:52 2026-11-27:48 2026-11-28:114 2026-11-29:28 2026-11-30:114 2026-12-01:167 2026-12-02:112 2026-12-03:49 2026-12-04:18 2026-12-05:13 2026-12-06:66 2026-12-07:48 2026-12-08:63 2026-12-09:66 2026-12-10:75 2026-12-11:128 2026-12-12:99 2026-12-13:26 2026-12-14:54 2026-12-15:51 2026-12-16:36 2026-12-17:6 2026-12-18:4",
       "tier": "OBSERVED",
       "src": {
         "k": "repo",
-        "ref": "viklahan/beuk main",
-        "label": "repository history"
+        "ref": "viklahan/beuk main@be80d06",
+        "label": "repository history",
+        "how": "git log --format=%as, counted per day"
       },
-      "read": "2026-12-18"
+      "read": "2026-12-19",
+      "pull": "git.perDay",
+      "note": "Was 2026-10-24:83 2026-10-25:145 2026-10-26:… (OBSERVED, viklahan/beuk main) before the read on 2026-12-19."
     },
     "commits": {
       "l": "Commits",
-      "v": 2664,
+      "v": 2669,
       "tier": "DERIVED",
       "src": {
         "k": "derived",
         "ref": "sum of commits per day",
         "from": [
           "perDay"
-        ]
-      }
+        ],
+        "calc": "sum"
+      },
+      "read": "2026-12-19"
     },
     "busiestDay": {
       "l": "Busiest day",
@@ -71,7 +79,8 @@
         "ref": "most commits on one day",
         "from": [
           "perDay"
-        ]
+        ],
+        "calc": "max"
       }
     },
     "serverTestsPassing": {
@@ -86,11 +95,17 @@
     "testFiles": {
       "l": "Test files",
       "v": 593,
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/beuk main@be80d06",
+        "label": "repository file list",
+        "how": "files matching **/*.test.{ts,tsx,mjs,js}",
+        "glob": "**/*.test.{ts,tsx,mjs,js}"
+      },
+      "pull": "git.count",
+      "note": "Was 593 (LEAD, viklahan/beuk main) before the read on 2026-12-19.",
+      "read": "2026-12-19"
     },
     "typescriptFiles": {
       "l": "TypeScript files",
@@ -101,17 +116,22 @@
         "ref": "TypeScript and TSX in the file mix",
         "from": [
           "fileMix"
-        ]
+        ],
+        "calc": "mix:TypeScript+TSX"
       }
     },
     "mcpTools": {
       "l": "MCP tools",
       "v": 11,
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "mcp",
+        "ref": "Beuk MCP server, tool list as Claude’s Beuk connector shows it",
+        "label": "MCP server, tool list",
+        "how": "tools/list, through the connector: check_manuscript, export_epub, get_chapter, get_export_link, get_insights, get_job_status, get_series_covenant, list_books, list_series_covenants, run_epubcheck, update_chapter"
+      },
+      "read": "2026-12-19",
+      "note": "Was 11 (LEAD, Catalog sample, no source named). Same value, now with a read."
     },
     "importFormats": {
       "l": "Import formats",
@@ -125,11 +145,31 @@
     "sqlMigrations": {
       "l": "SQL migrations",
       "v": 35,
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/beuk main@be80d06",
+        "label": "repository file list",
+        "how": "files matching migrations/*.sql",
+        "glob": "migrations/*.sql"
+      },
+      "pull": "git.count",
+      "note": "Was 35 (LEAD, viklahan/beuk main) before the read on 2026-12-19.",
+      "read": "2026-12-19"
+    },
+    "routeModules": {
+      "l": "Route modules",
+      "v": 40,
+      "tier": "OBSERVED",
+      "src": {
+        "k": "repo",
+        "ref": "viklahan/beuk main@be80d06",
+        "label": "repository file list",
+        "how": "files matching src/routes/*.ts",
+        "glob": "src/routes/*.ts"
+      },
+      "pull": "git.count",
+      "read": "2026-12-19"
     }
   },
   "blocks": [
@@ -440,5 +480,15 @@
     }
   ],
   "logo": "img/logo-beuk.png",
-  "logoAlt": "Beuk logo: a lowercase b whose stem is a book spine"
+  "logoAlt": "Beuk logo: a lowercase b whose stem is a book spine",
+  "ties": {
+    "beu3": {
+      "35": "sqlMigrations",
+      "forty": "routeModules",
+      "eleven": "mcpTools"
+    },
+    "beu6": {
+      "eleven": "mcpTools"
+    }
+  }
 }

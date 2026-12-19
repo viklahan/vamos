@@ -1,0 +1,322 @@
+{
+  "vamos": 1,
+  "id": "meadowbee",
+  "name": "MeadowBee",
+  "kicker": "Kids · Learning",
+  "dek": "Spelling bee practice for a child. Say the word out loud, earn badges, play the small games, and let a parent see the progress.",
+  "toc": "Spelling bee practice a child can run alone.",
+  "status": "New · Dec 2026",
+  "tags": [
+    "Installable web app"
+  ],
+  "theme": {
+    "cls": "t-meadow",
+    "bg": "#fff3c4",
+    "ink": "#2b2a12",
+    "mut": "#5f5a2a",
+    "acc": "#2f7d32",
+    "line": "#e4d285",
+    "card": "#fffbe6",
+    "disp": "Fredoka",
+    "body": "Fredoka",
+    "mono": "Fredoka"
+  },
+  "sources": [],
+  "facts": {
+    "perDay": {
+      "l": "Commits per day",
+      "v": "2026-12-15:3 2026-12-16:4 2026-12-17:13 2026-12-18:1",
+      "tier": "LEAD",
+      "src": {
+        "k": "repo",
+        "label": "repository history"
+      },
+      "read": "2026-12-18",
+      "note": "The sample does not say which repository or file was read."
+    },
+    "daysOld": {
+      "l": "Days old",
+      "v": 4,
+      "tier": "DERIVED",
+      "src": {
+        "k": "derived",
+        "ref": "days from the first commit to the last read",
+        "from": [
+          "perDay"
+        ]
+      }
+    },
+    "commits": {
+      "l": "Commits",
+      "v": 21,
+      "tier": "DERIVED",
+      "src": {
+        "k": "derived",
+        "ref": "sum of commits per day",
+        "from": [
+          "perDay"
+        ]
+      }
+    },
+    "uiComponents": {
+      "l": "UI components",
+      "v": 28,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "testFiles": {
+      "l": "Test files",
+      "v": 7,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "mcpTools": {
+      "l": "MCP tools",
+      "v": 6,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "mea1",
+      "t": "header"
+    },
+    {
+      "id": "mea2",
+      "t": "intro",
+      "h": "What it does",
+      "paras": [
+        "The main round listens. A child hears a word, can ask for clues, and spells it aloud. A letters-only grader scores the answer. A review round and revision tracking bring words back.",
+        "Around that sit calm mini-games with soft sound, a map of stages with gifts to unlock, points and badges. Each child signs in with a PIN on a family account. A gated Parent Hub syncs progress to the cloud and takes a custom word list."
+      ],
+      "stackH": "Stack",
+      "stack": [
+        [
+          "App",
+          "React, TypeScript, Vite, Tailwind"
+        ],
+        [
+          "Offline",
+          "Installable PWA, word data cached on the device"
+        ],
+        [
+          "Accounts",
+          "Firebase sign-in, Firestore with security rules"
+        ],
+        [
+          "Voice",
+          "Speech recognition in the browser"
+        ],
+        [
+          "Feel",
+          "Motion library, soft ASMR-style sound"
+        ]
+      ],
+      "pull": "Practice that sounds like the real bee.",
+      "chips": [
+        "Voice spelling bee",
+        "Flashcards",
+        "Letter scramble",
+        "Honeycomb review",
+        "Meadow map",
+        "Daily meadow",
+        "Word bank",
+        "Badges",
+        "Parent Hub"
+      ]
+    },
+    {
+      "id": "mea3",
+      "t": "arch",
+      "h": "Architecture: four layers",
+      "lanes": [
+        [
+          "Device",
+          "Installable web app",
+          0,
+          [
+            [
+              "App",
+              "React screens, games and progress, local first",
+              1
+            ],
+            [
+              "Speech",
+              "Listens to a spelled word and grades letters only"
+            ],
+            [
+              "Word cache",
+              "The list kept on the device after sign-in"
+            ],
+            [
+              "PWA shell",
+              "Installable, with offline caching"
+            ]
+          ]
+        ],
+        [
+          "Accounts",
+          "Firebase",
+          0,
+          [
+            [
+              "Sign-in",
+              "Google or email and password"
+            ],
+            [
+              "Firestore",
+              "A family document per parent: children, custom word lists, custom rewards, reward claims",
+              1
+            ],
+            [
+              "Rules",
+              "Deny by default. A parent reads and writes only their own family"
+            ]
+          ]
+        ],
+        [
+          "Tooling",
+          "Scripts in the repo",
+          0,
+          [
+            [
+              "Dictionary enrichment",
+              "Fills clues from a dictionary source"
+            ],
+            [
+              "List upload",
+              "Pushes a word list to the cloud"
+            ],
+            [
+              "Rules check",
+              "Tests the security rules"
+            ]
+          ]
+        ],
+        [
+          "Assistant door",
+          "MCP",
+          0,
+          [
+            [
+              "MCP tools",
+              "Six tools: quiz, clues, spelling check, word of the day, study sheet, stickers"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "mea4",
+      "t": "mcp",
+      "h": "Works inside an AI assistant · MCP",
+      "say": "“Give her a ten-word quiz from this week’s list and make a study sheet for the ones she misses.”",
+      "intro": "Six tools bring practice into a chat.",
+      "tools": [
+        [
+          "meadowbee_start_spelling_quiz",
+          "Start a quiz"
+        ],
+        [
+          "meadowbee_check_spelling",
+          "Grade an attempt"
+        ],
+        [
+          "meadowbee_get_word_clues",
+          "Clues for a word"
+        ],
+        [
+          "meadowbee_get_word_of_the_day",
+          "One word a day"
+        ],
+        [
+          "meadowbee_generate_study_sheet",
+          "A sheet to practise from"
+        ],
+        [
+          "meadowbee_get_sticker_pack",
+          "Stickers as rewards"
+        ]
+      ]
+    },
+    {
+      "id": "mea5",
+      "t": "stackfull",
+      "h": "Stack, in full",
+      "groups": [
+        [
+          "App",
+          [
+            "React",
+            "TypeScript",
+            "Vite",
+            "Tailwind",
+            "Motion"
+          ]
+        ],
+        [
+          "Offline",
+          [
+            "PWA plugin",
+            "IndexedDB"
+          ]
+        ],
+        [
+          "Cloud",
+          [
+            "Firebase Auth",
+            "Firestore",
+            "Security rules"
+          ]
+        ],
+        [
+          "Tooling",
+          [
+            "tsx scripts",
+            "Node test runner",
+            "ESLint"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "mea6",
+      "t": "stats",
+      "left": [
+        {
+          "k": "area",
+          "h": "Four days, cumulative commits",
+          "fact": "perDay"
+        },
+        {
+          "k": "note",
+          "text": "{range}, the whole history so far. {source}"
+        }
+      ],
+      "facts": [
+        "daysOld",
+        "commits",
+        "uiComponents",
+        "testFiles",
+        "mcpTools"
+      ]
+    },
+    {
+      "id": "mea7",
+      "t": "links",
+      "items": []
+    }
+  ],
+  "logo": "img/logo-meadow.png",
+  "logoAlt": "MeadowBee logo: a smiling striped bee in a ring"
+}

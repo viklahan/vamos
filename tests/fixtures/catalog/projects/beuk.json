@@ -1,0 +1,444 @@
+{
+  "vamos": 1,
+  "id": "beuk",
+  "name": "beuk",
+  "kicker": "SaaS · Publishing",
+  "dek": "A studio where a writer drafts a book and leaves with a validated EPUB, a cover wrap and a print-ready PDF.",
+  "toc": "A writing studio that turns a manuscript into EPUB and print-ready PDF.",
+  "status": "Live · invite stage",
+  "tags": [
+    "beuk.studio"
+  ],
+  "theme": {
+    "cls": "t-beuk",
+    "bg": "#f8f4e9",
+    "ink": "#22333a",
+    "mut": "#5d6d66",
+    "acc": "#14607a",
+    "line": "#d5dcc9",
+    "card": "#fffdf4",
+    "disp": "Literata",
+    "body": "Karla",
+    "mono": "Karla"
+  },
+  "sources": [
+    {
+      "k": "repo",
+      "ref": "viklahan/beuk main"
+    }
+  ],
+  "facts": {
+    "fileMix": {
+      "l": "Files by type",
+      "v": "TypeScript:899 Markdown:436 JSON:356 TSX:210 HTML:179 MJS:77 CSS:46 SQL:35",
+      "tier": "OBSERVED",
+      "src": {
+        "k": "repo",
+        "ref": "viklahan/beuk main",
+        "label": "repository file list"
+      },
+      "read": "2026-12-18"
+    },
+    "perDay": {
+      "l": "Commits per day",
+      "v": "2026-10-24:83 2026-10-25:145 2026-10-26:49 2026-10-27:83 2026-10-28:38 2026-10-29:37 2026-10-30:55 2026-10-31:107 2026-11-01:31 2026-11-02:87 2026-11-03:13 2026-11-04:37 2026-11-05:27 2026-11-06:14 2026-11-08:9 2026-11-09:27 2026-11-10:7 2026-11-11:1 2026-11-12:33 2026-11-13:14 2026-11-14:4 2026-11-15:6 2026-11-16:9 2026-11-17:31 2026-11-18:22 2026-11-19:9 2026-11-20:51 2026-11-21:38 2026-11-22:98 2026-11-23:35 2026-11-24:32 2026-11-26:52 2026-11-27:48 2026-11-28:114 2026-11-29:28 2026-11-30:114 2026-12-01:167 2026-12-02:112 2026-12-03:49 2026-12-04:18 2026-12-05:13 2026-12-06:66 2026-12-07:48 2026-12-08:63 2026-12-09:66 2026-12-10:75 2026-12-11:128 2026-12-12:99 2026-12-13:26 2026-12-14:54 2026-12-15:51 2026-12-16:36 2026-12-17:5",
+      "tier": "OBSERVED",
+      "src": {
+        "k": "repo",
+        "ref": "viklahan/beuk main",
+        "label": "repository history"
+      },
+      "read": "2026-12-18"
+    },
+    "commits": {
+      "l": "Commits",
+      "v": 2664,
+      "tier": "DERIVED",
+      "src": {
+        "k": "derived",
+        "ref": "sum of commits per day",
+        "from": [
+          "perDay"
+        ]
+      }
+    },
+    "busiestDay": {
+      "l": "Busiest day",
+      "v": 167,
+      "tier": "DERIVED",
+      "src": {
+        "k": "derived",
+        "ref": "most commits on one day",
+        "from": [
+          "perDay"
+        ]
+      }
+    },
+    "serverTestsPassing": {
+      "l": "Server tests passing",
+      "v": 2204,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "testFiles": {
+      "l": "Test files",
+      "v": 593,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "typescriptFiles": {
+      "l": "TypeScript files",
+      "v": 1109,
+      "tier": "DERIVED",
+      "src": {
+        "k": "derived",
+        "ref": "TypeScript and TSX in the file mix",
+        "from": [
+          "fileMix"
+        ]
+      }
+    },
+    "mcpTools": {
+      "l": "MCP tools",
+      "v": 11,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "importFormats": {
+      "l": "Import formats",
+      "v": 7,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    },
+    "sqlMigrations": {
+      "l": "SQL migrations",
+      "v": 35,
+      "tier": "LEAD",
+      "src": {
+        "k": "sample",
+        "ref": "Catalog sample, no source named"
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "beu1",
+      "t": "header"
+    },
+    {
+      "id": "beu2",
+      "t": "intro",
+      "h": "What it does",
+      "paras": [
+        "The studio keeps a shelf of manuscripts and a typesetting editor. Export builds an EPUB and runs it through EPUBCheck, lays out a cover wrap, and renders print PDFs including PDF/X. An export job ends as done or as failed with a reason. It never reports a pass it did not earn.",
+        "Imports accept seven manuscript formats. A weekly paper and a school of short courses run alongside the product."
+      ],
+      "stackH": "Stack",
+      "stack": [
+        [
+          "Server",
+          "Node 22, TypeScript, Express, zod"
+        ],
+        [
+          "Data",
+          "PostgreSQL 16, SQL migrations"
+        ],
+        [
+          "Studio",
+          "React, TipTap on ProseMirror, Yjs (shared editing in progress)"
+        ],
+        [
+          "Exports",
+          "EPUBCheck, Ghostscript, pdf-lib, headless Chromium"
+        ],
+        [
+          "Auth",
+          "argon2 passwords, cookie sessions, OAuth 2.1 with PKCE"
+        ],
+        [
+          "Agents",
+          "Remote MCP server, plugin and skill"
+        ],
+        [
+          "Edge",
+          "Caddy behind a Cloudflare Tunnel, Docker Compose"
+        ]
+      ],
+      "pull": "Write it, typeset it, check it, export it. One place."
+    },
+    {
+      "id": "beu3",
+      "t": "arch",
+      "h": "Architecture: six layers",
+      "lanes": [
+        [
+          "Browser",
+          "What the writer sees",
+          0,
+          [
+            [
+              "Studio",
+              "React app: editor, outline, cover, insights, import, export, print preview, dictation, find and replace, history, goals",
+              1
+            ],
+            [
+              "Public site",
+              "School, weekly paper, blog, help, status"
+            ]
+          ]
+        ],
+        [
+          "Edge",
+          "No open ports",
+          0,
+          [
+            [
+              "Cloudflare Tunnel",
+              "TLS ends at the edge"
+            ],
+            [
+              "Caddy 2",
+              "Reverse proxy to the app and the MCP server"
+            ]
+          ]
+        ],
+        [
+          "App",
+          "Node, one container",
+          0,
+          [
+            [
+              "Express API",
+              "Forty route modules: manuscripts, epub, exports, wrap, jobs, shares, themes, series covenants, auth, sessions, two-step, billing",
+              1
+            ],
+            [
+              "Job queue",
+              "Single-flight, in process. Ends done or failed with a reason"
+            ],
+            [
+              "Mailer",
+              "Invites, trial and reset mail"
+            ]
+          ]
+        ],
+        [
+          "Workers",
+          "Heavy tools, kept apart",
+          0,
+          [
+            [
+              "Tools container",
+              "EPUBCheck on a JRE, Ghostscript"
+            ],
+            [
+              "Renderer",
+              "Headless Chromium for print PDF"
+            ]
+          ]
+        ],
+        [
+          "Assistant door",
+          "Its own container",
+          0,
+          [
+            [
+              "MCP server",
+              "Eleven tools over OAuth 2.1 with PKCE"
+            ]
+          ]
+        ],
+        [
+          "Data",
+          "Postgres 16 and volumes",
+          0,
+          [
+            [
+              "Database",
+              "35 SQL migrations"
+            ],
+            [
+              "Export files",
+              "Built EPUBs and PDFs"
+            ],
+            [
+              "Backups",
+              "A volume of its own"
+            ]
+          ]
+        ]
+      ],
+      "note": "One machine under Docker Compose: database, app, MCP and proxy containers, with tunnel, tools and renderer overlays."
+    },
+    {
+      "id": "beu4",
+      "t": "stackfull",
+      "h": "Stack, in full",
+      "groups": [
+        [
+          "Server",
+          [
+            "Node 22",
+            "TypeScript",
+            "Express",
+            "zod",
+            "pg",
+            "argon2",
+            "nodemailer",
+            "ws"
+          ]
+        ],
+        [
+          "Documents",
+          [
+            "pdf-lib",
+            "xmldom",
+            "canvas",
+            "qrcode",
+            "EPUBCheck",
+            "Ghostscript",
+            "Chromium"
+          ]
+        ],
+        [
+          "Studio",
+          [
+            "React",
+            "TipTap",
+            "ProseMirror",
+            "Yjs",
+            "y-indexeddb",
+            "transformers.js"
+          ]
+        ],
+        [
+          "Platform",
+          [
+            "PostgreSQL 16",
+            "Caddy 2",
+            "Docker Compose",
+            "Cloudflare Tunnel"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "beu5",
+      "t": "mix",
+      "h": "What the repository is made of",
+      "fact": "fileMix",
+      "note": "Tracked files by type, vendor and build folders left out. Images and fonts not shown. {source}"
+    },
+    {
+      "id": "beu6",
+      "t": "mcp",
+      "h": "Works inside an AI assistant · MCP",
+      "say": "“Check chapter three for continuity slips, fix the two typos, then export the EPUB and validate it.”",
+      "intro": "A remote server with eleven tools, signed in through OAuth 2.1 with PKCE. Packaged as a plugin with a skill, so an assistant can read the shelf, edit a chapter and ship a validated file.",
+      "tools": [
+        [
+          "list_books",
+          "The writer’s shelf"
+        ],
+        [
+          "get_chapter",
+          "Read a chapter"
+        ],
+        [
+          "update_chapter",
+          "Write a chapter back"
+        ],
+        [
+          "check_manuscript",
+          "Structural checks on a book"
+        ],
+        [
+          "get_insights",
+          "Dialogue share, crutch words and other counts"
+        ],
+        [
+          "export_epub",
+          "Build the EPUB as a job"
+        ],
+        [
+          "run_epubcheck",
+          "Validate the build"
+        ],
+        [
+          "get_job_status",
+          "Follow a job to done or failed"
+        ],
+        [
+          "get_export_link",
+          "Download link for the file"
+        ],
+        [
+          "list_series_covenants",
+          "Series canon documents"
+        ],
+        [
+          "get_series_covenant",
+          "One canon, so edits respect it"
+        ]
+      ]
+    },
+    {
+      "id": "beu7",
+      "t": "stats",
+      "left": [
+        {
+          "k": "heat",
+          "h": "Every day since the first commit",
+          "fact": "perDay"
+        },
+        {
+          "k": "area",
+          "h": "Commits, cumulative",
+          "fact": "perDay"
+        },
+        {
+          "k": "note",
+          "text": "{range}. {source}"
+        }
+      ],
+      "facts": [
+        "commits",
+        "busiestDay",
+        "serverTestsPassing",
+        "testFiles",
+        "typescriptFiles",
+        "mcpTools",
+        "importFormats",
+        "sqlMigrations"
+      ]
+    },
+    {
+      "id": "beu8",
+      "t": "links",
+      "items": [
+        [
+          "Visit beuk.studio",
+          "https://beuk.studio/"
+        ],
+        [
+          "Source on GitHub",
+          "https://github.com/viklahan/beuk"
+        ]
+      ]
+    }
+  ],
+  "logo": "img/logo-beuk.png",
+  "logoAlt": "Beuk logo: a lowercase b whose stem is a book spine"
+}
