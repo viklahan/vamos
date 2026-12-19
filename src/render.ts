@@ -16,7 +16,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const WORD = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const SERIF = new Set(['Bitter', 'Literata', 'Cormorant Garamond']);
 const MONO = new Set(['IBM Plex Mono', 'JetBrains Mono']);
-export const FONTS_LINK = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bitter:wght@400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..600&family=Epilogue:wght@400..800&family=Fredoka:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400..700&family=Karla:wght@400..800&family=Lato:wght@400;700;900&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap';
+export const FONTS_LINK = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bitter:wght@400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..600&family=Epilogue:wght@400..800&family=Fredoka:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Karla:wght@400..800&family=Lato:wght@400;700;900&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap';
 
 export const dLabel = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MON[m - 1]} ${y}`; };
 export const fmt = (v: number | string) => typeof v === 'number' ? v.toLocaleString('en-US') : v;
@@ -54,7 +54,7 @@ export class Renderer {
   private val(p: Project, k: string): string { const f = p.facts[k]; return f ? esc(fmt(f.v)) : ''; }
 
   page(): string {
-    const ids = ['contents', ...this.site.order, 'about'];
+    const ids = ['about', 'contents', ...this.site.order];
     const themes = this.site.order.map(id => this.P(id).theme);
     const css = this.o.css;
     return `<!DOCTYPE html>
@@ -70,11 +70,11 @@ ${themes.map(themeRule).join('\n')}
 </style>
 ${this.site.order.map(id => css.themes[id] || '').join('\n')}
 </head>
-<body class="t-shell">
+<body class="t-about">
 ${this.bar()}
+${this.about()}
 ${this.contents()}
 ${this.site.order.map(id => this.spread(id)).join('\n')}
-${this.about()}
 ${this.scripts(ids)}
 </body>
 </html>
@@ -82,15 +82,14 @@ ${this.scripts(ids)}
   }
 
   bar(): string {
-    const first = this.site.order[0];
     return `<header class="bar">
 <div class="wrap">
-<a class="home" href="#contents">${esc(this.site.title)} · ${esc(this.site.owner)}</a>
+<a class="home" href="#about">${esc(this.site.title)} · ${esc(this.site.owner)}</a>
 <nav aria-label="Pages">
-<a href="#contents" id="prev" aria-label="Previous page">← Prev</a>
-<span class="pos" id="pos">Contents</span>
-<a href="#${esc(first)}" id="next" aria-label="Next page">Next →</a>
-<a href="#about">About</a>
+<a href="#${esc(this.site.order[this.site.order.length - 1])}" id="prev" aria-label="Previous page">← Prev</a>
+<span class="pos" id="pos">About</span>
+<a href="#contents" id="next" aria-label="Next page">Next →</a>
+<a href="#contents">Work</a>
 </nav>
 </div>
 </header>`;
@@ -241,32 +240,63 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
   }
 
   about(): string {
-    const a = this.site.about;
-    return `<section class="sp t-shell ab" id="about" data-label="About">
+    const a = this.site.about, now = Number(this.o.buildDate.slice(0, 4));
+    const fact = (k: string) => a.facts[k];
+    const mark = (k: string) => this.o.marks && a.facts[k] ? ` data-fact="${esc('about.' + k)}" data-tier="${a.facts[k].tier}"` : '';
+    const from = Math.min(...a.career.map(c => c.start)), to = now + 1, span = to - from;
+    const pct = (y: number) => ((y - from) / span * 100).toFixed(2);
+    const years: number[] = []; for (let y = from; y <= now; y += 2) years.push(y);
+    const code = a.elsewhere.find(r => r[0] === 'Code')?.[1];
+    return `<section class="sp t-about lp" id="about" data-label="About">
 <div class="wrap">
-<p class="mono">${esc(a.kicker)}</p>
-<h2>${esc(a.h2)}</h2>
-<div class="grid">
+<div class="hero">
+<div class="hi">
+<p class="rec"><i aria-hidden="true"></i>${esc(a.kicker)}</p>
+<h1>${esc(this.site.owner)}</h1>
+<p class="role">${esc(a.role)} · ${esc(a.employer)}</p>
+<p class="say">${esc(a.h2)}</p>
+<p class="lede">${esc(a.lede)}</p>
+<p class="where">${esc(a.location)} · ${esc(a.team)}</p>
+<div class="cta"><a class="go" href="#contents">See the work</a>${code ? `<a href="${esc(code)}">GitHub</a>` : ''}<a href="#career">Career</a></div>
+</div>
+<figure class="scrub">
+<figcaption><span>Career</span><span>${from} to now</span></figcaption>
+<div class="track">
+${a.career.slice().reverse().map(c => `<div class="lane"><b>${esc(c.where)}</b><div class="rail"><i style="left:${pct(c.start)}%;width:${(+pct(c.end ?? to) - +pct(c.start)).toFixed(2)}%"></i></div></div>`).join('\n')}
+<div class="lane ticks"><b></b><div class="rail">${years.map(y => `<em style="left:${pct(y)}%">${y}</em>`).join('')}</div></div>
+<div class="over" aria-hidden="true"><div class="head" style="left:${(((now + (Number(this.o.buildDate.slice(5, 7)) - .5) / 12) - from) / span * 100).toFixed(2)}%"></div></div>
+</div>
+<p class="cap">One bar for each employer. The red line is ${esc(dLabel(this.o.buildDate))}.</p>
+</figure>
+</div>
+<dl class="stats">${a.stats.map(k => fact(k) ? `<div><dd${mark(k)}>${esc(fmt(fact(k).v))}</dd><dt>${esc(fact(k).l)}</dt></div>` : '').join('')}</dl>
+<div class="field">
+<p class="kick">${esc(a.story.h)}</p>
+<h2>${esc(a.story.title)}</h2>
+<ol>${a.story.steps.map(([k, v]) => `<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ol>
+</div>
+<div class="half">
 <div>
-<h3>${esc(this.site.owner)}</h3>
+<p class="kick">The other half</p>
 ${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
-<h3 style="margin-top:26px">Career</h3>
-<ol class="tl">
-${a.career.map(r => `<li><time>${esc(r[0])}</time><div><b>${esc(r[1])}</b><span>${esc(r[2])}</span></div></li>`).join('\n')}
-</ol>
 </div>
+<ul class="tiles">${this.site.order.map(id => { const p = this.P(id); return `<li><a class="tile ${p.theme.cls}" href="#${esc(id)}"><span class="no">No. ${this.no(id)}</span><span class="nm">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}${esc(p.name)}</span><span class="ds">${esc(p.toc)}</span><span class="st">${esc(p.tocStatus || p.status)}</span></a></li>`; }).join('')}</ul>
+</div>
+<div class="career" id="career">
+<p class="kick">Career</p>
+<ol>${a.career.map(c => `<li><time>${esc(c.when)}</time><div><h3>${esc(c.where)}</h3><p class="rl">${esc(c.role)}</p><ul>${c.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('')}</ol>
+</div>
+<div class="skills">
+<p class="kick">Works with</p>
+<dl>${a.works.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.map(x => `<span>${esc(x)}</span>`).join('')}</dd></div>`).join('')}</dl>
+</div>
+<div class="contact">
 <div>
-<h3>Works with</h3>
-<ul class="stack">
-${a.works.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('\n')}
-</ul>
-<h3 style="margin-top:26px">Elsewhere</h3>
-<ul class="stack">
-${a.elsewhere.map(([label, addr, , ph, after]) => `<li><b>${esc(label)}</b><span>${addr ? `<a href="${esc(addr)}">${esc(addr.replace(/^https?:\/\//, ''))}</a>` : `<span class="ph">${esc(ph)}</span>${esc(after)}`}</span></li>`).join('\n')}
-</ul>
+<p class="kick">Elsewhere</p>
+<ul>${a.elsewhere.map(([label, addr, , ph, after]) => `<li><b>${esc(label)}</b><span>${addr ? `<a href="${esc(addr)}">${esc(addr.replace(/^https?:\/\//, ''))}</a>` : `<span class="ph">${esc(ph)}</span>${esc(after)}`}</span></li>`).join('')}</ul>
 </div>
+<p class="vow">Every number on this site names its source. A claim is either observed, or it isn’t made.</p>
 </div>
-<div class="links"><a class="go" href="#contents">Back to contents</a><a href="#${esc(this.site.order[0])}">Start at No. 01</a></div>
 </div>
 </section>`;
   }
@@ -286,7 +316,7 @@ ${a.elsewhere.map(([label, addr, , ph, after]) => `<li><b>${esc(label)}</b><span
   function show(){
     var h=(location.hash||'').slice(1), i=ids.indexOf(h); if(i<0)i=0;
     secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
-    var theme=(secs[i].className.match(/t-[a-z]+/)||['t-shell'])[0];
+    var theme=(secs[i].className.match(/t-[a-z]+/)||['t-about'])[0];
     document.body.className=theme;
     pos.textContent=secs[i].getAttribute('data-label');
     prev.setAttribute('href','#'+ids[(i+ids.length-1)%ids.length]);

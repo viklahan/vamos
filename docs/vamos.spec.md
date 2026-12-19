@@ -266,3 +266,22 @@ them until a source is recorded.
   a file that lists them. Prose numbers to tie: "seven manuscript formats", "Forty route modules", "Eleven
   tools", "35 SQL migrations" (the last two now have facts: 11 tools and 35 migrations were read today).
 - About: LinkedIn and a public contact address wait on V.
+
+
+11. THE LANDING PAGE (V, 2026-12-19)
+
+V: the site Vamos builds is his profile, 18+ years of work and his story; it opens on a landing page that is the
+About page, stylish and rich enough that recruiters want to go through it.
+- Order: About (the landing page, the address with no #), then Contents, then the spreads. The top bar's home
+  link goes to About, and its last link reads "Work" and goes to Contents.
+- Parts, top to bottom: name and role, the headline, an opening paragraph, a career scrubber (one bar per
+  employer, a red line at the build date); the numbers; a field story told as an incident report; "The other
+  half" (V's own paragraphs, and a tile per project in that project's colours); the career in full; skills as
+  chips; elsewhere, and the covenant line.
+- Data: site.json about.facts and about.stats. Each number is a fact; V's stated numbers are OBSERVED on his
+  word and listed under "Rests on your word". "Products built and run" is worked out from the contents order
+  ("@order") and holds if it ever disagrees with it.
+- about.drafted lists the parts Claude wrote from V's notes. Each holds publish until V reads it and takes it
+  off the list.
+- The contents page and the six spreads are still held to the Catalog sample word for word. About no longer is;
+  its test checks that every About line the sample had is still there, apart from the old three-line career.

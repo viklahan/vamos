@@ -98,6 +98,19 @@ export function check(c: Content, today: string): Item[] {
     const contrast = ratio(p.theme.ink, p.theme.bg);
     if (contrast < 4.5) add({ lvl: 'look', page: id, msg: `Ink on ground is ${contrast.toFixed(1)} to 1, below 4.5` });
   }
+  const a = c.site.about;
+  const fakeP = { facts: a.facts } as unknown as Project;
+  for (const k of a.stats) {
+    const f = a.facts[k];
+    if (!f) { add({ lvl: 'hold', page: 'about', msg: `The landing page shows a fact "${k}" that does not exist` }); continue; }
+    if (f.src.from?.includes('@order')) {
+      if (f.v !== c.site.order.length) add({ lvl: 'hold', page: 'about', fact: k, msg: `${f.l}: shows ${f.v}, but the contents order has ${c.site.order.length}` });
+      continue;
+    }
+    for (const [lvl, msg] of factIssues(fakeP, k, f, today)) add({ lvl, page: 'about', fact: k, msg });
+  }
+  const PART: Record<string, string> = { lede: 'The opening paragraph', story: 'The field story', career: 'The career details', works: 'The skills list' };
+  for (const part of a.drafted || []) add({ lvl: 'hold', page: 'about', msg: `${PART[part] || part} on the landing page is drafted by Claude from your notes. Read it and confirm the words before it goes public` });
   for (const [label, addr, tier, ph] of c.site.about.elsewhere) if (tier === 'REQUEST' && !addr) add({ lvl: 'hold', page: 'about', msg: `${label}: ${ph || 'waiting on you'}` });
   if (c.site.about.src.some(s => s.k === 'v')) add({ lvl: 'word', page: 'about', msg: 'The About text and career rows rest on your word' });
   if (c.site.contents.src.some(s => s.k === 'v')) add({ lvl: 'word', page: 'contents', msg: 'The contents lede rests on your word' });

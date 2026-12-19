@@ -116,12 +116,23 @@ export interface Site {
   about: {
     kicker: string;
     h2: string;
+    role: string;
+    employer: string;
+    team: string;
+    location: string;
+    lede: string;
     paras: string[];
     src: Source[];
-    works: [string, string][];
-    career: [string, string, string][];
+    /** Numbers on the landing page. A fact worked out from "@order" counts the projects in the contents order. */
+    facts: Record<string, Fact>;
+    stats: string[];
+    story: { h: string; title: string; steps: [string, string][] };
+    career: { start: number; end: number | null; when: string; where: string; role: string; points: string[] }[];
+    works: [string, string[]][];
     /** [label, address, tier, placeholder, words after] */
     elsewhere: [string, string, 'OBSERVED' | 'REQUEST' | 'BUILD', string, string][];
+    /** Parts Claude drafted from V's notes. Each holds publish until V confirms the words (removes it here). */
+    drafted?: string[];
   };
 }
 

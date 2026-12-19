@@ -30,6 +30,11 @@
   "about": {
     "kicker": "About the builder",
     "h2": "Eighteen years of finding out why it broke.",
+    "role": "Senior Software Test Engineer",
+    "employer": "Motorola Solutions",
+    "team": "Video security integrations",
+    "location": "Fresno, California",
+    "lede": "I test the systems that keep cameras recording: IP cameras, video management, access control, and the ONVIF protocols that make them talk. On the side, I build and run my own products, with AI agents as my engineering team.",
     "paras": [
       "I’m a Senior Software Test Engineer at Motorola Solutions on the video security integrations team. My work sits at the intersection of IP cameras, video management systems, access control, and the ONVIF protocols that make them talk to each other. My range runs from a single-board Linux computer on my desk to live, remote deployments of 15,000 devices. On one 3,000-device site, I traced recording gaps to a firmware defect, scripted the configuration fix across the system, and stayed until the corrected build was validated. That failure became a full test suite.",
       "This catalog is the other half of my work—both professional tools and deeply personal projects. Most of them started the same way: someone needed something that didn’t exist yet. QuietShelf (and Beuk) came from a friend’s real need. GoonerGraphics started as a request. MeadowBee was built out of love for my daughter.",
@@ -38,46 +43,211 @@
     "src": [
       {
         "k": "v",
-        "ref": "V's own words"
+        "ref": "V's own words, profile notes"
+      }
+    ],
+    "facts": {
+      "years": {
+        "l": "Years in video security",
+        "v": "18+",
+        "tier": "OBSERVED",
+        "src": {
+          "k": "v",
+          "ref": "V's own words, profile notes"
+        },
+        "read": "2026-12-19"
+      },
+      "devices": {
+        "l": "Devices across remote deployments",
+        "v": 15000,
+        "tier": "OBSERVED",
+        "src": {
+          "k": "v",
+          "ref": "V's own words, profile notes"
+        },
+        "read": "2026-12-19"
+      },
+      "site": {
+        "l": "Devices on one site, traced and fixed",
+        "v": 3000,
+        "tier": "OBSERVED",
+        "src": {
+          "k": "v",
+          "ref": "V's own words, profile notes"
+        },
+        "read": "2026-12-19"
+      },
+      "access": {
+        "l": "Years on access control, intercom and SSO",
+        "v": 6,
+        "tier": "OBSERVED",
+        "src": {
+          "k": "v",
+          "ref": "V's own words, profile notes"
+        },
+        "read": "2026-12-19"
+      },
+      "team": {
+        "l": "Engineers led at Pelco",
+        "v": 4,
+        "tier": "OBSERVED",
+        "src": {
+          "k": "v",
+          "ref": "V's own words, profile notes"
+        },
+        "read": "2026-12-19"
+      },
+      "built": {
+        "l": "Products built and run",
+        "v": 6,
+        "tier": "DERIVED",
+        "src": {
+          "k": "derived",
+          "ref": "projects in the contents order",
+          "from": [
+            "@order"
+          ]
+        },
+        "read": "2026-12-19"
+      }
+    },
+    "stats": [
+      "years",
+      "devices",
+      "site",
+      "access",
+      "team",
+      "built"
+    ],
+    "story": {
+      "h": "From the field",
+      "title": "Recording gaps on a live site",
+      "steps": [
+        [
+          "What broke",
+          "Recording gaps on a live site of about 3,000 devices: cameras, encoders, decoders and switches, across multiple sites."
+        ],
+        [
+          "What it was",
+          "A firmware defect, traced on the live system."
+        ],
+        [
+          "What I did",
+          "Wrote a quick SSH script that pushed device and system-wide configuration fixes, the highest-priority areas first."
+        ],
+        [
+          "How long I stayed",
+          "About two weeks, until the release build with the fix was validated on site."
+        ],
+        [
+          "What it became",
+          "An entire test suite."
+        ]
+      ]
+    },
+    "career": [
+      {
+        "start": 2020,
+        "end": null,
+        "when": "Aug 2020 to now",
+        "where": "Motorola Solutions",
+        "role": "Senior Software Test Engineer, video security integrations",
+        "points": [
+          "Access control, intercom and single sign-on integrations, including Lenel S2 and Genetec",
+          "Integrations over serial, USB, Modbus and more, tested end to end; now also developing them, with AI",
+          "ONVIF Profiles S, T, G and M; Genetec Security Center and Milestone XProtect",
+          "CI on Azure DevOps: Repos, Boards, work items and Pipelines"
+        ]
+      },
+      {
+        "start": 2017,
+        "end": 2020,
+        "when": "Jan 2017 to Aug 2020",
+        "where": "Pelco",
+        "role": "Technical lead, team of four",
+        "points": [
+          "Led four engineers across several projects, with project and product managers, integrators and vendors",
+          "Owned the full test lifecycle for network storage and recorders: Python, Robot Framework, embedded Linux",
+          "Mobile video testing and support with vendors including Vuzix and DJI"
+        ]
+      },
+      {
+        "start": 2010,
+        "end": 2017,
+        "when": "Apr 2010 to Jan 2017",
+        "where": "Schneider Electric",
+        "role": "Test engineer on Pelco video products",
+        "points": [
+          "Interned at Pelco, then joined full time in 2010, when Pelco was part of Schneider Electric’s Buildings Group",
+          "Started on the test team",
+          "Led the team through the Schneider One initiative, and supported Pelco in the EcoStruxure integration"
+        ]
       }
     ],
     "works": [
       [
         "Protocols",
-        "ONVIF Profiles S, T, G and M, RTSP, SOAP"
+        [
+          "ONVIF Profiles S, T, G and M",
+          "RTSP",
+          "SOAP"
+        ]
       ],
       [
         "Test",
-        "Python, Robot Framework, pytest, CI pipelines"
+        [
+          "Python",
+          "Robot Framework",
+          "pytest",
+          "CI pipelines"
+        ]
       ],
       [
         "Build",
-        "TypeScript, Node, React, FastAPI, Postgres"
+        [
+          "TypeScript",
+          "Node",
+          "React",
+          "FastAPI",
+          "Postgres"
+        ]
       ],
       [
         "Edge",
-        "Embedded Linux, Jetson, TensorRT, k3s"
+        [
+          "Embedded Linux",
+          "Jetson",
+          "TensorRT",
+          "k3s"
+        ]
       ],
       [
         "Ops",
-        "Docker, reverse proxies, tunnels, small VPS hosting"
-      ]
-    ],
-    "career": [
-      [
-        "2020 to now",
-        "Motorola Solutions",
-        "Senior Software Test Engineer. Integrations, access control, intercom, single sign-on, CI on Azure DevOps."
+        [
+          "Docker",
+          "reverse proxies",
+          "tunnels",
+          "small VPS hosting"
+        ]
       ],
       [
-        "2017 to 2020",
-        "Pelco",
-        "Led a technical team of four. Full test lifecycle for network storage and recorders in Python and Robot Framework."
+        "Platforms",
+        [
+          "Genetec Security Center",
+          "Milestone XProtect",
+          "Lenel S2"
+        ]
       ],
       [
-        "2010 to 2017",
-        "Schneider Electric",
-        "Test engineer on Pelco video products. Team lead through a company-wide integration program."
+        "Integrations",
+        [
+          "Access control",
+          "intercom",
+          "single sign-on",
+          "serial",
+          "USB",
+          "Modbus"
+        ]
       ]
     ],
     "elsewhere": [
@@ -109,6 +279,12 @@
         "YOUR CONTACT EMAIL",
         ""
       ]
+    ],
+    "drafted": [
+      "lede",
+      "story",
+      "career",
+      "works"
     ]
   }
 }

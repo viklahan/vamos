@@ -10,7 +10,8 @@ const theme = { cls: 't-x', bg: '#ffffff', ink: '#111111', mut: '#555555', acc: 
 const proj = (facts: Record<string, Fact>, blocks: Block[], extra: Partial<Project> = {}): Project =>
   ({ vamos: 1, id: 'x', name: 'X', kicker: 'k', dek: 'd', toc: 't', status: 's', tags: [], theme, sources: [], facts, blocks: [{ id: 'h', t: 'header' }, ...blocks], ...extra });
 const site = (order: string[]): Content['site'] => ({ vamos: 1, title: 'T', owner: 'O', edition: 'E', season: 'S', buildLabel: 'B', order,
-  contents: { h1: '', lede: '', meta: [], src: [] }, about: { kicker: '', h2: '', paras: [], src: [], works: [], career: [], elsewhere: [] } });
+  contents: { h1: '', lede: '', meta: [], src: [] },
+  about: { kicker: '', h2: '', role: '', employer: '', team: '', location: '', lede: '', paras: [], src: [], facts: {}, stats: [], story: { h: '', title: '', steps: [] }, works: [], career: [], elsewhere: [] } });
 const run = (p: Project) => check({ site: site([p.id]), projects: { [p.id]: p } }, T);
 const stats = (keys: string[]): Block => ({ id: 's', t: 'stats', left: [], facts: keys });
 
@@ -72,6 +73,16 @@ test('the imported sample: what holds and what passes, as recorded on 19 Dec 202
   for (const k of ['perDay', 'commits', 'busiestDay', 'fileMix', 'typescriptFiles']) assert.ok(!holds('beuk').some(x => x.fact === k), k);
   // Every Onvify number holds: the sample names no repository for them.
   assert.ok(Object.keys(c.projects.onvify.facts).every(k => holds('onvify').some(x => x.fact === k)));
-  // The About page waits on LinkedIn and a contact address, not on the résumé (made at build time).
-  assert.deepEqual(holds('about').map(x => x.msg.split(':')[0]), ['LinkedIn', 'Email']);
+  // The landing page waits on V's read of the parts Claude drafted, and on LinkedIn and a contact address;
+  // not on the résumé (made at build time). Its numbers are V's word, and the product count is worked out.
+  const about = holds('about').map(x => x.msg);
+  assert.equal(about.filter(m => /drafted by Claude/.test(m)).length, c.site.about.drafted!.length);
+  assert.deepEqual(about.filter(m => !/drafted by Claude/.test(m)).map(m => m.split(':')[0]), ['LinkedIn', 'Email']);
+  assert.ok(items.some(x => x.page === 'about' && x.lvl === 'word' && x.fact === 'years'));
+});
+
+test('the product count on the landing page must match the contents order', () => {
+  const c = load();
+  c.site.about.facts.built.v = 7;
+  assert.ok(check(c, T).some(x => x.page === 'about' && x.fact === 'built' && x.lvl === 'hold'));
 });

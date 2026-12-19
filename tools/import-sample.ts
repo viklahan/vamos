@@ -9,7 +9,7 @@
      because the sample does not say which repository was read.
    - A grid number that the sample's own series reproduces (commits = sum, busiest day = max) is DERIVED from it.
    - Nothing is re-read here. Re-reading is the pullers' job (slice 2). */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { parse, els, hasCls, byCls, first, all, t, text, norm, type El } from '../src/html.ts';
 import type { Block, Fact, Lane, Project, Site, StatPart, Theme } from '../src/types.ts';
 
@@ -86,7 +86,7 @@ const [abL, abR] = els(abGrid);
 const abParas = els(abL).filter(e => e.tag === 'p').map(t);
 const career = all(abL, e => e.tag === 'li').map(li => [t(first(li, e => e.tag === 'time')), t(first(li, e => e.tag === 'b')), t(first(li, e => e.tag === 'span'))] as [string, string, string]);
 const [works, elsewhere] = all(abR, e => hasCls(e, 'stack'));
-const site: Site = {
+const site = {
   vamos: 1, title: 'The Catalog', owner: t(first(abL, e => e.tag === 'h3')), edition, season,
   buildLabel: metas[2].split(' · ')[0],
   order: tocs.map(a => a.attrs.href.slice(1)),
@@ -102,7 +102,7 @@ const site: Site = {
       return [label, '', label === 'Résumé' ? 'BUILD' : 'REQUEST', t(ph), rest.trim() ? ' ' + rest.trim() : ''] as Site['about']['elsewhere'][number];
     })
   }
-};
+} as unknown as Site;
 
 /* ---- the spreads ---- */
 const projects: Record<string, Project> = {};
@@ -233,6 +233,8 @@ for (const sec of sections) {
 
 /* ---- write ---- */
 mkdirSync('content/projects', { recursive: true }); mkdirSync('content/themes', { recursive: true }); mkdirSync('public', { recursive: true });
+/* The landing page (About) was rewritten by hand after the import (19 Dec 2026). Keep it. */
+if (existsSync('content/site.json')) (site as { about: unknown }).about = JSON.parse(readFileSync('content/site.json', 'utf8')).about;
 writeFileSync('content/site.json', JSON.stringify(site, null, 2) + '\n');
 for (const [id, p] of Object.entries(projects)) {
   writeFileSync(`content/projects/${id}.json`, JSON.stringify(p, null, 2) + '\n');

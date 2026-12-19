@@ -50,7 +50,7 @@ ol button[aria-current=page]{background:var(--bg);border-color:var(--line)}
 {
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let D = null, page = (location.hash || '#contents').slice(1), marks = true;
+  let D = null, page = (location.hash || '#about').slice(1), marks = true;
   const name = id => id === 'contents' ? 'Contents' : id === 'about' ? 'About' : D.projects[id]?.name || id;
   async function get() {
     D = await (await fetch('/api/content', { cache: 'no-store' })).json();
@@ -62,7 +62,7 @@ ol button[aria-current=page]{background:var(--bg);border-color:var(--line)}
     const app = $('#app');
     app.style.cssText = t ? `--bg:${t.bg};--ink:${t.ink};--mut:${t.mut};--acc:${t.acc};--line:${t.line};--card:${t.card}` : '';
     const holds = pg => D.items.filter(x => x.page === pg && x.lvl === 'hold').length;
-    const ids = ['contents', ...D.site.order, 'about'];
+    const ids = ['about', 'contents', ...D.site.order];
     $('#rail').innerHTML = `<h2>Pages</h2><ol>${ids.map(id => `<li><button data-go="${esc(id)}" ${id === page ? 'aria-current="page"' : ''}><span class="no">${D.site.order.includes(id) ? String(D.site.order.indexOf(id) + 1).padStart(2, '0') : ''}</span><span class="nm">${esc(name(id))}</span>${holds(id) ? `<span class="hc">${holds(id)}</span>` : ''}</button></li>`).join('')}</ol>`;
     const all = D.items, mine = all.filter(x => x.page === page);
     const n = l => all.filter(x => x.lvl === l).length;
@@ -85,7 +85,7 @@ ol button[aria-current=page]{background:var(--bg);border-color:var(--line)}
   });
   $('#site').addEventListener('load', () => {
     const w = $('#site').contentWindow;
-    w.addEventListener('hashchange', () => { const h = w.location.hash.slice(1) || 'contents'; if (h !== page) { page = h; history.replaceState(null, '', '#' + page); draw(); } });
+    w.addEventListener('hashchange', () => { const h = w.location.hash.slice(1) || 'about'; if (h !== page) { page = h; history.replaceState(null, '', '#' + page); draw(); } });
   });
   get();
 }
