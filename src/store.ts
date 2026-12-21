@@ -73,6 +73,96 @@ export function saveSite(root: string, site: Site, today: string) {
   writeJson(root, 'content/site.json', site);
 }
 
+/** Detach every reference to a deleted fact key from a project so validation always stays clean. */
+export function detachProjectFact(p: Project, key: string, today: string): string[] {
+  const detached: string[] = [];
+  if (!p.facts[key]) return detached;
+  delete p.facts[key];
+
+  /* Detach derived facts that referenced this key so their stored value survives without broken rules. */
+  for (const [fk, f] of Object.entries(p.facts)) {
+    if (!f.src?.from?.includes(key)) continue;
+    f.src.from = f.src.from.filter(x => x !== key);
+    if (!f.src.from.length) {
+      delete f.src.from;
+      delete f.src.calc;
+      if (f.tier === 'DERIVED') {
+        f.tier = 'OBSERVED';
+        f.src = { k: 'v', ref: 'your word', label: f.src.label };
+        f.read = today;
+      }
+      f.note = `${f.note ? f.note + ' ' : ''}Previously derived from deleted fact "${key}" on ${today}.`;
+    }
+    detached.push(`fact:${fk}`);
+  }
+
+  /* Detach from résumé list and inline number ties. */
+  if (p.resume?.includes(key)) {
+    p.resume = p.resume.filter(x => x !== key);
+    if (!p.resume.length) delete p.resume;
+    detached.push('resume');
+  }
+  if (p.ties) {
+    for (const [bid, map] of Object.entries(p.ties)) {
+      for (const [numStr, target] of Object.entries(map)) {
+        if (target === key) { delete map[numStr]; detached.push(`tie:${bid}`); }
+      }
+      if (!Object.keys(map).length) delete p.ties[bid];
+    }
+    if (!Object.keys(p.ties).length) delete p.ties;
+  }
+
+  /* Detach from blocks; remove a mix block if its only backing file-mix fact was deleted. */
+  const keepBlocks = [];
+  for (const b of p.blocks) {
+    if (b.t === 'intro' && b.noteFacts?.includes(key)) {
+      b.noteFacts = b.noteFacts.filter(x => x !== key);
+      if (!b.noteFacts.length) delete b.noteFacts;
+      detached.push(`block:${b.id}`);
+    } else if (b.t === 'mcp' && b.toolsFact === key) {
+      delete b.toolsFact;
+      detached.push(`block:${b.id}`);
+    } else if (b.t === 'stats') {
+      const beforeFacts = b.facts.length;
+      b.facts = b.facts.filter(x => x !== key);
+      const beforeLeft = b.left.length;
+      b.left = b.left.filter(s => !('fact' in s && s.fact === key)).map(s => {
+        if ('facts' in s && s.facts?.includes(key)) return { ...s, facts: s.facts.filter(x => x !== key) };
+        return s;
+      }).filter(s => !('facts' in s && (!s.facts || !s.facts.length)));
+      if (b.facts.length !== beforeFacts || b.left.length !== beforeLeft) detached.push(`block:${b.id}`);
+    } else if (b.t === 'mix' && b.fact === key) {
+      const alt = Object.entries(p.facts).find(([, f]) => f.pull === 'git.fileMix')?.[0];
+      if (alt) { b.fact = alt; detached.push(`block:${b.id}`); }
+      else { detached.push(`removed-block:${b.id}`); continue; }
+    }
+    keepBlocks.push(b);
+  }
+  p.blocks = keepBlocks;
+  return detached;
+}
+
+export function deleteProjectFact(root: string, id: string, key: string, today: string): { detached: string[] } {
+  const c = content(root);
+  const p = c.projects[id];
+  if (!p) throw new Refused(`No project "${id}"`);
+  if (!p.facts[key]) throw new Refused(`No fact "${key}" on "${id}"`);
+  const detached = detachProjectFact(p, key, today);
+  rederive(p.facts || {});
+  mustBeValid(c);
+  writeJson(root, `content/projects/${id}.json`, p);
+  return { detached };
+}
+
+export function deleteSiteFact(root: string, key: string): void {
+  const c = content(root);
+  if (!c.site.about.facts[key]) throw new Refused(`No fact "${key}" on About`);
+  delete c.site.about.facts[key];
+  c.site.about.stats = (c.site.about.stats || []).filter(k => k !== key);
+  mustBeValid(c);
+  writeJson(root, 'content/site.json', c.site);
+}
+
 /** A new project: a header and the links at the foot, in a plain theme. It joins the contents order only when V adds it. */
 export function newProject(root: string, id: string, name: string): Project {
   const c = content(root);
@@ -88,6 +178,27 @@ export function newProject(root: string, id: string, name: string): Project {
   mustBeValid(c);
   writeJson(root, `content/projects/${id}.json`, p);
   return p;
+}
+
+/** Delete a project file (backing it up to drafts/history/ first) and remove it from site.order. */
+export function deleteProject(root: string, id: string): void {
+  if (!/^[a-z0-9]{2,24}$/.test(id)) throw new Refused('Invalid project id');
+  const c = content(root);
+  if (!c.projects[id]) throw new Refused(`No project "${id}"`);
+  const rel = `content/projects/${id}.json`;
+  const path = join(root, rel);
+  if (existsSync(path)) {
+    const hist = join(root, 'drafts', 'history');
+    mkdirSync(hist, { recursive: true });
+    writeFileSync(join(hist, `${rel.replace(/[\\/]/g, '__')}--deleted-${stamp()}.json`), readFileSync(path));
+    unlinkSync(path);
+  }
+  if (c.site.order.includes(id)) {
+    c.site.order = c.site.order.filter(x => x !== id);
+    delete c.projects[id];
+    mustBeValid(c);
+    writeJson(root, 'content/site.json', c.site);
+  }
 }
 
 const PICTURE = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif']);

@@ -1,0 +1,168 @@
+{
+  "vamos": 1,
+  "slug": "tracing-recording-gaps",
+  "title": "Why recording gaps rarely start at the recorder",
+  "category": "Field Notes",
+  "date": "2026-12-19",
+  "dek": "A field walkthrough of how intermittent video dropouts across large camera estates hide behind clean storage health dashboards.",
+  "blocks": [
+    {
+      "id": "b1",
+      "t": "lede",
+      "text": "When an operator opens a timeline and sees twenty-second holes across forty cameras, the first instinct is always to blame the NVR disks. In practice, the recorder is usually the last link in the chain that noticed something had already gone quiet.[^1]"
+    },
+    {
+      "id": "b2",
+      "t": "label",
+      "text": "Starter draft · Beuk structured format"
+    },
+    {
+      "id": "b3",
+      "t": "p",
+      "text": "This draft demonstrates every block in the **Vamos Blog Desk**—paragraphs, pull quotes, excerpts, worked examples, grouped tables, checklists, closing cards, and numbered sources (`[^1]`). Click any block in the preview to edit it, or switch to **Phone 390px** above to check mobile pacing.[^2]"
+    },
+    {
+      "id": "b4",
+      "t": "h2",
+      "text": "Where the gap actually begins"
+    },
+    {
+      "id": "b5",
+      "t": "p",
+      "text": "Before touching storage arrays, separate *stream continuity* from *disk write latency*. A camera rebooting over PoE brownout and a stalled RTSP TCP session look identical in a coarse timeline bar, yet they live in completely different fault domains.[^3]"
+    },
+    {
+      "id": "b6",
+      "t": "pull",
+      "text": "A clean RAID health indicator only tells you the recorder wrote every packet it received—never the ones that died two hops upstream.",
+      "cite": ""
+    },
+    {
+      "id": "b7",
+      "t": "excerpt",
+      "quoteStyle": "mono",
+      "text": "02:14:09.412 rtsp-ingest[cam-1148]: rtcp timeout after 15000ms; tearing down session; reconnect backoff 2000ms\n02:14:11.884 rtsp-ingest[cam-1148]: keyframe delayed 3820ms after DESCRIBE",
+      "cite": "Sanitized ingest log pattern, multi-site estate triage"
+    },
+    {
+      "id": "b7b",
+      "t": "quote",
+      "quoteStyle": "editorial",
+      "text": "Every time we replaced a healthy disk array before checking switch port counters, the exact same forty-camera dropout returned the following Tuesday.",
+      "cite": "Escalation review notes"
+    },
+    {
+      "id": "b8",
+      "t": "h3",
+      "text": "Comparing the four failure layers"
+    },
+    {
+      "id": "b9",
+      "t": "table",
+      "caption": "Typical symptoms and first checks across the video path",
+      "headers": [
+        "Layer",
+        "Signature in logs",
+        "First check"
+      ],
+      "rows": [
+        {
+          "group": true,
+          "cells": [
+            "Edge & access network"
+          ]
+        },
+        {
+          "cells": [
+            "PoE switch port",
+            "Cluster of cameras on one closet drops together",
+            "Check PoE budget & port link-flap counters"
+          ]
+        },
+        {
+          "cells": [
+            "RTSP / ONVIF transport",
+            "Periodic 15–30s gaps with zero disk errors",
+            "Inspect TCP retransmits and GOP keyframe interval"
+          ]
+        },
+        {
+          "group": true,
+          "cells": [
+            "Ingest & storage"
+          ]
+        },
+        {
+          "cells": [
+            "Clock skew (NTP)",
+            "Overlapping or inverted segment timestamps",
+            "Verify NTP stratum and drift across recorders"
+          ]
+        },
+        {
+          "cells": [
+            "Storage queue",
+            "All channels stutter simultaneously under playback",
+            "Measure write await (ms) and RAID rebuild state"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "t": "example",
+      "title": "Worked triage rule",
+      "items": [
+        "Pick three cameras that dropped within the same sixty-second window. Map them to their switch port, VLAN, and recorder volume.",
+        "If they share a switch but span two recorders, stop looking at storage immediately—you are chasing power, uplink congestion, or spanning-tree churn."
+      ]
+    },
+    {
+      "id": "b11",
+      "t": "hr"
+    },
+    {
+      "id": "b12",
+      "t": "h2",
+      "text": "Field checklist before replacing hardware"
+    },
+    {
+      "id": "b13",
+      "t": "p",
+      "text": "The final `h2` section is automatically framed as the article's closing card. Keep a concrete checklist here and leave pictures out of this section."
+    },
+    {
+      "id": "b14",
+      "t": "ul-check",
+      "items": [
+        "Correlate gap timestamps across at least **three cameras** before blaming one recorder.",
+        "Verify **GOP / keyframe interval** matches the recorder's segment flush window.",
+        "Check switch **PoE draw** and uplink error counters during peak IR night mode.",
+        "Confirm **NTP sync** across cameras and recorders so timeline gaps are real, not clock jumps."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "title": "RFC 7826 — Real-Time Streaming Protocol Version 2.0",
+      "url": "https://datatracker.ietf.org/doc/html/rfc7826",
+      "pub": "IETF",
+      "note": "Session teardown, keep-alive, and transport recovery semantics."
+    },
+    {
+      "id": "s2",
+      "title": "ONVIF Profile G Specification (Edge Storage & Retrieval)",
+      "url": "https://www.onvif.org/profiles/profile-g/",
+      "pub": "ONVIF",
+      "note": "Recording search, replay, and gap handling contracts."
+    },
+    {
+      "id": "s3",
+      "title": "IEEE 802.3at / 802.3bt Power over Ethernet Classification",
+      "url": "",
+      "pub": "IEEE",
+      "note": "Peak IR illuminator draw budgets across multi-port edge switches."
+    }
+  ]
+}

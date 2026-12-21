@@ -11,7 +11,10 @@
      resume.pdf        printed by Edge or Chrome on this machine (browser.ts), when one is found */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { load, validate, factKeys } from './content.ts';
+
+const PKG_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 import { check, factIssues, type Item } from './check.ts';
 import { Renderer, themeRule } from './render.ts';
 import { resume } from './resume.ts';
@@ -19,6 +22,8 @@ import { facesIn, selfHost, type Fetcher } from './webfonts.ts';
 import { findBrowser, printPdf } from './browser.ts';
 import { Refused } from './store.ts';
 import { esc, parse, all } from './html.ts';
+import { listBlogPosts, blogPictures, renderBlogIndexPage, renderBlogPostPage } from './blog.ts';
+import { getBuildVersion, standaloneLogoSvg } from './brand.ts';
 import type { Content, Project } from './types.ts';
 
 export interface BuildOptions {
@@ -39,6 +44,10 @@ export interface BuildResult {
   resume: string;
   /** How many numbers on the built page were traced to a fact. */
   traced: number;
+  /** Published blog posts included in the build. */
+  blogPosts: number;
+  /** Draft blog posts kept out of the build. */
+  blogDrafts: number;
   notes: string[];
 }
 
@@ -135,17 +144,26 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
   /* Stylesheets and faces. */
   const shared = readFileSync(join(root, 'public', 'catalog.css'), 'utf8') + '\n' + readFileSync(join(root, 'public', 'landing.css'), 'utf8');
   write('css/site.css', shared);
+  const blogCssFile = existsSync(join(root, 'public', 'blog.css')) ? join(root, 'public', 'blog.css') : join(PKG_ROOT, 'public', 'blog.css');
+  const blogCssText = existsSync(blogCssFile) ? readFileSync(blogCssFile, 'utf8') : '';
+  if (blogCssText) write('css/blog.css', blogCssText);
   for (const id of c.site.order) if (c.themeCss[id]) write(`css/themes/${id}.css`, c.themeCss[id]);
-  const used = facesIn([shared, ...Object.values(c.themeCss), ...c.site.order.map(id => themeRule(c.projects[id].theme))].join('\n'));
+  const used = facesIn([shared, blogCssText, ...Object.values(c.themeCss), ...c.site.order.map(id => themeRule(c.projects[id].theme))].join('\n'));
   const fonts = await selfHost(used, join(root, '.cache', 'fonts'), o.fetcher);
   write('css/fonts.css', fonts.css);
   for (const [name, b] of Object.entries(fonts.files)) write(`fonts/${name}`, b);
   write('fonts/LICENSES.txt', fonts.licences);
   notes.push(...fonts.notes);
 
-  /* Pictures: only those the site shows, and only from img/. */
+  /* Vamos vector logo & favicon for static builds. */
+  const logoId = c.site.logo || 'aperture';
+  const ver = getBuildVersion(PKG_ROOT).label;
+  write('img/vamos-logo.svg', standaloneLogoSvg(logoId));
+
+  /* Pictures: only those the site and published blog posts show, and only from img/. */
   const imgRoot = join(root, 'img');
-  for (const src of pictures(c)) {
+  const allPics = [...new Set([...pictures(c), ...blogPictures(root, false)])];
+  for (const src of allPics) {
     const rel = src.replace(/^\//, ''), from = resolve(root, rel);
     if (!rel.startsWith('img/') || !from.startsWith(imgRoot + sep)) { if (draft) { notes.push(`${src} is not in img/, so it was left out`); continue; } throw new Refused(`The picture ${src} is not in img/, so nothing was built`); }
     if (!existsSync(from)) { if (draft) { notes.push(`${src} is missing`); continue; } throw new Refused(`The picture ${src} is missing, so nothing was built`); }
@@ -166,10 +184,27 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
     catch (e) { notes.push(`The browser could not print resume.pdf, so the site links resume.html: ${(e as Error).message}`); }
   }
 
+  /* 3D About Signal Swarm and self-hosted Three.js ES modules (relative paths so dist/ works anywhere). */
+  const swarmSrcFile = join(root, 'public', 'about-swarm.js');
+  let swarmRel: string | undefined;
+  if (existsSync(swarmSrcFile)) {
+    const swarmCode = readFileSync(swarmSrcFile, 'utf8').replace(
+      "'/vendor/three/three.module.js'",
+      "'../vendor/three/three.module.js'",
+    );
+    write('js/about-swarm.js', swarmCode);
+    for (const f of ['three.module.js', 'three.core.js']) {
+      const from = join(PKG_ROOT, 'node_modules', 'three', 'build', f);
+      if (existsSync(from)) write(`vendor/three/${f}`, readFileSync(from));
+    }
+    swarmRel = 'js/about-swarm.js';
+  }
+
   /* The site, rendered with marks, traced, then stripped of them. */
   const banner = draft ? `Draft build, ${o.date}. ${holds.length} ${holds.length === 1 ? 'thing holds' : 'things hold'} back publish. Not for publishing.` : undefined;
   const marked = new Renderer(c, {
-    buildDate: o.date, marks: true, fontsHref: 'css/fonts.css', head: head(c, draft), resume: resumeHref, banner,
+    buildDate: o.date, marks: true, fontsHref: 'css/fonts.css', head: head(c, draft), resume: resumeHref, banner, swarmSrc: swarmRel, blogHref: 'blog/',
+    faviconHref: 'img/vamos-logo.svg', logoId, version: ver,
     css: { shared: '<link rel="stylesheet" href="css/site.css">', themes: Object.fromEntries(c.site.order.map(id => [id, c.themeCss[id] ? `<link rel="stylesheet" href="css/themes/${id}.css">` : ''])) }
   }).page();
   const t = trace(marked, c, o.date);
@@ -178,6 +213,48 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
   if (/data-(fact|tier|block)=/.test(html)) throw new Refused('The build could not take its marks off the page');
   if (/fonts\.(googleapis|gstatic)\.com/.test(html)) throw new Refused('The built page still asks Google Fonts for its faces');
   write('index.html', html);
-  return { out, draft, items, files: files.sort(), resume: resumeHref, traced: t.traced, notes };
+
+  /* Static Writing / Blog pages (drafts with "_" prefix are always excluded from static builds). */
+  const allBlog = listBlogPosts(root);
+  const posts = allBlog.filter(e => !e.draft);
+  const blogDrafts = allBlog.length - posts.length;
+  write('blog/index.html', renderBlogIndexPage(posts, {
+    site: c.site, basePath: '../', fontsHref: '../css/fonts.css', cssHref: '../css/site.css',
+    catalogHref: '../index.html#about', blogHref: './', logoId, version: ver,
+  }));
+  for (const e of posts) {
+    write(`blog/${e.post.slug}/index.html`, renderBlogPostPage(e, {
+      site: c.site, basePath: '../../', fontsHref: '../../css/fonts.css', cssHref: '../../css/site.css',
+      catalogHref: '../../index.html#about', blogHref: '../', logoId, version: ver,
+    }));
+  }
+
+  /* Production web essentials: robots.txt, sitemap.xml, and RSS 2.0 feed for published blog posts. */
+  const envUrl = (process.env.VAMOS_PROD_URL || '').trim();
+  const rawBase = (c.site.url && /^https:\/\//.test(c.site.url) ? c.site.url : /^https:\/\//.test(envUrl) ? envUrl : '').replace(/\/+$/, '');
+  if (draft) {
+    write('robots.txt', 'User-agent: *\nDisallow: /\n');
+  } else {
+    write('robots.txt', `User-agent: *\nAllow: /\n${rawBase ? `Sitemap: ${rawBase}/sitemap.xml\n` : ''}`);
+  }
+  const xmlEsc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  if (rawBase && !draft) {
+    const urls = [
+      `<url><loc>${xmlEsc(rawBase)}/</loc><lastmod>${xmlEsc(o.date)}</lastmod></url>`,
+      `<url><loc>${xmlEsc(rawBase)}/blog/</loc><lastmod>${xmlEsc(posts[0]?.post.date || o.date)}</lastmod></url>`,
+      ...posts.map(e => `<url><loc>${xmlEsc(`${rawBase}/blog/${e.post.slug}/`)}</loc><lastmod>${xmlEsc(e.post.date)}</lastmod></url>`),
+    ];
+    write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  }
+  const feedBase = rawBase || 'https://example.com';
+  const rssItems = posts.map(e => {
+    const link = `${feedBase}/blog/${e.post.slug}/`;
+    const pubDate = new Date(`${e.post.date}T12:00:00Z`);
+    const rfc = Number.isNaN(pubDate.getTime()) ? '' : `<pubDate>${pubDate.toUTCString()}</pubDate>`;
+    return `  <item>\n    <title>${xmlEsc(e.post.title)}</title>\n    <link>${xmlEsc(link)}</link>\n    <guid isPermaLink="true">${xmlEsc(link)}</guid>\n    <description>${xmlEsc(e.post.dek || '')}</description>\n    <category>${xmlEsc(e.post.category)}</category>\n    ${rfc}\n  </item>`;
+  }).join('\n');
+  write('blog/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>${xmlEsc(`${c.site.owner} — Writing`)}</title>\n  <link>${xmlEsc(`${feedBase}/blog/`)}</link>\n  <description>${xmlEsc(`Essays, thoughts, deep dives, and reviews by ${c.site.owner}.`)}</description>\n  <lastBuildDate>${new Date(`${o.date}T12:00:00Z`).toUTCString()}</lastBuildDate>\n${rssItems}\n</channel>\n</rss>\n`);
+
+  return { out, draft, items, files: files.sort(), resume: resumeHref, traced: t.traced, blogPosts: posts.length, blogDrafts, notes };
   }
 }

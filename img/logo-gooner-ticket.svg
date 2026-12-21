@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="Gooner Graphics Turnstile Stub Logo">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#630710" stroke="#c9434c" stroke-width="3"/>
+  <g transform="rotate(-8 128 128)">
+    <!-- Matchday ticket body with semicircular side notches -->
+    <path d="M40 70h176a8 8 0 0 1 8 8v32a18 18 0 0 0 0 36v32a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-32a18 18 0 0 0 0-36V78a8 8 0 0 1 8-8z" fill="#fff6e6"/>
+    <!-- Crimson top masthead band -->
+    <path d="M40 70h176a8 8 0 0 1 8 8v22H32V78a8 8 0 0 1 8-8z" fill="#a50f1c"/>
+    <!-- Floodlight gold rule -->
+    <rect x="32" y="100" width="192" height="8" fill="#ffd166"/>
+    <!-- Perforation tear-line -->
+    <line x1="164" y1="112" x2="164" y2="180" stroke="#a50f1c" stroke-width="3" stroke-dasharray="6 6" opacity=".55"/>
+    <!-- Bold geometric GG stamp on ticket face -->
+    <path d="M98 126v-10H58v56h40v-30H78v10h10v10H68v-36h30z" fill="#630710"/>
+    <path d="M148 126v-10h-40v56h40v-30h-20v10h10v10h-20v-36h30z" fill="#a50f1c"/>
+    <!-- Stub barcode lines -->
+    <g fill="#630710" opacity=".8">
+      <rect x="176" y="122" width="32" height="6" rx="1"/>
+      <rect x="176" y="134" width="24" height="4" rx="1"/>
+      <rect x="176" y="144" width="32" height="8" rx="1"/>
+      <rect x="176" y="158" width="20" height="4" rx="1"/>
+      <rect x="176" y="166" width="32" height="5" rx="1"/>
+    </g>
+  </g>
+</svg>

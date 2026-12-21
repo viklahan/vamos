@@ -18,6 +18,9 @@
     "site": "node --import tsx src/cli-site.ts",
     "site:draft": "node --import tsx src/cli-site.ts --draft",
     "publish": "node --import tsx src/cli-publish.ts",
+    "deploy": "node --import tsx src/cli-deploy.ts",
+    "ship": "node --import tsx src/cli-deploy.ts --ship",
+    "analyze": "node --import tsx src/cli-analyze.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "import-sample": "node --import tsx tools/import-sample.ts"
   },

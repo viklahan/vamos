@@ -96,7 +96,7 @@ ${work.map(p => {
 /* Letter paper, as a US recruiter prints it. On screen it shows as one sheet. */
 const CSS = `
 @page{size:Letter;margin:0.5in 0.55in}
-:root{--ink:#121417;--mut:#585d64;--acc:#c8381f;--line:#d8d3c6;--disp:'Instrument Serif',Georgia,serif;--body:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+:root{--ink:#1c1917;--mut:#5c5851;--acc:#a16207;--line:#ded8cb;--disp:'Literata',Georgia,serif;--body:'Karla',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 html{background:#e9e6de}
 body{margin:0;font-family:var(--body);color:var(--ink);font-size:9.6pt;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -104,7 +104,7 @@ body{margin:0;font-family:var(--body);color:var(--ink);font-size:9.6pt;line-heig
 @media print{html{background:none}.sheet{margin:0;padding:0;box-shadow:none;max-width:none}}
 a{color:inherit;text-decoration:none}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;border-bottom:2px solid var(--ink);padding-bottom:8px}
-h1{font-family:var(--disp);font-weight:400;font-size:30pt;line-height:1;margin:0}
+h1{font-family:var(--disp);font-weight:600;font-size:27pt;line-height:1.04;letter-spacing:-.02em;margin:0}
 .role{margin:5px 0 0;color:var(--mut);font-size:9.5pt}
 .links{margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:8.6pt}
 .links b{font-family:var(--mono);font-weight:500;color:var(--mut);font-size:7.6pt;margin-right:4px}

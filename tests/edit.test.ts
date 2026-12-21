@@ -12,6 +12,11 @@ import { typedOver } from '../src/store.ts';
 import { pull, readMcp, globRe, mixValue } from '../src/pull.ts';
 import { factIssues } from '../src/check.ts';
 import { app, listen } from '../src/server.ts';
+import { typoStyle } from '../src/fonts.ts';
+import { load } from '../src/content.ts';
+import { Renderer } from '../src/render.ts';
+import { renderBlogPostPage } from '../src/blog.ts';
+import type { BlogPost, BlogPostEntry } from '../src/blog.ts';
 import type { Fact, Project } from '../src/types.ts';
 
 const T = '2026-12-19';
@@ -200,5 +205,109 @@ test('the desk saves, refuses what it should, takes pictures, and settles the in
     const n = await (await fetch(at('/api/project'), { method: 'POST', headers: H, body: JSON.stringify({ id: 'agora', name: 'Agora' }) })).json() as { made: string; site: { order: string[] } };
     assert.equal(n.made, 'agora'); assert.ok(!n.site.order.includes('agora'));
     assert.equal((await fetch(at('/api/project'), { method: 'POST', headers: H, body: JSON.stringify({ id: '../x', name: 'X' }) })).status, 400);
+
+    // Deleting a heavily-referenced base fact (perDay) cleanly detaches derived facts, charts, stats, and résumé, and renders cleanly.
+    const d1 = await fetch(at('/api/project/beuk/fact/perDay'), { method: 'DELETE', headers: H });
+    assert.equal(d1.status, 200);
+    const afterPerDay = JSON.parse(readFileSync(join(root, 'content/projects/beuk.json'), 'utf8')) as Project;
+    assert.equal(afterPerDay.facts.perDay, undefined);
+    assert.equal(afterPerDay.facts.commits.tier, 'OBSERVED');
+    assert.equal(afterPerDay.facts.commits.src.from, undefined);
+    assert.equal((await fetch(at('/site?marks=0'))).status, 200);
+
+    // Deleting fileMix cleanly removes the dependent mix block when no replacement file-mix fact exists.
+    const d2 = await fetch(at('/api/project/beuk/fact/fileMix'), { method: 'DELETE', headers: H });
+    assert.equal(d2.status, 200);
+    const afterMix = JSON.parse(readFileSync(join(root, 'content/projects/beuk.json'), 'utf8')) as Project;
+    assert.equal(afterMix.facts.fileMix, undefined);
+    assert.ok(!afterMix.blocks.some(b => b.t === 'mix'));
+    assert.equal((await fetch(at('/site?marks=0'))).status, 200);
+
+    // Deleting an About fact removes it from site.about.facts and site.about.stats.
+    const siteBefore = JSON.parse(readFileSync(join(root, 'content/site.json'), 'utf8')) as { about: { facts: Record<string, Fact>; stats: string[] } };
+    const aboutKey = Object.keys(siteBefore.about.facts)[0];
+    assert.ok(aboutKey);
+    const d3 = await fetch(at(`/api/site/fact/${encodeURIComponent(aboutKey)}`), { method: 'DELETE', headers: H });
+    assert.equal(d3.status, 200);
+    const siteAfter = JSON.parse(readFileSync(join(root, 'content/site.json'), 'utf8')) as { about: { facts: Record<string, Fact>; stats: string[] }; order: string[] };
+    assert.equal(siteAfter.about.facts[aboutKey], undefined);
+    assert.ok(!siteAfter.about.stats.includes(aboutKey));
+
+    // Deleting a project archives a backup to drafts/history, removes its JSON file, and drops it from site.order.
+    const d4 = await fetch(at('/api/project/agora'), { method: 'DELETE', headers: H });
+    assert.equal(d4.status, 200);
+    assert.ok(!existsSync(join(root, 'content/projects/agora.json')));
+    assert.ok(readdirSync(join(root, 'drafts/history')).some(f => f.startsWith('content__projects__agora.json')));
   } finally { s.close(); rmSync(root, { recursive: true, force: true }); }
 });
+
+test('typoStyle allowlists fonts and emits clean per-card inline CSS', () => {
+  assert.equal(typoStyle(undefined), '');
+  assert.equal(typoStyle({}), '');
+  assert.equal(typoStyle({ font: 'Comic Sans; background:url(evil)' }), '');
+  const s = typoStyle({ font: 'Literata', size: 'lg', weight: 'bold', italic: true });
+  assert.match(s, /--body:'Literata',Georgia,serif/);
+  assert.match(s, /--disp:'Literata',Georgia,serif/);
+  assert.match(s, /font-size:1\.12em/);
+  assert.match(s, /font-weight:700/);
+  assert.match(s, /font-style:italic/);
+  const mono = typoStyle({ font: 'JetBrains Mono', size: 'sm' });
+  assert.match(mono, /--mono:'JetBrains Mono',ui-monospace,monospace/);
+  assert.match(mono, /font-size:0\.9em/);
+});
+
+test('Catalog and Blog renderers emit click-to-focus attributes only in marks mode and apply per-card typography', () => {
+  const c = load('tests/fixtures/catalog');
+  const site = structuredClone(c.site);
+  site.about.typos = { hero: { font: 'Cormorant Garamond', italic: true } };
+  const projKey = Object.keys(c.projects).find(k => c.projects[k].blocks.some(b => b.t === 'cards'));
+  assert.ok(projKey);
+  const proj = structuredClone(c.projects[projKey]);
+  const cardsBlk = proj.blocks.find(b => b.t === 'cards');
+  assert.ok(cardsBlk);
+  cardsBlk.typo = { font: 'Literata', size: 'lg' };
+  cardsBlk.itemTypos = { 'card:0': { font: 'IBM Plex Mono', weight: 'bold' } };
+
+  const clean = new Renderer({ ...c, site, projects: { ...c.projects, [projKey]: proj } }, { buildDate: T, css: { shared: '', themes: {} }, marks: false }).page();
+  assert.doesNotMatch(clean, /data-about-card=/);
+  assert.doesNotMatch(clean, /data-card=/);
+  assert.match(clean, /--body:'Cormorant Garamond',Georgia,serif;[^"]*font-style:italic/);
+  assert.match(clean, /--mono:'IBM Plex Mono',ui-monospace,monospace;[^"]*font-weight:700/);
+
+  const marked = new Renderer({ ...c, site, projects: { ...c.projects, [projKey]: proj } }, { buildDate: T, css: { shared: '', themes: {} }, marks: true }).page();
+  assert.match(marked, /data-about-card="hero"/);
+  assert.match(marked, /data-contents-card="cH1"/);
+  assert.match(marked, /data-card="card:0"/);
+
+  const post: BlogPost = {
+    vamos: 1,
+    slug: 'typo-check',
+    title: 'Typography test',
+    format: 'review',
+    category: 'Reviews',
+    date: '2026-12-21',
+    dek: 'Testing per-card fonts.',
+    headTypo: { font: 'Instrument Serif', size: 'lg' },
+    blocks: [
+      { id: 'b1', t: 'p', text: 'A paragraph.', typo: { font: 'Bitter', italic: true } },
+      { id: 'b2', t: 'verdict', subject: 'Book', specs: [{ key: 'Pages', value: '320' }], itemTypos: { 'vsp:0': { font: 'JetBrains Mono', weight: 'bold' } } },
+    ],
+    sources: [{ id: 's1', title: 'Source one', typo: { font: 'Karla', size: 'sm' } }],
+  };
+  const entry: BlogPostEntry = { dir: '_draft-typo-check', draft: true, post, words: 25, readMinutes: 1, rules: [] };
+  const blogClean = renderBlogPostPage(entry, { site, marks: false });
+  assert.doesNotMatch(blogClean, /data-bhead=/);
+  assert.doesNotMatch(blogClean, /data-bsub=/);
+  assert.doesNotMatch(blogClean, /data-bsrc=/);
+  assert.match(blogClean, /Instrument Serif/);
+  assert.match(blogClean, /--body:'Bitter',Georgia,serif;[^"]*font-style:italic/);
+  assert.match(blogClean, /--mono:'JetBrains Mono',ui-monospace,monospace;[^"]*font-weight:700/);
+  assert.match(blogClean, /--body:'Karla',system-ui,sans-serif;[^"]*font-size:0\.9em/);
+
+  const blogMarked = renderBlogPostPage(entry, { site, marks: true });
+  assert.match(blogMarked, /data-bhead="article"/);
+  assert.match(blogMarked, /data-bsub="vsp:0"/);
+  assert.match(blogMarked, /data-bsrc="0"/);
+});
+
+

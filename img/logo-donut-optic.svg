@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="DONUT Optic Torus Logo">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#17120f" stroke="#3d312a" stroke-width="3"/>
+  <!-- Outer camera viewfinder brackets -->
+  <g fill="none" stroke="#b9a99c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".75">
+    <path d="M44 76V52a8 8 0 0 1 8-8h24"/>
+    <path d="M180 44h24a8 8 0 0 1 8 8v24"/>
+    <path d="M212 180v24a8 8 0 0 1-8 8h-24"/>
+    <path d="M76 212H52a8 8 0 0 1-8-8v-24"/>
+  </g>
+  <!-- Sculptural cream donut ring -->
+  <circle cx="128" cy="128" r="64" fill="none" stroke="#f6ece2" stroke-width="28"/>
+  <!-- Active rose-glaze scanning arc -->
+  <path d="M128 64 A64 64 0 0 1 192 128" fill="none" stroke="#ff9ec0" stroke-width="28" stroke-linecap="butt"/>
+  <!-- Subtle inner optical groove -->
+  <circle cx="128" cy="128" r="46" fill="none" stroke="#3d312a" stroke-width="2.5"/>
+  <!-- Reticle crosshair ticks + live sensor core -->
+  <g stroke="#b9a99c" stroke-width="3" stroke-linecap="round">
+    <line x1="128" y1="90" x2="128" y2="104"/>
+    <line x1="128" y1="152" x2="128" y2="166"/>
+    <line x1="90" y1="128" x2="104" y2="128"/>
+    <line x1="152" y1="128" x2="166" y2="128"/>
+  </g>
+  <circle cx="128" cy="128" r="10" fill="#ff9ec0"/>
+  <circle cx="128" cy="128" r="4" fill="#17120f"/>
+</svg>

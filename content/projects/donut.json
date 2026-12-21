@@ -333,5 +333,7 @@
       "items": []
     }
   ],
-  "tocStatus": "Running · v2 planned"
+  "tocStatus": "Running · v2 planned",
+  "logo": "img/logo-donut-optic.svg",
+  "logoAlt": "DONUT logo: a cream camera-lens torus with a rose-pink scanning arc and optical reticle inside a dark espresso tile"
 }

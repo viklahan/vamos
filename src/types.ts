@@ -29,6 +29,14 @@ export interface Source {
   at?: string;
 }
 
+/** Optional per-card typography override chosen in the desk inspector. */
+export interface CardTypo {
+  font?: string;
+  size?: 'sm' | 'md' | 'lg';
+  weight?: 'bold';
+  italic?: boolean;
+}
+
 export interface Fact {
   /** Label, as the facts grid shows it. */
   l: string;
@@ -41,6 +49,8 @@ export interface Fact {
   /** Which puller refreshes it (slice 2). */
   pull?: string;
   note?: string;
+  /** Optional typography override for this fact card. */
+  typo?: CardTypo;
 }
 
 export interface Theme {
@@ -51,8 +61,12 @@ export interface Theme {
   dark?: boolean;
 }
 
-/** What every block may carry: where its words came from (a help file at a commit, a confirmed chat line). */
-export interface BlockCommon { origin?: Source[] }
+/** What every block may carry: where its words came from and optional card typography overrides. */
+export interface BlockCommon {
+  origin?: Source[];
+  typo?: CardTypo;
+  itemTypos?: Record<string, CardTypo>;
+}
 
 /** A text field that may hold "{source}" (filled from facts) and "{range}" (filled from a series). */
 export type Text = string;
@@ -74,6 +88,10 @@ export type Block = BlockCommon & (
   | { id: string; t: 'picture'; src: string; alt: string; cap?: string; w: number; h: number }
   | { id: string; t: 'text'; paras: string[] }
   | { id: string; t: 'pull'; pull: string; cite?: string }
+  | { id: string; t: 'graph'; h: string; ref: string; mode?: string;
+      nodes: { id: string; label: string; layer: string; files: number; role: string }[];
+      edges: { from: string; to: string; weight: number }[];
+      hubs?: { path: string; inDegree: number }[]; note?: Text }
   /** Outside links only. The next, previous and Contents links are made from the contents order. */
   | { id: string; t: 'links'; items: [string, string][] });
 
@@ -130,7 +148,9 @@ export interface Site {
   /** Where the public site will be served, e.g. "https://example.com/". Left out until V settles hosting; with
    *  it, the build adds the canonical address and the résumé names the site. */
   url?: string;
-  contents: { h1: string; lede: string; meta: string[]; src: Source[] };
+  /** Active Vamos logo mark ('aperture' | 'folio' | 'seal' | 'signal'). */
+  logo?: 'aperture' | 'folio' | 'seal' | 'signal';
+  contents: { h1: string; lede: string; meta: string[]; src: Source[]; typo?: CardTypo };
   about: {
     kicker: string;
     h2: string;
@@ -153,6 +173,8 @@ export interface Site {
     drafted?: string[];
     /** The covenant line at the foot of the landing page. Left out, the built-in line is used. */
     vow?: string;
+    /** Optional per-card typography overrides keyed by section/card key (e.g. 'hero', 'story:0', 'career:1'). */
+    typos?: Record<string, CardTypo>;
   };
 }
 

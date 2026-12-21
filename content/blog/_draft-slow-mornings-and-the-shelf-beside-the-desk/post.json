@@ -1,0 +1,81 @@
+{
+  "vamos": 1,
+  "slug": "slow-mornings-and-the-shelf-beside-the-desk",
+  "title": "Slow Mornings and the Shelf Beside the Desk",
+  "format": "essay",
+  "category": "Books & Culture",
+  "date": "2026-12-19",
+  "dek": "Why keeping a small, unhurried stack of books, travel notebooks, and film stills within arm's reach changes how you think and write.",
+  "fontPreset": "editorial",
+  "blocks": [
+    {
+      "id": "b1",
+      "t": "lede",
+      "text": "Most of what ends up worth writing rarely arrives while staring at a clean browser tab. It shows up ten minutes before the day starts, somewhere between a mug of coffee and a paperback left open face-down."
+    },
+    {
+      "id": "b2",
+      "t": "p",
+      "text": "For years my notes lived strictly in work folders—incident logs, diagrams, and architecture sketches. That kept the engineering sharp, yet it quietly pruned out everything else that actually feeds good judgment: a film that lingers for a week, a book of architectural essays, or a rainy afternoon walk through an unfamiliar neighborhood."
+    },
+    {
+      "id": "b3",
+      "t": "pull",
+      "quoteStyle": "editorial",
+      "text": "A notebook that only records what broke forgets why you cared to build anything in the first place.",
+      "cite": "Desk marginalia, winter 2026"
+    },
+    {
+      "id": "b4",
+      "t": "timeline",
+      "title": "How a piece usually takes shape",
+      "entries": [
+        {
+          "label": "First spark",
+          "heading": "A three-sentence Thought",
+          "text": "Jotted down right after finishing a chapter or walking out of a cinema, before the impression smooths over."
+        },
+        {
+          "label": "A week later",
+          "heading": "Connecting threads into an Essay",
+          "text": "Pulling in a bookmark, a photo pair from a trip, or a passage that refuses to leave my head."
+        },
+        {
+          "label": "When it earns it",
+          "heading": "Going deep with sources",
+          "text": "Promoting only the questions that truly demand research into a full Deep Dive with verified citations."
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "t": "bookmark",
+      "title": "A Pattern Language — Christopher Alexander",
+      "url": "https://en.wikipedia.org/wiki/A_Pattern_Language",
+      "meta": "Oxford University Press · 1977 · Architecture & Craft",
+      "text": "Still the best reminder that rooms, tools, and pages work best when they respect ordinary human rhythm."
+    },
+    {
+      "id": "b6",
+      "t": "note",
+      "kicker": "Reflection",
+      "title": "Keep the bar honest, not heavy",
+      "text": "Writing gets better when the structure fits the piece—light enough for a five-minute morning thought, sturdy enough for a book review or a long investigation."
+    },
+    {
+      "id": "b7",
+      "t": "h2",
+      "text": "What stays on the shelf this winter"
+    },
+    {
+      "id": "b8",
+      "t": "ul",
+      "items": [
+        "One novel read strictly on paper before midnight.",
+        "One short **Thought** each week without waiting for a grand thesis.",
+        "Honest **Reviews** of films, places, and books that genuinely changed my taste."
+      ]
+    }
+  ],
+  "sources": []
+}

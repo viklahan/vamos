@@ -66,4 +66,19 @@ others on your network).
   It stops there; merging and deploying are yours. `npm run publish -- --dry-run` changes nothing and prints the
   pull request it would open. After publishing you are on the new branch; once it is merged,
   `git switch main && git pull`.
-- In the desk, **Publish…** now builds a draft or the site and opens it at `/built/draft/` or `/built/site/`.
+- In the desk, **Publish…** builds drafts or production sites and pushes/deploys both **Catalog** and **Blog** together.
+
+## Publishing & Deploying to Production (Hetzner)
+
+Vamos ships both **The Catalog** (`dist/index.html`) and **The Blog** (`dist/blog/`, `dist/blog/feed.xml`, `dist/sitemap.xml`, `dist/robots.txt`) in one pipeline. Local blog drafts (`content/blog/_draft-*`) stay strictly on your machine and are never committed or deployed.
+
+1. **Configure your server once**: copy `.env.example` to `.env` (gitignored) and set `VAMOS_PROD_HOST`, `VAMOS_PROD_PATH` (e.g. `/var/www/vamos`), and optional `VAMOS_PROD_URL` / `VAMOS_SSH_KEY`.
+2. **Serve `dist/` on Hetzner**: copy `deploy/Caddyfile` to `/etc/caddy/Caddyfile`, replace `example.com` with your domain, and reload Caddy for automatic HTTPS.
+3. **Ship from the Vamos Desk or terminal**:
+   - **Desk**: open **Publish…**, choose **Push directly to main** or **Open pull request**, and click **Ship to repo & prod** (or **Push to repo** / **Deploy to prod** separately; toggle **Dry run** to preview first).
+   - **Terminal**:
+     - `npm run ship` — build Catalog + Blog, commit & push to `main`, and rsync `dist/` to Hetzner.
+     - `npm run deploy` — build and rsync `dist/` directly to Hetzner (`-- --dry-run` to preview).
+     - `npm run publish -- --direct` — build and commit/push directly to `main` (omit `--direct` for a PR).
+4. **Automatic CI/CD**: `.github/workflows/deploy.yml` runs tests, builds `dist/`, and rsyncs to Hetzner on every push to `main` once you add `HETZNER_HOST`, `HETZNER_USER`, `HETZNER_SSH_KEY`, `HETZNER_PATH` (and optional `HETZNER_PORT`) in your repository's GitHub Secrets.
+

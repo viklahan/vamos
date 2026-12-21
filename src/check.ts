@@ -54,6 +54,7 @@ export function prose(b: Block, p?: Project): string {
     case 'picture': t.push(b.cap); break;
     case 'text': t.push(...b.paras); break;
     case 'pull': t.push(b.pull); break;
+    case 'graph': t.push(b.note); break;
     case 'stats': t.push(...b.left.flatMap(s => s.k === 'note' ? [s.text] : s.k === 'heading' ? [s.note] : s.k === 'profile' ? [s.note] : [])); break;
   }
   return t.filter(Boolean).join(' \n ').replace(/\{source\}|\{range\}/g, ' ');

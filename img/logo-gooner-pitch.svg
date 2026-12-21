@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="Gooner Graphics Tactical Pitch Logo">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#8c0c17" stroke="#c9434c" stroke-width="3"/>
+  <!-- Minimalist vertical pitch chalk lines -->
+  <g fill="none" stroke="#fff6e6" stroke-width="5.5" stroke-linejoin="round">
+    <!-- Outer touchline -->
+    <rect x="52" y="38" width="152" height="180" rx="8"/>
+    <!-- Halfway line -->
+    <line x1="52" y1="128" x2="204" y2="128"/>
+    <!-- Center circle -->
+    <circle cx="128" cy="128" r="28"/>
+    <!-- Top penalty box -->
+    <rect x="88" y="38" width="80" height="34"/>
+    <!-- Bottom penalty box -->
+    <rect x="88" y="184" width="80" height="34"/>
+  </g>
+  <!-- Floodlight gold tactical formation triangle & nodes -->
+  <path d="M90 156 L128 84 L166 156 Z" fill="#ffd166" fill-opacity=".16" stroke="#ffd166" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="128" cy="128" r="7" fill="#ffd166"/>
+  <circle cx="128" cy="84" r="9" fill="#ffd166"/>
+  <circle cx="90" cy="156" r="9" fill="#ffd166"/>
+  <circle cx="166" cy="156" r="9" fill="#ffd166"/>
+</svg>

@@ -1,30 +1,30 @@
 /* The landing page: About, first thing a visitor sees. A recording-light red on paper, set like a feature story,
    with a scrubber of the career where a hero picture would go. */
-.t-about{--bg:#f4f2ec;--ink:#121417;--mut:#585d64;--acc:#c8381f;--line:#d8d3c6;--card:#fbfaf6;--disp:'Instrument Serif',Georgia,serif;--body:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+.t-about{--bg:#f4f2ec;--ink:#1c1917;--mut:#5c5851;--acc:#a16207;--acc-bright:#eab308;--line:#ded8cb;--card:#fffdf8;--disp:'Literata',Georgia,serif;--body:'Karla',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
 .lp{padding-top:40px}
 /* Immersive 3D Signal Swarm runway (active only when WebGL + motion are available) */
 .swarm-runway{display:none}
 .replay-btn{display:none}
 #about.swarm-active{padding-top:0;animation:none}
-#about.swarm-active .swarm-runway{display:block;position:relative;height:270vh;background:var(--swarm-bg,#0f1114)}
-#about.swarm-active .swarm-sticky{position:sticky;top:var(--bar-h,57px);height:calc(100vh - var(--bar-h,57px));width:100%;overflow:hidden;background:var(--swarm-bg,#0f1114);cursor:crosshair}
+#about.swarm-active .swarm-runway{display:block;position:relative;height:270vh;background:var(--swarm-bg,#11100c)}
+#about.swarm-active .swarm-sticky{position:sticky;top:var(--bar-h,57px);height:calc(100vh - var(--bar-h,57px));width:100%;overflow:hidden;background:var(--swarm-bg,#11100c);cursor:crosshair}
 .swarm-canvas-wrap{position:absolute;inset:0;width:100%;height:100%}
 .swarm-canvas{display:block;width:100%;height:100%}
-.swarm-hud{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:34px 24px 22px;pointer-events:none;color:var(--swarm-ink,#ede9df)}
+.swarm-hud{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:34px 24px 22px;pointer-events:none;color:var(--swarm-ink,#f5f2e8)}
 .swarm-beat{position:absolute;left:0;right:0;margin:0 auto;width:min(740px,90vw);text-align:center;will-change:transform,opacity}
 .swarm-beat-1{top:clamp(28px,7vh,72px)}
 .swarm-beat-2{bottom:clamp(88px,14vh,136px);opacity:0}
-.swarm-kicker,.swarm-role-line{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--swarm-mut,#9e9a91);margin:0}
-.swarm-signal-line{font-family:var(--disp);font-size:clamp(24px,3.1vw,36px);line-height:1.18;margin:10px auto 0;max-width:22em;color:var(--swarm-ink,#ede9df);text-wrap:balance}
-.swarm-quote{font-family:var(--disp);font-style:italic;font-size:clamp(26px,3.4vw,42px);line-height:1.15;margin:10px auto 0;max-width:19em;color:var(--swarm-ink,#ede9df);text-wrap:balance}
-.swarm-dock{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;border-radius:999px;background:rgba(15,17,20,.88);border:1px solid rgba(237,233,223,.18);color:#ede9df;pointer-events:auto;max-width:min(94vw,620px);white-space:nowrap}
-.swarm-progress-track{display:inline-block;width:64px;height:3px;background:rgba(237,233,223,.2);border-radius:99px;overflow:hidden;flex:none}
-.swarm-progress-track i{display:block;width:100%;height:100%;background:var(--acc);transform-origin:left center;transform:scaleX(0)}
-.swarm-cue{font-family:var(--mono);font-size:12px;color:#b8b3a8;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis}
-.swarm-btn{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#ede9df;background:rgba(237,233,223,.08);border:1px solid rgba(237,233,223,.24);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;white-space:nowrap;flex:none;transition:border-color .18s,background .18s}
-.swarm-btn:hover{border-color:#ede9df;background:rgba(237,233,223,.16)}
-.swarm-btn-primary{background:var(--acc);border-color:var(--acc);color:#fff}
-.swarm-btn-primary:hover{background:#b03019;border-color:#b03019}
+.swarm-kicker,.swarm-role-line{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--swarm-mut,#b8b09e);margin:0}
+.swarm-signal-line{font-family:var(--disp);font-size:clamp(24px,3.1vw,36px);line-height:1.18;margin:10px auto 0;max-width:22em;color:var(--swarm-ink,#f5f2e8);text-wrap:balance}
+.swarm-quote{font-family:var(--disp);font-style:italic;font-size:clamp(26px,3.4vw,42px);line-height:1.15;margin:10px auto 0;max-width:19em;color:var(--swarm-ink,#f5f2e8);text-wrap:balance}
+.swarm-dock{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;border-radius:999px;background:rgba(17,16,12,.90);border:1px solid rgba(245,242,232,.18);color:#f5f2e8;pointer-events:auto;max-width:min(94vw,620px);white-space:nowrap}
+.swarm-progress-track{display:inline-block;width:64px;height:3px;background:rgba(245,242,232,.2);border-radius:99px;overflow:hidden;flex:none}
+.swarm-progress-track i{display:block;width:100%;height:100%;background:#facc15;transform-origin:left center;transform:scaleX(0)}
+.swarm-cue{font-family:var(--mono);font-size:12px;color:#c8c0ae;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis}
+.swarm-btn{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#f5f2e8;background:rgba(245,242,232,.08);border:1px solid rgba(245,242,232,.24);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;white-space:nowrap;flex:none;transition:border-color .18s,background .18s}
+.swarm-btn:hover{border-color:#fde047;background:rgba(234,179,8,.18)}
+.swarm-btn-primary{background:#eab308;border-color:#eab308;color:#1c1917;font-weight:600}
+.swarm-btn-primary:hover{background:#facc15;border-color:#facc15}
 #about.swarm-active .about-body{padding-top:44px;will-change:transform,opacity}
 #about.swarm-active .replay-btn{display:inline-flex;align-items:center;font-family:var(--body);font-weight:600;font-size:15px;color:var(--mut);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;transition:border-color .18s,color .18s}
 #about.swarm-active .replay-btn:hover{border-color:var(--acc);color:var(--ink)}
@@ -32,31 +32,32 @@
 .lp .kick{font-family:var(--mono);font-size:13px;color:var(--acc);margin:0 0 10px;font-weight:600}
 .lp .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 56px;align-items:center;padding-bottom:44px;border-bottom:2px solid var(--ink)}
 .lp .rec{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--mut);margin:0}
-.lp .rec i{width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent);animation:rec 1.6s ease-in-out infinite}
+.lp .rec i{width:11px;height:11px;border-radius:50%;background:var(--acc-bright,#eab308);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc-bright,#eab308) 28%,transparent);animation:rec 1.6s ease-in-out infinite}
 @keyframes rec{50%{opacity:.35}}
-.lp h1{font-family:var(--disp);font-weight:400;font-size:clamp(56px,9vw,116px);line-height:.92;letter-spacing:-.02em;margin:16px 0 14px}
+.lp h1{font-family:var(--disp);font-weight:600;font-size:clamp(48px,7.8vw,96px);line-height:.96;letter-spacing:-.03em;margin:16px 0 14px}
 .lp .role{font-weight:600;font-size:18px;margin:0}
-.lp .say{font-family:var(--disp);font-style:italic;font-size:clamp(26px,3.2vw,38px);line-height:1.15;margin:22px 0 14px;max-width:16em}
+.lp .say{font-family:var(--disp);font-style:italic;font-weight:500;font-size:clamp(24px,3vw,34px);line-height:1.2;margin:22px 0 14px;max-width:18em}
 .lp .lede{font-size:17px;line-height:1.6;max-width:34em;margin:0}
 .lp .where{font-size:14px;color:var(--mut);margin:16px 0 0}
 .lp .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .lp .cta a{font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:12px 20px;min-height:44px}
-.lp .cta a.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.lp .cta a.go{background:#eab308;border-color:#eab308;color:#1c1917}
+.lp .cta a.go:hover{background:#d49b06;border-color:#d49b06}
 .lp .cta a:hover{border-color:var(--acc)}
 /* the career scrubber */
 .scrub{margin:0;background:#121417;color:#e9e6dd;border-radius:14px;padding:18px 20px 16px;box-shadow:0 24px 60px rgba(18,20,23,.28)}
 .scrub figcaption{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:#a9a59a;border-bottom:1px solid #2b2e33;padding-bottom:10px;margin-bottom:14px}
-.scrub figcaption span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px}
+.scrub figcaption span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc-bright,#eab308);margin-right:8px}
 .track{position:relative;display:flex;flex-direction:column;gap:12px}
 .track .lane{display:grid;grid-template-columns:9.5em minmax(0,1fr);align-items:center;gap:10px}
 .track b{font-size:13px;font-weight:600;color:#e9e6dd}
 .track .rail{position:relative;height:26px;background:repeating-linear-gradient(90deg,#1d2025 0 6px,#23262b 6px 12px);border-radius:4px}
 .track .rail i{position:absolute;top:3px;bottom:3px;border-radius:3px;background:linear-gradient(180deg,#f1ede2,#cfc9b8)}
-.track .lane:nth-child(3) .rail i{background:linear-gradient(180deg,#e9a48f,#c8381f)}
+.track .lane:nth-child(3) .rail i{background:linear-gradient(180deg,#fde047,#ca8a04)}
 .track .ticks .rail{height:18px;background:none}
 .track .ticks em{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);font-style:normal;font-size:11px;color:#8d897f}
 .track .over{position:absolute;top:-6px;bottom:20px;left:calc(9.5em + 10px);right:0;pointer-events:none}
-.track .head{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);transform:translateX(-1px);box-shadow:0 0 10px var(--acc)}
+.track .head{position:absolute;top:0;bottom:0;width:2px;background:var(--acc-bright,#eab308);transform:translateX(-1px);box-shadow:0 0 10px var(--acc-bright,#eab308)}
 .scrub .cap{font-size:12.5px;color:#a9a59a;margin:10px 0 0}
 /* numbers */
 .lp .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:0;border-bottom:1px solid var(--line)}

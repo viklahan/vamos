@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="DONUT Edge Core Logo">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#17120f" stroke="#3d312a" stroke-width="3"/>
+  <!-- Outer architectural torus -->
+  <circle cx="128" cy="128" r="78" fill="none" stroke="#f6ece2" stroke-width="18"/>
+  <!-- Secondary precision trace ring -->
+  <circle cx="128" cy="128" r="56" fill="none" stroke="#3d312a" stroke-width="3"/>
+  <!-- Radial edge GPU bus pins -->
+  <g stroke="#b9a99c" stroke-width="4.5" stroke-linecap="round">
+    <line x1="128" y1="74" x2="128" y2="92"/>
+    <line x1="128" y1="164" x2="128" y2="182"/>
+    <line x1="74" y1="128" x2="92" y2="128"/>
+    <line x1="164" y1="128" x2="182" y2="128"/>
+    <line x1="90" y1="90" x2="101" y2="101"/>
+    <line x1="166" y1="90" x2="155" y2="101"/>
+    <line x1="90" y1="166" x2="101" y2="155"/>
+    <line x1="166" y1="166" x2="155" y2="155"/>
+  </g>
+  <!-- Central Jetson edge silicon core -->
+  <rect x="98" y="98" width="60" height="60" rx="14" fill="#ff9ec0"/>
+  <rect x="112" y="112" width="32" height="32" rx="6" fill="#17120f"/>
+  <circle cx="128" cy="128" r="6" fill="#ff9ec0"/>
+</svg>

@@ -1,0 +1,55 @@
+name: Build & Deploy Vamos to Production
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'img/**'
+      - 'public/**'
+      - 'src/**'
+      - 'package.json'
+  workflow_dispatch:
+
+concurrency:
+  group: vamos-prod-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run covenant check and test suite
+        run: npm test
+
+      - name: Build production Catalog + Blog site
+        run: npm run site
+
+      - name: Deploy dist/ to Hetzner Cloud
+        if: ${{ secrets.HETZNER_HOST != '' && secrets.HETZNER_SSH_KEY != '' && secrets.HETZNER_PATH != '' }}
+        env:
+          SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          SSH_HOST: ${{ secrets.HETZNER_HOST }}
+          SSH_USER: ${{ secrets.HETZNER_USER }}
+          SSH_PORT: ${{ secrets.HETZNER_PORT || '22' }}
+          REMOTE_PATH: ${{ secrets.HETZNER_PATH }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o BatchMode=yes "${SSH_USER}@${SSH_HOST}" "mkdir -p -- '$REMOTE_PATH'"
+          rsync -az --delete --delay-updates \
+            -e "ssh -i ~/.ssh/id_deploy -p $SSH_PORT -o BatchMode=yes" \
+            dist/ "${SSH_USER}@${SSH_HOST}:${REMOTE_PATH%/}/"

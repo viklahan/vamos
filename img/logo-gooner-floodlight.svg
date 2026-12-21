@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="Gooner Graphics Floodlight Tower Logo">
+  <defs>
+    <clipPath id="gg-fl-clip">
+      <rect x="8" y="8" width="240" height="240" rx="52"/>
+    </clipPath>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#630710" stroke="#c9434c" stroke-width="3"/>
+  <!-- Sweeping geometric stadium floodlight beams -->
+  <g clip-path="url(#gg-fl-clip)">
+    <polygon points="74,98 182,98 232,248 24,248" fill="#ffd166" opacity=".16"/>
+    <polygon points="94,98 162,98 194,248 62,248" fill="#ffd166" opacity=".18"/>
+  </g>
+  <!-- Floodlight head housing -->
+  <rect x="64" y="42" width="128" height="62" rx="10" fill="#a50f1c" stroke="#fff6e6" stroke-width="5"/>
+  <!-- 4x2 bank of glowing matchday lamps -->
+  <g fill="#ffd166">
+    <rect x="78" y="54" width="20" height="14" rx="3"/>
+    <rect x="105" y="54" width="20" height="14" rx="3" fill="#fff6e6"/>
+    <rect x="131" y="54" width="20" height="14" rx="3" fill="#fff6e6"/>
+    <rect x="158" y="54" width="20" height="14" rx="3"/>
+    <rect x="78" y="76" width="20" height="14" rx="3" fill="#fff6e6"/>
+    <rect x="105" y="76" width="20" height="14" rx="3"/>
+    <rect x="131" y="76" width="20" height="14" rx="3"/>
+    <rect x="158" y="76" width="20" height="14" rx="3" fill="#fff6e6"/>
+  </g>
+  <!-- Tapered steel lattice pylon -->
+  <g fill="none" stroke="#fff6e6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M116 104L98 206"/>
+    <path d="M140 104L158 206"/>
+    <path d="M112 132h32M106 164h44"/>
+    <path d="M112 132l38 32M144 132l-38 32" stroke-width="3.5" opacity=".75"/>
+  </g>
+  <!-- Matchday poster horizon baseline -->
+  <rect x="48" y="204" width="160" height="8" rx="4" fill="#ffd166"/>
+</svg>

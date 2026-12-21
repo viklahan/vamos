@@ -1,7 +1,9 @@
 /* Renders The Catalog from content/. The markup follows V's Catalog sample part for part, so the sample is
    the golden file (tests/render.test.ts). */
 import { esc } from './html.ts';
-import type { Block, Content, Fact, Project, Site, StatPart, Theme } from './types.ts';
+import { renderVamosLogoSvg, type VamosLogoId } from './brand.ts';
+import { typoStyle } from './fonts.ts';
+import type { Block, CardTypo, Content, Fact, Project, Site, StatPart, Theme } from './types.ts';
 
 export interface RenderOptions {
   /** The date shown as the build date, YYYY-MM-DD. */
@@ -10,6 +12,24 @@ export interface RenderOptions {
   css: { shared: string; themes: Record<string, string> };
   /** Add data-fact and data-tier to every number that comes from a fact (the desk shows them as dots). */
   marks?: boolean;
+  /** Local stylesheet for self-hosted web fonts (defaults to Google Fonts for the live desk). */
+  fontsHref?: string;
+  /** Extra head tags for built pages (description, Open Graph, schema.org JSON-LD, robots). */
+  head?: string;
+  /** Linked résumé file (resume.pdf or resume.html) when building dist/ or drafts/site/. */
+  resume?: string;
+  /** Banner text shown above the top bar on draft builds. */
+  banner?: string;
+  /** Path to the 3D About swarm ES module (defaults to /public/about-swarm.js). */
+  swarmSrc?: string;
+  /** Optional href for the Writing / Blog page (omitted when undefined so golden render stays exact). */
+  blogHref?: string;
+  /** Optional SVG favicon path. */
+  faviconHref?: string;
+  /** Optional Vamos logo mark id for top bar & colophon. */
+  logoId?: VamosLogoId;
+  /** Optional Vamos build version label for footer colophon. */
+  version?: string;
 }
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -63,7 +83,7 @@ export class Renderer {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(this.site.title)} · ${esc(this.site.owner)}</title>
-<link rel="stylesheet" href="${esc(FONTS_LINK)}">
+${this.o.faviconHref ? `<link rel="icon" type="image/svg+xml" href="${esc(this.o.faviconHref)}">\n` : ''}${this.o.head || ''}<link rel="stylesheet" href="${esc(this.o.fontsHref || FONTS_LINK)}">
 ${css.shared}
 <style>
 ${themes.map(themeRule).join('\n')}
@@ -71,7 +91,7 @@ ${themes.map(themeRule).join('\n')}
 ${this.site.order.map(id => css.themes[id] || '').join('\n')}
 </head>
 <body class="t-about">
-${this.bar()}
+${this.o.banner ? `<div class="draftbar">${esc(this.o.banner)}</div>\n` : ''}${this.bar()}
 ${this.about()}
 ${this.contents()}
 ${this.site.order.map(id => this.spread(id)).join('\n')}
@@ -84,12 +104,12 @@ ${this.scripts(ids)}
   bar(): string {
     return `<header class="bar">
 <div class="wrap">
-<a class="home" href="#about">${esc(this.site.title)} · ${esc(this.site.owner)}</a>
+<a class="home" href="#about">${this.o.logoId ? renderVamosLogoSvg(this.o.logoId, 20, 'vamos-mark') : ''}${esc(this.site.title)} · ${esc(this.site.owner)}</a>
 <nav aria-label="Pages">
 <a href="#${esc(this.site.order[this.site.order.length - 1])}" id="prev" aria-label="Previous page">← Prev</a>
 <span class="pos" id="pos">About</span>
 <a href="#contents" id="next" aria-label="Next page">Next →</a>
-<a href="#contents">Work</a>
+<a href="#contents">Work</a>${this.o.blogHref ? `\n<a href="${esc(this.o.blogHref)}">Writing</a>` : ''}
 </nav>
 </div>
 </header>`;
@@ -97,12 +117,13 @@ ${this.scripts(ids)}
 
   contents(): string {
     const s = this.site, c = s.contents;
+    const cc = (k: string) => this.o.marks ? ` data-contents-card="${esc(k)}"` : '';
     return `<section class="sp t-shell cv" id="contents" data-label="Contents">
-<div class="wrap">
+<div class="wrap"${typoStyle(c.typo)}>
 <p class="mono">${esc(s.edition)} · ${esc(s.season)} · ${WORD[s.order.length] || s.order.length} works</p>
-<h1>${esc(c.h1)}</h1>
-<p class="lede">${esc(c.lede)}</p>
-<div class="meta mono">${c.meta.map(m => `<span>${esc(m)}</span>`).join('')}<span>${esc(s.buildLabel)} · ${esc(dLabel(this.o.buildDate))}</span></div>
+<h1${cc('cH1')}>${esc(c.h1)}</h1>
+<p class="lede"${cc('cLede')}>${esc(c.lede)}</p>
+<div class="meta mono"${cc('cMeta')}>${c.meta.map(m => `<span>${esc(m)}</span>`).join('')}<span>${esc(s.buildLabel)} · ${esc(dLabel(this.o.buildDate))}</span></div>
 <ol class="toc">
 ${s.order.map(id => { const p = this.P(id); return `<li><a class="${p.theme.cls}" href="#${esc(id)}"><span class="no">No. ${this.no(id)}</span><span class="nm">${p.logo ? `<img class="lg" src="${esc(p.logo)}" alt="">` : ''}${esc(p.name)}</span><span class="ds">${esc(p.toc)}</span><span class="st">${esc(p.tocStatus || p.status)}</span></a></li>`; }).join('\n')}
 </ol>
@@ -120,7 +141,8 @@ ${p.blocks.map(b => this.block(p, b)).join('\n')}
   }
 
   block(p: Project, b: Block): string {
-    const ap = this.o.marks ? ` data-block="${esc(b.id)}"` : '';
+    const ap = (this.o.marks ? ` data-block="${esc(b.id)}"` : '') + typoStyle(b.typo);
+    const cardAttr = (k: string) => (this.o.marks ? ` data-card="${esc(k)}"` : '') + typoStyle(b.itemTypos?.[k]);
     switch (b.t) {
       case 'header': return `<div class="hd"${ap}>
 <div><p class="mono">Catalog No. ${this.no(p.id)} · ${esc(p.kicker)}</p>${p.logo ? `<img class="hlogo" src="${esc(p.logo)}" alt="${esc(p.logoAlt)}" width="84" height="84">` : ''}<h2>${esc(p.title || p.name)}</h2></div>
@@ -148,22 +170,22 @@ ${b.stack.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join
 </div>
 </div>`;
       }
-      case 'arch': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="arch">${b.lanes.map(l => `<div class="lane ${l[2] ? 'plan' : ''}"><div class="ll"><b>${esc(l[0])}</b><span>${esc(l[1])}</span></div><div class="bx">${l[3].map(c => `<div class="c${c[2] ? ' k' : ''}"><strong>${esc(c[0])}</strong><small>${esc(c[1])}</small></div>`).join('')}</div></div>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
+      case 'arch': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="arch">${b.lanes.map((l, idx) => `<div class="lane ${l[2] ? 'plan' : ''}"${cardAttr(`lane:${idx}`)}><div class="ll"><b>${esc(l[0])}</b><span>${esc(l[1])}</span></div><div class="bx">${l[3].map(c => `<div class="c${c[2] ? ' k' : ''}"><strong>${esc(c[0])}</strong><small>${esc(c[1])}</small></div>`).join('')}</div></div>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
       case 'flow': return `<div class="full"${ap}>
 ${b.h ? `<h3>${esc(b.h)}</h3>` : ''}
-${this.flow(b.steps)}
+${this.flow(b.steps, '', b.itemTypos)}
 ${b.pipe ? '<div class="pipe" aria-hidden="true"><i style="left:6%;animation-delay:-4.4s"></i><i style="left:28%;animation-delay:-3.3s"></i><i style="left:50%;animation-delay:-2.2s"></i><i style="left:72%;animation-delay:-1.1s"></i><i style="left:94%"></i></div>' : ''}
 ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
 </div>`;
       case 'cards': return `<div class="full"${ap}>
 <h3>${esc(b.h)}</h3>
 <div class="five">
-${b.cards.map(c => `<div><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('\n')}
+${b.cards.map((c, idx) => `<div${cardAttr(`card:${idx}`)}><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('\n')}
 </div>
-${b.steps ? this.flow(b.steps, ' style="margin-top:14px"') : ''}
+${b.steps ? this.flow(b.steps, ' style="margin-top:14px"', b.itemTypos) : ''}
 </div>`;
-      case 'stackfull': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="sb">${b.groups.map(g => `<div><h4>${esc(g[0])}</h4><p>${g[1].map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`).join('')}</div></div>`;
-      case 'mcp': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="mcp"><div class="mcpl"><p class="say">${esc(b.say)}</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi">${esc(b.intro)}</p></div><ul class="tools">${b.tools.map(x => `<li><code>${esc(x[0])}</code><span>${esc(x[1])}</span></li>`).join('')}</ul></div></div>`;
+      case 'stackfull': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="sb">${b.groups.map((g, idx) => `<div${cardAttr(`sgrp:${idx}`)}><h4>${esc(g[0])}</h4><p>${g[1].map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`).join('')}</div></div>`;
+      case 'mcp': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="mcp"><div class="mcpl"><p class="say">${esc(b.say)}</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi">${esc(b.intro)}</p></div><ul class="tools">${b.tools.map((x, idx) => `<li${cardAttr(`tool:${idx}`)}><code>${esc(x[0])}</code><span>${esc(x[1])}</span></li>`).join('')}</ul></div></div>`;
       case 'mix': {
         const items = String(p.facts[b.fact]?.v || '').split(' ').filter(Boolean).map(x => x.split(':'));
         const o = (i: number) => (1 - i * .11).toFixed(2);
@@ -173,10 +195,10 @@ ${b.steps ? this.flow(b.steps, ' style="margin-top:14px"') : ''}
 <div>
 ${this.stats(p, b.left)}
 </div>
-<dl class="facts">${b.facts.map(k => p.facts[k] ? `<div><dt>${esc(p.facts[k].l)}</dt><dd${this.mark(p, k)}>${this.val(p, k)}</dd></div>` : '').join('')}</dl>
+<dl class="facts">${b.facts.map(k => p.facts[k] ? `<div${this.o.marks ? ` data-card="${esc(`fact:${k}`)}"` : ''}${typoStyle(p.facts[k].typo)}><dt>${esc(p.facts[k].l)}</dt><dd${this.mark(p, k)}>${this.val(p, k)}</dd></div>` : '').join('')}</dl>
 </div>`;
       case 'gallery': return `<div class="full"${ap}><h3>${esc(b.h)}</h3>
-<div class="gal" tabindex="0" aria-label="${esc(b.h)}, scroll sideways">${b.items.map(g => `<figure><img src="${esc(g.src)}" alt="${esc(g.alt)}" width="${g.w}" height="${g.h}" loading="lazy"><figcaption>${esc(g.cap)}</figcaption></figure>`).join('')}</div>
+<div class="gal" tabindex="0" aria-label="${esc(b.h)}, scroll sideways">${b.items.map((g, idx) => `<figure${cardAttr(`pic:${idx}`)}><img src="${esc(g.src)}" alt="${esc(g.alt)}" width="${g.w}" height="${g.h}" loading="lazy"><figcaption>${esc(g.cap)}</figcaption></figure>`).join('')}</div>
 ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
       case 'matrix': return `<div class="full"${ap}><h3>${esc(b.h)}</h3>
 <div class="mxw"><div class="mxh2"><span></span><div>${b.cols.map(x => `<em>${esc(x)}</em>`).join('')}</div></div>
@@ -185,13 +207,110 @@ ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
       case 'picture': return `<figure class="full pic"${ap}>${b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.w || ''}" height="${b.h || ''}" loading="lazy">` : ''}${b.cap ? `<figcaption class="note">${esc(b.cap)}</figcaption>` : ''}</figure>`;
       case 'text': return `<div class="full"${ap}>${b.paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
       case 'pull': return `<div class="full"${ap}><p class="pull">${esc(b.pull)}</p>${b.cite ? `<p class="note">${esc(b.cite)}</p>` : ''}</div>`;
-      case 'links': return `<div class="links"${ap}>${this.links(p, b.items)}</div>`;
+      case 'graph': return this.renderGraph(b, ap);
+      case 'links': return `<div class="links"${ap}>${this.links(p, b.items, b.itemTypos)}</div>`;
     }
   }
 
-  private flow(steps: [string, string, (0 | 1)?][], attr = ''): string {
+  private renderGraph(b: Extract<Block, { t: 'graph' }>, ap: string): string {
+    const LAYER_ORDER = ['client', 'api', 'core', 'data', 'ops'];
+    const LAYER_TITLE: Record<string, string> = { client: 'Client', api: 'API', core: 'Core', data: 'Data', ops: 'Ops' };
+    const nodes = (b.nodes || []).slice(0, 12);
+    const edges = (b.edges || []).slice(0, 20);
+    const hubs = (b.hubs || []).slice(0, 6);
+
+    /* Arrange subsystems in horizontal architectural tiers for a clean layered SVG dependency graph. */
+    const grouped = new Map<string, typeof nodes>();
+    for (const n of nodes) {
+      const k = LAYER_ORDER.includes(n.layer) ? n.layer : 'core';
+      if (!grouped.has(k)) grouped.set(k, []);
+      grouped.get(k)!.push(n);
+    }
+    const tiers = LAYER_ORDER.filter(k => grouped.has(k));
+    const W = 860, padX = 24, padY = 22, nodeW = 178, nodeH = 58, rowGap = 44;
+    const H = Math.max(130, padY * 2 + tiers.length * nodeH + Math.max(0, tiers.length - 1) * rowGap);
+    const pos = new Map<string, { x: number; y: number; cx: number; cy: number }>();
+
+    tiers.forEach((tier, rIdx) => {
+      const row = grouped.get(tier)!;
+      const y = padY + rIdx * (nodeH + rowGap);
+      const count = row.length;
+      const avail = W - padX * 2;
+      const gap = count > 1 ? Math.min(24, Math.max(10, (avail - count * nodeW) / (count - 1))) : 0;
+      const actualW = Math.min(nodeW, count > 0 ? Math.floor((avail - gap * (count - 1)) / count) : nodeW);
+      const totalW = count * actualW + Math.max(0, count - 1) * gap;
+      const startX = Math.round((W - totalW) / 2);
+      row.forEach((n, cIdx) => {
+        const x = Math.round(startX + cIdx * (actualW + gap));
+        pos.set(n.id, { x, y, cx: Math.round(x + actualW / 2), cy: Math.round(y + nodeH / 2) });
+      });
+    });
+
+    const maxW = Math.max(...edges.map(e => e.weight), 1);
+    const markerId = `cg-arr-${esc(b.id)}`;
+    const edgeSvg = edges.map(e => {
+      const a = pos.get(e.from), c = pos.get(e.to);
+      if (!a || !c) return '';
+      const down = c.y > a.y;
+      const sameRow = a.y === c.y;
+      const sy = sameRow ? a.cy : down ? a.y + nodeH : a.y;
+      const ty = sameRow ? c.cy : down ? c.y - 3 : c.y + nodeH + 3;
+      const midY = sameRow ? a.y - 22 : Math.round((sy + ty) / 2);
+      const d = sameRow
+        ? `M ${a.cx} ${a.y} Q ${Math.round((a.cx + c.cx) / 2)} ${midY} ${c.cx} ${c.y - 2}`
+        : `M ${a.cx} ${sy} C ${a.cx} ${midY}, ${c.cx} ${midY}, ${c.cx} ${ty}`;
+      const sw = (1.1 + (e.weight / maxW) * 1.9).toFixed(1);
+      const op = (0.35 + (e.weight / maxW) * 0.55).toFixed(2);
+      return `<path class="cg-edge" d="${d}" stroke-width="${sw}" opacity="${op}" marker-end="url(#${markerId})"><title>${esc(e.from)} → ${esc(e.to)} (${e.weight} imports)</title></path>`;
+    }).join('');
+
+    const nodeSvg = tiers.flatMap(tier => {
+      const row = grouped.get(tier)!;
+      const count = row.length;
+      const avail = W - padX * 2;
+      const gap = count > 1 ? Math.min(24, Math.max(10, (avail - count * nodeW) / (count - 1))) : 0;
+      const actualW = Math.min(nodeW, count > 0 ? Math.floor((avail - gap * (count - 1)) / count) : nodeW);
+      return row.map((n, idx) => {
+        const pt = pos.get(n.id)!;
+        const lbl = n.label.length > 20 ? n.label.slice(0, 19) + '…' : n.label;
+        const meta = `${LAYER_TITLE[tier] || tier} · ${n.files} ${n.files === 1 ? 'file' : 'files'}`;
+        const nIdx = nodes.indexOf(n);
+        const ca = this.o.marks && nIdx >= 0 ? ` data-card="node:${nIdx}"` : '';
+        return `<g class="cg-node${idx === 0 ? ' k' : ''}"${ca} transform="translate(${pt.x},${pt.y})">
+          <rect width="${actualW}" height="${nodeH}" rx="7"/>
+          <text class="cg-k" x="11" y="20">${esc(meta)}</text>
+          <text class="cg-l" x="11" y="42">${esc(lbl)}</text>
+        </g>`;
+      });
+    }).join('');
+
+    const badge = b.mode === 'graphify-native' ? 'GRAPHIFY' : b.mode === 'archify-native' ? 'ARCHIFY' : 'EXTRACTED';
+    const hubsHtml = hubs.length
+      ? `<div class="cg-hubs"><h4>Central hub modules</h4><ul>${hubs.map((h, hi) => `<li${this.o.marks ? ` data-card="hub:${hi}"` : ''}><code>${esc(h.path)}</code><span>${h.inDegree} ${h.inDegree === 1 ? 'import' : 'imports'}</span></li>`).join('')}</ul></div>`
+      : '';
+
+    return `<div class="full"${ap}>
+<h3>${esc(b.h)}</h3>
+<div class="cgraph">
+  <div class="cg-head">
+    <span class="cg-tag">${esc(badge)}</span>
+    <span class="cg-ref">${esc(b.ref || 'repository graph')}</span>
+    <span class="cg-cnt">${nodes.length} subsystems · ${edges.length} links</span>
+  </div>
+  ${nodes.length ? `<div class="cg-svg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.h)}: ${nodes.length} subsystems and ${edges.length} dependency links">
+    <defs><marker id="${markerId}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L7 4 L0 7 z" class="cg-arr"/></marker></defs>
+    ${edgeSvg}
+    ${nodeSvg}
+  </svg></div>` : '<p class="note" style="padding:14px">No subsystems recorded yet.</p>'}
+  ${hubsHtml}
+</div>
+${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
+</div>`;
+  }
+
+  private flow(steps: [string, string, (0 | 1)?][], attr = '', itemTypos?: Record<string, CardTypo>): string {
     return `<div class="flow"${attr}>
-${steps.map((s, i) => `${i ? '<div class="a">→</div>\n' : ''}<div class="n${s[2] ? ' k' : ''}"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}
+${steps.map((s, i) => `${i ? '<div class="a">→</div>\n' : ''}<div class="n${s[2] ? ' k' : ''}"${this.o.marks ? ` data-card="step:${i}"` : ''}${typoStyle(itemTypos?.[`step:${i}`])}><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}
 </div>`;
   }
 
@@ -231,13 +350,13 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
     }).join('\n');
   }
 
-  private links(p: Project, items: [string, string][]): string {
+  private links(p: Project, items: [string, string][], itemTypos?: Record<string, CardTypo>): string {
     const o = this.site.order, i = o.indexOf(p.id);
     const next = i < o.length - 1 ? [`#${o[i + 1]}`, `Next: ${this.P(o[i + 1]).name} →`] : ['#about', 'Next: About →'];
     const all: [string, string][] = [...items.map(([l, h]) => [h, l] as [string, string]), next as [string, string]];
     if (!items.length && i > 0) all.push([`#${o[i - 1]}`, `← ${this.P(o[i - 1]).name}`]);
     all.push(['#contents', 'Contents']);
-    return all.map(([h, l], k) => `<a${k ? '' : ' class="go"'} href="${esc(h)}">${esc(l)}</a>`).join('');
+    return all.map(([h, l], k) => `<a${k ? '' : ' class="go"'}${this.o.marks && k < items.length ? ` data-card="link:${k}"` : ''}${k < items.length ? typoStyle(itemTypos?.[`link:${k}`]) : ''} href="${esc(h)}">${esc(l)}</a>`).join('');
   }
 
   about(): string {
@@ -248,6 +367,7 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
     const pct = (y: number) => ((y - from) / span * 100).toFixed(2);
     const years: number[] = []; for (let y = from; y <= now; y += 2) years.push(y);
     const code = a.elsewhere.find(r => r[0] === 'Code')?.[1];
+    const ac = (k: string) => (this.o.marks ? ` data-about-card="${esc(k)}"` : '') + typoStyle(a.typos?.[k]);
     return `<section class="sp t-about lp" id="about" data-label="About">
 <div class="swarm-runway" id="swarm-runway" data-owner="${esc(this.site.owner)}" data-line="${esc(a.h2)}" data-kicker="${esc(a.kicker)}" data-role="${esc(a.role)} · ${esc(a.employer)}">
 <div class="swarm-sticky">
@@ -273,14 +393,14 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
 <div class="about-body" id="about-body">
 <div class="wrap">
 <div class="hero">
-<div class="hi">
+<div class="hi"${ac('hero')}>
 <p class="rec"><i aria-hidden="true"></i>${esc(a.kicker)}</p>
 <h1>${esc(this.site.owner)}</h1>
 <p class="role">${esc(a.role)} · ${esc(a.employer)}</p>
 <p class="say">${esc(a.h2)}</p>
 <p class="lede">${esc(a.lede)}</p>
 <p class="where">${esc(a.location)} · ${esc(a.team)}</p>
-<div class="cta"><a class="go" href="#contents">See the work</a>${code ? `<a href="${esc(code)}">GitHub</a>` : ''}<a href="#career">Career</a><button type="button" class="replay-btn" id="swarm-replay">Replay intro</button></div>
+<div class="cta"><a class="go" href="#contents">See the work</a>${this.o.resume ? `<a href="${esc(this.o.resume)}">${this.o.resume.endsWith('.pdf') ? 'Résumé (PDF)' : 'Résumé'}</a>` : ''}${code ? `<a href="${esc(code)}">GitHub</a>` : ''}<a href="#career">Career</a><button type="button" class="replay-btn" id="swarm-replay">Replay intro</button></div>
 </div>
 <figure class="scrub">
 <figcaption><span>Career</span><span>${from} to now</span></figcaption>
@@ -289,17 +409,17 @@ ${a.career.slice().reverse().map(c => `<div class="lane"><b>${esc(c.where)}</b><
 <div class="lane ticks"><b></b><div class="rail">${years.map(y => `<em style="left:${pct(y)}%">${y}</em>`).join('')}</div></div>
 <div class="over" aria-hidden="true"><div class="head" style="left:${(((now + (Number(this.o.buildDate.slice(5, 7)) - .5) / 12) - from) / span * 100).toFixed(2)}%"></div></div>
 </div>
-<p class="cap">One bar for each employer. The red line is ${esc(dLabel(this.o.buildDate))}.</p>
+<p class="cap">One bar for each employer. The blue line is ${esc(dLabel(this.o.buildDate))}.</p>
 </figure>
 </div>
-<dl class="stats">${a.stats.map(k => fact(k) ? `<div><dd${mark(k)}>${esc(fmt(fact(k).v))}</dd><dt>${esc(fact(k).l)}</dt></div>` : '').join('')}</dl>
-<div class="field">
+<dl class="stats">${a.stats.map(k => fact(k) ? `<div${this.o.marks ? ` data-about-card="${esc(`fact:${k}`)}"` : ''}${typoStyle(fact(k).typo)}><dd${mark(k)}>${esc(fmt(fact(k).v))}</dd><dt>${esc(fact(k).l)}</dt></div>` : '').join('')}</dl>
+<div class="field"${ac('story')}>
 <p class="kick">${esc(a.story.h)}</p>
 <h2>${esc(a.story.title)}</h2>
-<ol>${a.story.steps.map(([k, v]) => `<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ol>
+<ol>${a.story.steps.map(([k, v], idx) => `<li${ac(`story:${idx}`)}><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ol>
 </div>
 <div class="half">
-<div>
+<div${ac('paras')}>
 <p class="kick">The other half</p>
 ${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
 </div>
@@ -307,19 +427,27 @@ ${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
 </div>
 <div class="career" id="career">
 <p class="kick">Career</p>
-<ol>${a.career.map(c => `<li><time>${esc(c.when)}</time><div><h3>${esc(c.where)}</h3><p class="rl">${esc(c.role)}</p><ul>${c.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('')}</ol>
+<ol>${a.career.map((c, idx) => `<li${ac(`career:${idx}`)}><time>${esc(c.when)}</time><div><h3>${esc(c.where)}</h3><p class="rl">${esc(c.role)}</p><ul>${c.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('')}</ol>
 </div>
-<div class="skills">
+<div class="skills"${ac('works')}>
 <p class="kick">Works with</p>
 <dl>${a.works.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.map(x => `<span>${esc(x)}</span>`).join('')}</dd></div>`).join('')}</dl>
 </div>
 <div class="contact">
 <div>
 <p class="kick">Elsewhere</p>
-<ul>${a.elsewhere.map(([label, addr, , ph, after]) => `<li><b>${esc(label)}</b><span>${addr ? `<a href="${esc(addr)}">${esc(addr.replace(/^https?:\/\//, ''))}</a>` : `<span class="ph">${esc(ph)}</span>${esc(after)}`}</span></li>`).join('')}</ul>
+<ul>${a.elsewhere.map(([label, addr, , ph, after], idx) => {
+  const ea = ac(`elsewhere:${idx}`);
+  if (label === 'Résumé' && this.o.resume) return `<li${ea}><b>${esc(label)}</b><span><a href="${esc(this.o.resume)}">${esc(this.o.resume)}</a>${esc(after)}</span></li>`;
+  if (addr) {
+    const href = addr.includes('@') && !/^(https?:|mailto:)/.test(addr) ? `mailto:${addr}` : addr;
+    return `<li${ea}><b>${esc(label)}</b><span><a href="${esc(href)}">${esc(addr.replace(/^https?:\/\//, '').replace(/^mailto:/, ''))}</a></span></li>`;
+  }
+  return `<li${ea}><b>${esc(label)}</b><span><span class="ph">${esc(ph)}</span>${esc(after)}</span></li>`;
+}).join('')}</ul>
 </div>
-<p class="vow">${esc(a.vow || 'Every number on this site names its source. A claim is either observed, or it isn’t made.')}</p>
-</div>
+<p class="vow"${ac('vow')}>${esc(a.vow || 'Every number on this site names its source. A claim is either observed, or it isn’t made.')}</p>
+</div>${this.o.version ? `\n<p class="vamos-colophon">${renderVamosLogoSvg(this.o.logoId || 'aperture', 16, 'vamos-mark')}<span>Set with Vamos ${esc(this.o.version)}</span></p>` : ''}
 </div>
 </div>
 </section>`;
@@ -359,7 +487,7 @@ ${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
 <script>
 ${CHARTS.replace('__SERIES__', JSON.stringify(series).replace(/</g, '\\u003c'))}
 </script>
-<script type="module" src="/public/about-swarm.js"></script>`;
+<script type="module" src="${esc(this.o.swarmSrc || '/public/about-swarm.js')}"></script>`;
   }
 }
 

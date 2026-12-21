@@ -4,30 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vamos desk</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Literata:opsz,wght@7..72,600..700&display=swap">
+<link id="deskFavicon" rel="icon" type="image/svg+xml" href="/vamos-logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bitter:wght@400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..600&family=Epilogue:wght@400..800&family=Fredoka:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Karla:ital,wght@0,400..800;1,400..800&family=Lato:wght@400;700;900&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap">
 <link rel="stylesheet" href="/public/desk.css">
 </head>
 <body>
 <div id="app">
   <header class="top">
-    <span class="brand">Vamos<small>The Catalog</small></span>
+    <button type="button" class="brand" id="brandBtn" title="Choose Vamos logo sample">
+      <span id="brandLogo" class="brand-logo"></span>
+      <span class="brand-txt">Vamos<small id="brandVer">The Catalog</small></span>
+    </button>
+    <div class="modes" role="tablist" aria-label="Desk section">
+      <button id="modeCatalog" role="tab" aria-selected="true" class="on">Catalog</button>
+      <button id="modeBlog" role="tab" aria-selected="false">Blog</button>
+    </div>
     <span id="where"></span>
     <span id="saved" role="status" aria-live="polite"></span>
     <div class="r">
+      <button id="saveBtn" disabled title="Save changes (Ctrl or Cmd+S)">Save</button>
       <button id="undo" disabled title="Undo (Ctrl or Cmd+Z)">Undo</button>
       <button id="marks" aria-pressed="true">Sources shown</button>
       <button id="reload" title="Read content/ again from disk">Read again</button>
+      <button id="previewBtn" title="Clean reader preview of Catalog or Blog before publishing">Preview</button>
       <button id="pub">Publish…</button>
     </div>
   </header>
   <div id="err" role="alert" hidden></div>
   <div class="work">
     <nav id="rail" aria-label="Pages"></nav>
-    <main id="stage"><iframe id="site" title="The Catalog as it will be built"></iframe></main>
-    <aside id="side" aria-label="Inspector"></aside>
+    <main id="stage">
+      <div id="blogbar" hidden></div>
+      <div class="stage-frame"><iframe id="site" title="The Catalog as it will be built"></iframe></div>
+    </main>
+    <aside id="inspector" aria-label="Inspector">
+      <div id="side"></div>
+      <div id="savebar" data-dirty="0">
+        <span id="savebarMsg" class="sb-msg">All changes saved</span>
+        <div class="sb-acts">
+          <button type="button" id="discardBtn" disabled>Discard</button>
+          <button type="button" id="saveFormBtn" class="primary" disabled title="Save changes (Ctrl or Cmd+S)">Save changes</button>
+        </div>
+      </div>
+    </aside>
   </div>
 </div>
 <div id="pubwrap" data-open="0"></div>
+<div id="prevwrap" data-open="0"></div>
+<script src="/public/desk-blog.js" defer></script>
 <script src="/public/desk.js" defer></script>
 </body>
 </html>

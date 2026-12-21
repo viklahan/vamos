@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="Gooner Graphics Matchday GG Logo">
+  <defs>
+    <clipPath id="gg-mono-clip">
+      <rect x="8" y="8" width="240" height="240" rx="52"/>
+    </clipPath>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#8c0c17" stroke="#c9434c" stroke-width="3"/>
+  <!-- Subtle diagonal matchday sash in deep oxblood -->
+  <polygon points="154,8 228,8 102,248 28,248" fill="#630710" clip-path="url(#gg-mono-clip)"/>
+  <!-- Print crop marks -->
+  <g stroke="#ffd166" stroke-width="3" stroke-linecap="square" opacity=".75">
+    <path d="M36 52V36h16M204 36h16v16M220 204v16h-16M52 220H36v-16"/>
+  </g>
+  <!-- Left condensed geometric G (warm cream) -->
+  <path d="M122 86v-20H54v124h68v-66H84v20h18v26H74V86h48z" fill="#fff6e6"/>
+  <!-- Right condensed geometric G (floodlight gold) -->
+  <path d="M202 86v-20h-68v124h68v-66h-38v20h18v26h-28V86h48z" fill="#ffd166"/>
+  <!-- Fine editorial bottom rule -->
+  <rect x="54" y="202" width="148" height="4" rx="2" fill="#fff6e6" opacity=".45"/>
+</svg>

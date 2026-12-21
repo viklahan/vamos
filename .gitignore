@@ -2,3 +2,5 @@ node_modules/
 dist/
 drafts/
 .cache/
+.env
+.env.local

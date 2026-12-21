@@ -407,5 +407,7 @@
       "items": []
     }
   ],
-  "title": "Gooner Graphics"
+  "title": "Gooner Graphics",
+  "logo": "img/logo-gooner-monogram.svg",
+  "logoAlt": "Gooner Graphics logo: an interlocking cream and floodlight-gold GG monogram with crop marks on an oxblood tile"
 }

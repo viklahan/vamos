@@ -6,16 +6,16 @@ import * as THREE from '/vendor/three/three.module.js';
 const PARTICLE_COUNT = 15000;
 const ACCENT_COUNT = 3000;
 
-const OBSIDIAN_HEX = 0x0f1114;
+const OBSIDIAN_HEX = 0x11100c;
 const PAPER_HEX = 0xf4f2ec;
-const OBSIDIAN_RGB = [15, 17, 20];
+const OBSIDIAN_RGB = [17, 16, 12];
 const PAPER_RGB = [244, 242, 236];
-const INK_LIGHT_RGB = [237, 233, 223];
-const INK_DARK_RGB = [18, 20, 23];
-const MUT_LIGHT_RGB = [158, 154, 145];
-const MUT_DARK_RGB = [88, 93, 100];
-const LINE_DARK_RGB = [39, 43, 50];
-const LINE_LIGHT_RGB = [216, 211, 198];
+const INK_LIGHT_RGB = [245, 242, 232];
+const INK_DARK_RGB = [28, 25, 23];
+const MUT_LIGHT_RGB = [184, 176, 158];
+const MUT_DARK_RGB = [92, 88, 81];
+const LINE_DARK_RGB = [56, 50, 36];
+const LINE_LIGHT_RGB = [222, 216, 203];
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -84,7 +84,7 @@ function sampleTypographyTargets(owner, count, accentCount, viewWidth, viewHeigh
   ctx.textBaseline = 'middle';
 
   let fontSize = lines.length > 1 ? 248 : 220;
-  const fontStack = '"Instrument Serif", Georgia, serif';
+  const fontStack = '"Literata", Georgia, serif';
   ctx.font = `400 ${fontSize}px ${fontStack}`;
   const widest = Math.max(...lines.map(l => ctx.measureText(l).width), 1);
   if (widest > cw * 0.86) {
@@ -276,9 +276,9 @@ function buildCalibrationRig() {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
   const mat = new THREE.LineBasicMaterial({
-    color: 0x3b4049,
+    color: 0x2e3f5c,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.26,
     depthWrite: false,
   });
   return new THREE.LineSegments(geo, mat);
@@ -406,17 +406,17 @@ const FRAGMENT_SHADER = /* glsl */ `
     // Soft luminous core in obsidian dark; crisp matte archival ink stipple in paper light
     float softEdge = smoothstep(0.5, mix(0.10, 0.24, vThemeMix), d);
 
-    vec3 darkPrimary = vec3(0.929, 0.914, 0.875);   // #ede9df warm parchment signal
-    vec3 darkAccent  = vec3(0.898, 0.302, 0.184);   // #e54d2f recording-light vermilion
-    vec3 paperPrimary = vec3(0.071, 0.078, 0.090);  // #121417 archival charcoal ink
-    vec3 paperAccent  = vec3(0.784, 0.220, 0.122);  // #c8381f editorial red
+    vec3 darkPrimary  = vec3(0.961, 0.949, 0.910);  // #f5f2e8 warm ivory signal
+    vec3 darkAccent   = vec3(0.980, 0.800, 0.082);  // #facc15 luminous solar yellow
+    vec3 paperPrimary = vec3(0.110, 0.098, 0.090);  // #1c1917 archival charcoal ink
+    vec3 paperAccent  = vec3(0.792, 0.541, 0.016);  // #ca8a04 archival ochre-gold
 
     vec3 primaryCol = mix(darkPrimary, paperPrimary, vThemeMix);
     vec3 accentCol  = mix(darkAccent, paperAccent, vThemeMix);
     vec3 col = mix(primaryCol, accentCol, vAccent);
 
-    // Subtle specular highlight in dark mode when fractured or pulsed
-    col += (1.0 - vThemeMix) * vEnergy * vec3(0.14, 0.05, 0.03);
+    // Warm golden specular highlight in dark mode when fractured or pulsed
+    col += (1.0 - vThemeMix) * vEnergy * vec3(0.26, 0.20, 0.03);
 
     float alpha = softEdge * vAlpha * mix(0.92, 0.72, vThemeMix);
     if (alpha < 0.01) discard;

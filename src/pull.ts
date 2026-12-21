@@ -5,6 +5,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { rederive, pairs, type Change } from './derive.ts';
+import { analyzeRepo, type RepoIntel } from './graphify.ts';
 import type { Fact, Project, Source } from './types.ts';
 
 export interface PullOptions {
@@ -15,6 +16,12 @@ export interface PullOptions {
   base?: string;
   /** A bearer token for MCP servers that want one (VAMOS_MCP_TOKEN). */
   mcpToken?: string;
+  /** Optional GitHub token from process.env.GITHUB_TOKEN for private repo metadata / higher rate limits. */
+  githubToken?: string;
+  /** Whether to query https://api.github.com for repo metadata (auto-enabled for GitHub URLs, disabled for local file bases). */
+  fetchGithub?: boolean;
+  /** Optional fetch override for tests. */
+  fetcher?: typeof fetch;
 }
 
 export interface StackOffer { name: string; file: string; ref: string }
@@ -26,7 +33,7 @@ export interface PullResult {
   reads: string[];
   errors: string[];
   /** Things to pick from, never applied by themselves. */
-  offers: { stack: StackOffer[]; help: HelpOffer[]; tools: { ref: string; names: string[] }[] };
+  offers: { stack: StackOffer[]; help: HelpOffer[]; tools: { ref: string; names: string[] }[]; intel: RepoIntel[] };
 }
 
 const SKIP_DIR = /(^|\/)(vendor|node_modules|dist|build)\//;
@@ -192,16 +199,19 @@ function put(f: Fact, v: number | string, src: Source, today: string, why: strin
 
 /** Run every puller the project's facts name, plus the offers, and change the project in place. */
 export async function pull(p: Project, o: PullOptions): Promise<PullResult> {
-  const r: PullResult = { changes: [], reads: [], errors: [], offers: { stack: [], help: [], tools: [] } };
+  const r: PullResult = { changes: [], reads: [], errors: [], offers: { stack: [], help: [], tools: [], intel: [] } };
   const repos = new Map<string, RepoRead>();
   const repoSources = (p.sources || []).filter(s => s.k === 'repo');
+  const allowGithubApi = o.fetchGithub ?? (!o.base || o.base.startsWith('https://github.com'));
   for (const s of repoSources) {
     try {
       const rr = await readRepo(s, o);
       repos.set(rr.repo, rr);
       r.reads.push(`${rr.repo} ${rr.branch}@${SHORT(rr.commit)}${s.at ? ' (pinned)' : ''}`);
-      r.offers.stack.push(...await readStack(rr));
+      const stack = await readStack(rr);
+      r.offers.stack.push(...stack);
       r.offers.help.push(...await readHelp(rr));
+      r.offers.intel.push(await analyzeRepo(rr, { githubToken: o.githubToken, fetchGithub: allowGithubApi, fetcher: o.fetcher, stack }));
     } catch (e) { r.errors.push((e as Error).message); }
   }
   for (const s of (p.sources || []).filter(s => s.k === 'mcp')) {

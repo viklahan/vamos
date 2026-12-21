@@ -3,9 +3,12 @@
 dd[data-tier]::after,em[data-tier]::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:7px;vertical-align:middle}
 [data-tier=OBSERVED]::after{background:#1d7a4f}[data-tier=DERIVED]::after{background:#2f5fb3}[data-tier=LEAD]::after{background:#c27c0e}[data-tier=REQUEST]::after{background:#b3261e}
 div[data-tier=LEAD],div[data-tier=REQUEST]{outline:2px dotted #c27c0e;outline-offset:5px}
-[data-block]{cursor:pointer;border-radius:4px;outline:1px dashed transparent;outline-offset:8px;transition:outline-color .15s}
-[data-block]:hover{outline-color:color-mix(in srgb,currentColor 35%,transparent)}
+[data-block],[data-about-card],[data-contents-card]{cursor:pointer;border-radius:4px;outline:1px dashed transparent;outline-offset:6px;transition:outline-color .15s,background .15s}
+[data-block]:hover,[data-about-card]:hover,[data-contents-card]:hover{outline-color:color-mix(in srgb,currentColor 35%,transparent)}
+[data-card]{cursor:pointer;transition:outline-color .15s,box-shadow .15s}
+[data-card]:hover{outline:1.5px dashed var(--acc);outline-offset:3px}
 .vamos-held{box-shadow:-14px 0 0 -10px #b3261e}
 .vamos-on{outline:2px solid var(--acc)!important}
+.vamos-sub-on{outline:2px solid #eab308!important;outline-offset:3px;box-shadow:0 0 0 4px rgba(234,179,8,.22)}
 .vamos-drop{outline:3px dashed var(--acc)!important}
 .vamos-hit{outline:3px solid #b3261e!important;outline-offset:8px;border-radius:4px}
