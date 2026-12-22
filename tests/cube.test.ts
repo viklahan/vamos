@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-expect-error a plain browser module, no types
-import { SIDES, NORMALS, POSE, facing, front, beside, turn, mul, inv, between, Puzzle } from '../public/cube.js';
+import { SIDES, NORMALS, POSE, facing, front, beside, turn, mul, inv, between, spin, dir, twist, Puzzle } from '../public/cube.js';
 import { load } from '../src/content.ts';
 import { Renderer } from '../src/render.ts';
 
@@ -39,6 +39,40 @@ test('mixing keeps 26 blocks in 26 places, and putting it back always solves it'
     assert.ok(p.solved);
     for (const b of p.blocks) assert.deepEqual(b.q, [0, 0, 0, 1]);
   }
+});
+
+test('a twist carries every tile of every side the way it is pushed', () => {
+  for (let f = 0; f < 6; f++) for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const way of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) {
+    const at = turn(SIDES[f], [x, y, 1.5]), m = turn(SIDES[f], way), [axis, layer, sign] = twist(turn(SIDES[f], [x, y, 1]).map(Math.round), NORMALS[f], m.map(Math.round));
+    const to = turn(spin(axis, sign * .1), at), by = [0, 1, 2].reduce((s, i) => s + (to[i] - at[i]) * m[i], 0);
+    assert.ok(by > .1, `side ${f} tile ${x},${y} way ${way}`);
+    assert.equal(layer, Math.round(at[axis]));
+  }
+});
+
+test('a twist and its opposite leave nothing to put back', () => {
+  const p = new Puzzle();
+  p.do([1, -1, 1]); p.do([1, -1, -1]);
+  assert.ok(p.solved);
+  for (const b of p.blocks) assert.deepEqual(b.q, [0, 0, 0, 1]);
+});
+
+test('turning all three rows by hand counts as solved, lying another way round', () => {
+  const p = new Puzzle();
+  p.do([1, -1, 1]); assert.equal(p.whole(), null);
+  p.do([1, 0, 1]); p.do([1, 1, 1]);
+  near(p.whole(), spin(1, Math.PI / 2));
+});
+
+test('every project has its own side however mixed it is', () => {
+  const p = new Puzzle();
+  for (let i = 0; i < 200; i++) {
+    p.do(p.any());
+    const slots = [0, 1, 2, 3, 4, 5].map(f => p.slot(f));
+    assert.equal(new Set(slots).size, 6);
+    slots.forEach((s, f) => assert.equal(p.owner(s), f));
+  }
+  assert.equal(dir([0, 0, 1]), 0);
 });
 
 test('the page holds an empty place for the cube, above the full list of projects', () => {

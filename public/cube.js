@@ -3,8 +3,10 @@
    keep in step, no number the covenant check hasn't read. The list stays the plain way to every project, and stands
    alone when this script can't run.
 
-   Drag or press the arrow keys to turn it, tap the side facing you to open its project. "Mix it up" twists it like the
-   puzzle; every twist is remembered, so "Put it back" always solves it. Plain CSS 3D, no library. */
+   Two ways to hold it, on two buttons. Turn: a drag anywhere turns the whole cube, and a finger moving up or down still
+   scrolls the page. Twist: a drag on a tile twists its row or column, and a drag beside the cube turns it. A mouse
+   starts on Twist, a finger on Turn. A tap opens a project either way. Every twist is remembered, so "Put it back"
+   always solves it. Plain CSS 3D, no library. */
 
 /* ---- the turning, kept apart from the page so tests/cube.test.ts can run it ---- */
 /** Quaternions are [x, y, z, w]. Axes are the screen's: x right, y down, z towards you. */
@@ -34,6 +36,14 @@ export const front = q => { const u = mul(inv(POSE), q), z = NORMALS.map(n => tu
 /** The side you get to from f by turning a quarter: dx 1 shows what is on the right, dy 1 what is below. */
 export const beside = (f, dx, dy) => front(mul(POSE, mul(dx ? spin(1, -dx * Q) : spin(0, dy * Q), inv(SIDES[f]))));
 
+/** The side that points this way. */
+export const dir = v => NORMALS.findIndex(n => n.every((x, i) => x === Math.round(v[i])));
+/** The twist that carries a tile on side n, at place p, along m: all three in the cube's own axes. */
+export function twist(p, n, m) {
+  const a = [n[1] * m[2] - n[2] * m[1], n[2] * m[0] - n[0] * m[2], n[0] * m[1] - n[1] * m[0]], i = a.findIndex(v => Math.abs(v) > .5);
+  return [i, Math.round(p[i]), Math.sign(a[i])];
+}
+
 /** The puzzle: 26 small blocks, each with a home and the turn it has picked up. */
 export class Puzzle {
   constructor() {
@@ -43,12 +53,22 @@ export class Puzzle {
   }
   at(b) { return turn(b.q, b.home).map(Math.round); }
   layer([axis, n]) { return this.blocks.filter(b => this.at(b)[axis] === n); }
-  /** A move is [axis, layer, direction]. */
+  /** A move is [axis, layer, direction]. One that takes back the last is not remembered twice. */
   do(m, undo = false) {
-    const r = spin(m[0], m[2] * Q);
+    const r = spin(m[0], m[2] * Q), last = this.past.at(-1);
     for (const b of this.layer(m)) b.q = unit(mul(r, b.q));
-    if (undo) { if (!this.past.length) for (const b of this.blocks) b.q = ONE; } else this.past.push(m);
+    if (!undo) { if (last && last[0] === m[0] && last[1] === m[1] && last[2] === -m[2]) this.past.pop(); else this.past.push(m); }
+    if (!this.past.length) this.clear();
   }
+  clear() { this.past = []; for (const b of this.blocks) b.q = ONE; }
+  /** Solved by hand, perhaps lying another way round: every block has picked up the same turn. That turn, or null. */
+  whole() {
+    const a = this.blocks[0].q;
+    return this.blocks.every(b => Math.abs(b.q.reduce((s, v, i) => s + v * a[i], 0)) > .999) ? a : null;
+  }
+  /** The side a project's middle tile is on now, and the project whose middle tile is on a side. */
+  slot(f) { return dir(turn(this.blocks.find(b => String(b.home) === String(NORMALS[f])).q, NORMALS[f])); }
+  owner(side) { return NORMALS.findIndex((_, f) => this.slot(f) === side); }
   /** The move that takes the last one back. */
   back() { const m = this.past.pop(); return m && [m[0], m[1], -m[2]]; }
   any(rand = Math.random) {
@@ -109,6 +129,7 @@ function start(box) {
         const [cx, cy] = turn(inv(q), b.home).map(Math.round), copy = faces[f].cloneNode(true);
         copy.style.left = `calc(var(--u) * ${-(cx + 1)})`; copy.style.top = `calc(var(--u) * ${-(cy + 1)})`;
         t.dataset.side = f; t.append(copy);
+        t.block = b; t.home = f;
         tiles.push(t);
       }
       t.style.transform = `${css(q)} translateZ(calc(var(--u) / 2))`;
@@ -118,23 +139,25 @@ function start(box) {
     body.append(b.el);
   }
 
-  const chips = h('div', 'cube-chips'), row = h('div', 'cube-row'), open = h('a', 'cube-open'), mix = h('button', 'cube-mix', 'Mix it up'), live = h('p', 'cube-live');
+  const chips = h('div', 'cube-chips'), row = h('div', 'cube-row'), tools = h('div', 'cube-row'), open = h('a', 'cube-open'), mix = h('button', 'cube-mix', 'Mix it up'), modes = h('div', 'cube-modes'), hint = h('p', 'cube-hint'), live = h('p', 'cube-live');
   chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Turn the cube to a project');
   live.setAttribute('aria-live', 'polite');
   mix.type = 'button';
   const chip = projects.map((p, f) => {
     const b = h('button', p.theme); b.type = 'button'; b.title = p.name; b.setAttribute('aria-label', `Show ${p.name}`);
     if (p.logo) { const i = h('img'); i.src = p.logo; i.alt = ''; b.append(i); } else b.textContent = p.name[0];
-    b.addEventListener('click', () => go(f));
+    b.addEventListener('click', () => go(puzzle.slot(f)));
     chips.append(b);
     return b;
   });
-  row.append(open, mix);
-  box.append(stage, chips, row, h('p', 'cube-hint', 'Drag to turn it. Tap the front to open that project.'), live);
+  modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'What a drag does');
+  const mode = [['Turn', false], ['Twist', true]].map(([word, on]) => { const b = h('button', '', word); b.type = 'button'; b.addEventListener('click', () => hold(on)); modes.append(b); return b; });
+  row.append(open); tools.append(modes, mix); /* apart, so a longer name moves nothing */
+  box.append(stage, chips, row, tools, hint, live);
 
-  /* What it is doing now. */
-  let q = facing(0), cur = 0, u = 0, from = null, to = null, t0 = 0, dur = 0, move = null, mt0 = 0, want = 'solved', raf = 0, drag = null;
-  const ease = t => 1 - (1 - t) ** 3;
+  /* What it is doing now. cur is the side facing you, want what the puzzle is on its way to, mark the tile the keys are on. */
+  let q = facing(0), cur = 0, u = 0, from = null, to = null, t0 = 0, dur = 0, move = null, want = null, raf = 0, drag = null, twisting = false, mark = [0, 0];
+  const ease = t => 1 - (1 - t) ** 3, busy = () => !!(want || move);
 
   function paint(blocks) {
     body.style.transform = css(q);
@@ -149,62 +172,146 @@ function start(box) {
     }
   }
 
+  /** The next twist on the way to solved or mixed. A long history is put back faster, so it never drags on. */
+  function next(now) {
+    if (want === 'solved' && still.matches) { puzzle.clear(); want = null; settled(); return puzzle.blocks; }
+    const m = want === 'solved' ? puzzle.back() : want === 'mixed' && puzzle.past.length < MOVES ? puzzle.any() : null;
+    if (m) move = { m, n: 1, undo: want === 'solved', blocks: puzzle.layer(m), a0: 0, a1: m[2] * Q, t0: now, dur: want === 'solved' ? Math.max(50, Math.min(170, 2600 / (puzzle.past.length + 1))) : 170 };
+    else if (want) { want = null; settled(); }
+    return null;
+  }
   function tick(now) {
     raf = 0;
     if (to) { const t = Math.min(1, (now - t0) / dur); q = between(from, to, ease(t)); if (t === 1) { q = to; to = null; } }
-    let changed = null;
-    if (!move) {
-      const m = want === 'solved' ? puzzle.back() : puzzle.past.length < MOVES ? puzzle.any() : null;
-      if (m) { move = { m, undo: want === 'solved', blocks: puzzle.layer(m) }; mt0 = now; }
-    }
+    let changed = move || drag?.layer ? null : next(now);
     if (move) {
-      const t = Math.min(1, (now - mt0) / 170);
+      const t = move.dur ? Math.min(1, (now - move.t0) / move.dur) : 1, a = move.a0 + (move.a1 - move.a0) * ease(t);
       changed = move.blocks;
-      if (t < 1) { const r = spin(move.m[0], move.m[2] * Q * ease(t)); for (const b of changed) b.now = mul(r, b.q); }
-      else { for (const b of changed) b.now = null; puzzle.do(move.m, move.undo); if (puzzle.solved) changed = puzzle.blocks; move = null; }
+      if (t < 1) { const r = spin(move.m[0], a); for (const b of changed) b.now = mul(r, b.q); }
+      else {
+        const { m, n, undo } = move;
+        for (const b of changed) b.now = null;
+        for (let i = 0; i < n; i++) puzzle.do(m, undo);
+        move = null;
+        if (puzzle.solved) changed = puzzle.blocks;
+        else if (!want) changed = byHand() || changed;
+        settled();
+      }
     }
-    box.classList.toggle('mixed', !!move || !puzzle.solved);
     paint(changed);
-    if (to || move || (want === 'solved' ? !puzzle.solved : puzzle.past.length < MOVES)) wake();
+    if (to || move || want) wake();
   }
   const wake = () => { raf ||= requestAnimationFrame(tick); };
 
-  function name() {
-    const p = projects[cur];
-    open.href = p.href; open.textContent = `Open ${p.name}`;
-    chip.forEach((b, f) => b.setAttribute('aria-pressed', String(f === cur)));
+  /** Solved by hand but lying another way round: the turn goes to the cube, and the blocks start fresh. */
+  function byHand() {
+    const w = puzzle.whole();
+    if (!w) return null;
+    q = mul(q, w); to = null; puzzle.clear();
+    go(front(q));
+    return puzzle.blocks;
   }
-  function go(f) {
-    if (f !== cur) live.textContent = `${projects[f].name}. ${projects[f].ds}`;
-    cur = f; name();
-    if (still.matches) { to = null; q = facing(f); paint(); return; }
-    from = q; to = facing(f); t0 = performance.now(); dur = 560; wake();
+  /** What the words, buttons and marker say, after anything moved. */
+  function settled() {
+    const p = projects[puzzle.owner(cur)], whole = want === 'solved' || (!want && !move && puzzle.solved);
+    box.classList.toggle('mixed', !!(move || drag?.layer || want || !puzzle.solved));
+    open.href = p.href; open.textContent = `Open ${p.name}`;
+    chip.forEach((b, f) => b.setAttribute('aria-pressed', String(puzzle.slot(f) === cur)));
+    mix.textContent = whole ? 'Mix it up' : 'Put it back';
+    mix.hidden = still.matches && puzzle.solved;
+    const at = twisting && tileAt(cur, mark);
+    for (const t of tiles) t.classList.toggle('at', t === at);
+  }
+  function go(side) {
+    const p = projects[puzzle.owner(side)];
+    if (side !== cur) live.textContent = `${p.name}. ${p.ds}`;
+    cur = side; settled();
+    if (still.matches) { to = null; q = facing(side); paint(); return; }
+    from = q; to = facing(side); t0 = performance.now(); dur = 560; wake();
   }
   const enter = f => { location.hash = projects[f].href; };
 
-  /* Drag, tap and keys. A finger moving up or down still scrolls the page (touch-action in cube.css). */
+  /* Places on the cube: a tile's own spot, and the tile at a spot on the side facing you. */
+  const normal = t => turn(t.block.q, NORMALS[t.home]).map(Math.round);
+  const spot = (side, [x, y]) => turn(SIDES[side], [x, y, 1]).map(Math.round);
+  const tileAt = (side, c) => { const p = String(spot(side, c)), n = String(NORMALS[side]); return tiles.find(t => String(puzzle.at(t.block)) === p && String(normal(t)) === n); };
+
+  function hold(on) {
+    twisting = on;
+    box.classList.toggle('twist', on);
+    mode.forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === on)));
+    hint.textContent = on ? 'Drag a tile to twist its row. Drag beside the cube to turn it.' : 'Drag to turn it. Tap the front to open that project.';
+    stage.setAttribute('aria-label', on
+      ? 'Project cube. Arrow keys move the marker and turn the cube past an edge. Shift and an arrow twists the marked row or column. Enter opens the project facing you.'
+      : 'Project cube. Arrow keys turn it, Enter opens the project facing you.');
+    settled();
+  }
+  /** Twist by n quarter turns, from where the hand left it. */
+  function letGo(m, blocks, a0, n) {
+    const a1 = n * Q, s = Math.sign(n) || 1;
+    move = { m: [m[0], m[1], s], n: Math.abs(n), blocks, a0, a1, t0: performance.now(), dur: still.matches ? 0 : 60 + 150 * Math.min(1, Math.abs(a1 - a0) / Q) };
+    settled(); wake();
+  }
+
+  /* Drag and tap. */
   stage.addEventListener('pointerdown', e => {
     if (e.button || drag) return;
-    const side = e.target.closest?.('[data-side]')?.dataset.side;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, vx: 0, vy: 0, at: e.timeStamp, side: side === undefined ? -1 : +side, on: false };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, vx: 0, vy: 0, at: e.timeStamp, tile: e.target.closest?.('.cube-tile') || null, on: false };
   });
+  /** A drag on a tile: the row or column that runs the way the hand moves. */
+  function grab(d, dx, dy) {
+    const n = normal(d.tile), p = puzzle.at(d.tile.block);
+    let best = null;
+    for (let i = 0; i < 3; i++) if (!n[i]) for (const s of [1, -1]) {
+      const m = [0, 0, 0]; m[i] = s;
+      const [x, y] = turn(q, m), len = Math.hypot(x, y), fit = (x * dx + y * dy) / (len || 1);
+      if (len > .2 && (!best || fit > best.fit)) best = { fit, m, x, y, len };
+    }
+    if (!best) return;
+    const [axis, layer, sign] = twist(p, n, best.m);
+    d.layer = [axis, layer, 1]; d.blocks = puzzle.layer(d.layer); d.a = 0;
+    /* The same pull turns a row the same amount on every side, however slanted it looks. */
+    d.kx = sign * best.x / (best.len * 1.5 * u); d.ky = sign * best.y / (best.len * 1.5 * u);
+    box.classList.add('mixed');
+  }
   stage.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.on) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
-      drag.on = true; to = null; stage.setPointerCapture(e.pointerId); box.classList.add('held');
+    const d = drag;
+    if (!d.on) {
+      const x = e.clientX - d.x, y = e.clientY - d.y;
+      if (Math.hypot(x, y) < 6) return;
+      d.on = true; stage.setPointerCapture(e.pointerId); box.classList.add('held');
+      if (twisting && d.tile && !busy()) grab(d, x, y);
+      if (!d.layer) to = null;
     }
-    const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, dt = Math.max(1, e.timeStamp - drag.at), k = 1 / (u * 2.2);
-    drag.vx = .6 * drag.vx + .4 * dx / dt; drag.vy = .6 * drag.vy + .4 * dy / dt;
-    drag.lx = e.clientX; drag.ly = e.clientY; drag.at = e.timeStamp;
+    const dx = e.clientX - d.lx, dy = e.clientY - d.ly, dt = Math.max(1, e.timeStamp - d.at), k = 1 / (u * 2.2);
+    d.vx = .6 * d.vx + .4 * dx / dt; d.vy = .6 * d.vy + .4 * dy / dt;
+    d.lx = e.clientX; d.ly = e.clientY; d.at = e.timeStamp;
+    if (d.layer) {
+      d.a = (d.lx - d.x) * d.kx + (d.ly - d.y) * d.ky;
+      const r = spin(d.layer[0], d.a);
+      for (const b of d.blocks) b.now = mul(r, b.q);
+      return paint(d.blocks);
+    }
     q = unit(mul(mul(spin(1, dx * k), spin(0, -dy * k)), q));
     paint();
   });
   const drop = (e, lost) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; box.classList.remove('held');
-    if (!d.on) { if (!lost && d.side >= 0) { if (d.side === cur || !puzzle.solved) enter(d.side); else go(d.side); } return; }
-    if (e.timeStamp - d.at > 80) d.vx = d.vy = 0;
+    if (!d.on) {
+      if (lost || !d.tile) return;
+      const side = dir(normal(d.tile));
+      if (side === cur || !puzzle.solved) enter(d.tile.home); else go(side);
+      return;
+    }
+    if (lost || e.timeStamp - d.at > 80) d.vx = d.vy = 0;
+    if (d.layer) {
+      const v = d.vx * d.kx + d.vy * d.ky, end = d.a + v * 120;
+      /* A short, clear pull goes one quarter. */
+      const n = lost ? 0 : Math.max(-2, Math.min(2, Math.round(end / Q))) || (Math.abs(d.a) > .3 && Math.sign(end) === Math.sign(d.a) ? Math.sign(d.a) : 0);
+      return letGo(d.layer, d.blocks, d.a, n);
+    }
     const k = 140 / (u * 2.2), tx = d.lx - d.x, ty = d.ly - d.y;
     let f = front(mul(mul(spin(1, d.vx * k), spin(0, -d.vy * k)), q));
     /* A short, clear swipe turns one side even when it stopped before half way. */
@@ -215,17 +322,31 @@ function start(box) {
   stage.addEventListener('pointercancel', e => drop(e, true));
   stage.addEventListener('dragstart', e => e.preventDefault());
 
+  /* Keys. Arrows are kept from the page's own next and previous. */
   const KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  function arrow([x, y], shift) {
+    if (!twisting) return go(beside(cur, x, y));
+    if (shift) {
+      if (busy() || drag) return;
+      const m = twist(spot(cur, mark), NORMALS[cur], turn(SIDES[cur], [x, y, 0]).map(Math.round));
+      live.textContent = x ? `${['Top', 'Middle', 'Bottom'][mark[1] + 1]} row twisted ${x > 0 ? 'right' : 'left'}.` : `${['Left', 'Middle', 'Right'][mark[0] + 1]} column twisted ${y > 0 ? 'down' : 'up'}.`;
+      return letGo(m, puzzle.layer(m), 0, m[2]);
+    }
+    const to = [mark[0] + x, mark[1] + y];
+    if (Math.abs(to[0]) > 1 || Math.abs(to[1]) > 1) { mark = [x ? -x : mark[0], y ? -y : mark[1]]; return go(beside(cur, x, y)); }
+    mark = to; settled();
+    live.textContent = `Row ${mark[1] + 2}, column ${mark[0] + 2}.`;
+  }
   box.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (KEYS[e.key]) { e.preventDefault(); e.stopPropagation(); go(beside(cur, ...KEYS[e.key])); } /* kept from the page's own next and previous */
-    else if (e.key === 'Enter' && e.target === stage) { e.preventDefault(); enter(cur); }
+    if (KEYS[e.key]) { e.preventDefault(); e.stopPropagation(); arrow(KEYS[e.key], e.shiftKey); }
+    else if (e.key === 'Enter' && e.target === stage) { e.preventDefault(); enter(puzzle.owner(cur)); }
   });
 
   mix.addEventListener('click', () => {
-    want = want === 'solved' ? 'mixed' : 'solved';
-    mix.textContent = want === 'solved' ? 'Mix it up' : 'Put it back';
-    wake();
+    if (drag) return;
+    want = want === 'solved' ? 'mixed' : want === 'mixed' || !puzzle.solved || move ? 'solved' : 'mixed';
+    settled(); wake();
   });
 
   /* Size, on every change of the column. The section is hidden until its page is open, so the first size comes then. */
@@ -251,13 +372,12 @@ function start(box) {
   /* It arrives mixed and puts itself together the first time it is seen. */
   if (!still.matches && 'IntersectionObserver' in window) {
     for (let i = 0; i < MOVES; i++) puzzle.do(puzzle.any());
-    box.classList.add('mixed');
+    want = 'solved';
     const seen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen.disconnect(); setTimeout(wake, 350); } }, { threshold: .4 });
     seen.observe(stage);
   }
-  mix.hidden = still.matches;
-  still.addEventListener?.('change', () => { mix.hidden = still.matches; if (still.matches) { want = 'solved'; mix.textContent = 'Mix it up'; wake(); } });
-  name();
+  still.addEventListener?.('change', () => { if (still.matches && want) want = 'solved'; settled(); if (want) wake(); });
+  hold(matchMedia('(pointer: fine)').matches);
   fit();
 }
 

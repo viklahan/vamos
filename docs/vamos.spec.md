@@ -404,8 +404,14 @@ About page, stylish and rich enough that recruiters want to go through it.
 - public/cube.js and public/cube.css, on Contents above the list. One side for each project, in its own theme. It is
   built in the browser from the contents list (.toc), so it shows only what the list says and brings no claim of its
   own. The list stays the plain way to every project, and stands alone with no script or no 3D.
-- Drag, arrow keys or the logo buttons turn it; a tap on the front, or Enter, opens that project. A finger moving up
-  or down scrolls the page. "Mix it up" twists it and remembers every twist, so "Put it back" always solves it.
+- Two buttons say what a drag does. Turn: a drag anywhere turns the whole cube, and a finger moving up or down scrolls
+  the page. Twist: a drag on a tile twists its row or column, and a drag beside the cube turns it; there a finger on the
+  cube itself does not scroll. A mouse starts on Twist, a finger on Turn. The logo buttons always turn it.
+- A tap on the front, or Enter, opens that project. On a mixed cube a tap opens the project its tile belongs to, and a
+  logo button brings up the side where that project's middle tile is.
+- Keys on Turn: arrows turn. On Twist: arrows move a marker, and past an edge turn the cube; Shift and an arrow twists.
+- Every twist is remembered, by hand or by "Mix it up", so "Put it back" always solves it. A cube solved by hand counts,
+  whichever way round it lies.
 - Six sides: with more projects it shows the first six, with fewer the spare sides open About.
 - Reduced motion: no arrival, no mixing, and turns are instant. Nothing is drawn while it is at rest.
 - CSS 3D, no library.
