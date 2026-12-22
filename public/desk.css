@@ -386,3 +386,6 @@ blockquote{margin:6px 0;padding:8px 12px;border:1px solid var(--line);border-rad
 
 @media (max-width:1100px){body{overflow:auto}#app{height:auto}.top{flex-wrap:wrap}.work{grid-template-columns:1fr}.col-grip{display:none}.cols-left-shut #rail,.cols-right-shut #inspector{visibility:visible}iframe{height:80vh}#rail,#inspector{border:0}.logo-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#app,iframe{transition:none}}
+.crop{position:relative;margin:0 0 8px;cursor:crosshair;touch-action:none;user-select:none;border:1px solid var(--line);line-height:0;overflow:hidden}.crop img{width:100%;height:auto;pointer-events:none}
+.crop i{position:absolute;box-sizing:border-box;border:2px solid var(--acc-fill);box-shadow:0 0 0 2000px rgba(10,20,30,.5);pointer-events:none}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.row4 input{min-width:0;width:100%}

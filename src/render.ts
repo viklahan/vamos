@@ -3,6 +3,7 @@
 import { esc } from './html.ts';
 import { renderVamosLogoSvg, type VamosLogoId } from './brand.ts';
 import { typoStyle } from './fonts.ts';
+import { PLATES, plateHtml } from './plates.ts';
 import type { Block, CardTypo, Content, Fact, Project, Site, StatPart, Theme } from './types.ts';
 
 export interface RenderOptions {
@@ -228,6 +229,18 @@ ${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}<
 <div class="mxr"><div class="mxl">${b.rows.map(x => `<b>${esc(x)}</b>`).join('')}</div><img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.iw}" height="${b.ih}" loading="lazy"></div></div>
 ${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}</p>` : ''}</div>`;
       case 'picture': return `<figure class="full pic"${ap}>${b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.w || ''}" height="${b.h || ''}" loading="lazy">` : ''}${b.cap ? `<figcaption class="note"${this.ed(['b', p.id, b.id, 'cap'])}>${esc(b.cap)}</figcaption>` : ''}</figure>`;
+      case 'screens': {
+        /* Plates are numbered through the spread, so a second screens block carries on where the first stopped. */
+        const before = p.blocks.slice(0, p.blocks.indexOf(b)).reduce((n, x) => n + (x.t === 'screens' ? x.items.length : 0), 0);
+        return `<div class="full plates${p.theme.dark ? ' dk' : ''}"${ap}>${b.h ? `<h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3>` : ''}
+${b.items.map((s, i) => s.src ? plateHtml(s, before + i + 1, {
+          title: this.o.edit ? `<span${this.ed(['b', p.id, b.id, 'items', i, 'title'])}>${esc(s.title)}</span>` : esc(s.title),
+          text: s.text ? (this.o.edit ? `<span${this.ed(['b', p.id, b.id, 'items', i, 'text'], { rich: true })}>${rich(s.text)}</span>` : rich(s.text)) : '',
+          when: esc([s.from && s.on ? `Captured from ${s.from}, ${dLabel(s.on)}.` : '', s.sample ? `Shows ${s.sample}.` : ''].filter(Boolean).join(' ')),
+          attr: this.o.marks ? ` data-card="pic:${i}"` : '', typo: b.itemTypos?.[`pic:${i}`]
+        }) : '').join('\n')}
+${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}</p>` : ''}</div>`;
+      }
       case 'text': return `<div class="full"${ap}>${b.paras.map((x, i) => `<p${this.ed(['b', p.id, b.id, 'paras', i], { rich: true, list: true })}>${rich(x)}</p>`).join('')}</div>`;
       case 'pull': return `<div class="full"${ap}><p class="pull"${this.ed(['b', p.id, b.id, 'pull'], { rich: true })}>${rich(b.pull)}</p>${b.cite ? `<p class="note"${this.ed(['b', p.id, b.id, 'cite'])}>${esc(b.cite)}</p>` : ''}</div>`;
       case 'graph': return this.renderGraph(b, ap);
@@ -513,7 +526,7 @@ ${a.paras.map((x, i) => `<p${this.ed(['a', 'paras', i], { rich: true, list: true
 </script>
 <script>
 ${CHARTS.replace('__SERIES__', JSON.stringify(series).replace(/</g, '\\u003c'))}
-</script>
+</script>${!this.o.edit && this.site.order.some(id => this.P(id).blocks.some(b => b.t === 'screens')) ? `\n<script>\n${PLATES}\n</script>` : ''}
 <script type="module" src="${esc(this.o.swarmSrc || '/public/about-swarm.js')}"></script>`;
   }
 }

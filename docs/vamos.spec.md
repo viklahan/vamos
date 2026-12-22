@@ -147,6 +147,7 @@ The sample's parts, as blocks. Fact fields name keys in the project's facts.
 11. picture      one upload, alt, caption.
 12. gallery      a sideways row of uploads (GoonerGraphics' seven designs).
 13. matrix       a picture with row and column labels (GoonerGraphics' render matrix).
+    screens      real screenshots as plates, one part lifted out (see "Screens", at the end).
 14. timeline     dated rows (the About career).
 15. links        buttons at the foot.
 Contents and About are pages, not projects. Their fields are in site.json.
@@ -397,3 +398,25 @@ About page, stylish and rich enough that recruiters want to go through it.
     count gives the sample's 207 at 2de1f59), no accounts (README). Its Python build is back on main since 20 Dec.
   - Still V's: Quiet Shelf's file mix, beuk's import formats, which DONUT and which GoonerGraphics the spreads
     describe (their repositories now hold different builds), and access to Onvify.
+
+
+SCREENS (22 Dec 2026)
+
+- A "screens" block shows real screenshots of the app as catalogue plates. The whole screen is printed as a blueprint
+  in the project's own ink and paper (theme.acc and theme.card), one part is cut out of it, and that part stands
+  beside it in full colour and larger, with a beam joining the two. Pointing at a plate, or reaching its link by
+  keyboard, brings the real colours back; opening it shows the whole screen.
+- Nothing is drawn. The blueprint is CSS blending over the same picture file, and the lifted part is a crop of it, so
+  a plate costs one picture. The covenant holds for pictures too: the block takes captures only, each says where and
+  when it was taken (from, on) and, when it shows made-up data, whose (sample). The check holds back a screen with no
+  picture, title, alt text, place or date, and reads the words for numbers like any other block. It cannot tell a
+  capture from a mock-up. That stays V's word.
+- lift is a box in percent of the picture; src/plates.ts works out everything else from it (sizes, side, beam, where
+  the caption goes). Without a lift the whole screen shows in colour. print: "straight" leaves light light, for a dark
+  app or a screen full of pictures. Plates are numbered through the spread.
+- In the desk: drop screenshots on the block, drag the box on the picture (or type it), fill in the words. A picture
+  over 2,000 px, or heavier than its WebP, is stored as WebP at 2,000 px. Safari can't write WebP, so there the file is
+  stored as it was chosen. Replacing a picture keeps the words and the box and clears the date.
+- Motion: the lift rises out of the plate the first time it is seen. Not with reduced motion, not in the desk, and
+  without JavaScript every plate stands finished and its link opens the picture.
+- beuk's four are from beuk.studio, signed out, showing its own sample story, 22 Dec 2026, on a 1440 x 900 window.

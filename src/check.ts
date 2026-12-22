@@ -52,6 +52,7 @@ export function prose(b: Block, p?: Project): string {
     case 'gallery': t.push(b.note); break;
     case 'matrix': t.push(b.note); break;
     case 'picture': t.push(b.cap); break;
+    case 'screens': t.push(b.h, ...b.items.flatMap(s => [s.title, s.text, s.sample]), b.note); break;
     case 'text': t.push(...b.paras); break;
     case 'pull': t.push(b.pull); break;
     case 'graph': t.push(b.note); break;
@@ -105,6 +106,16 @@ export function check(c: Content, today: string): Item[] {
         else if (factIssues(p, tie, p.facts[tie], today).some(x => x[0] === 'hold')) add({ lvl: 'hold', page: id, block: b.id, msg: `"${n}" is tied to ${p.facts[tie].l}, which is held back` });
       }
       if (b.t === 'gallery') b.items.forEach((g, i) => { if (!g.alt) add({ lvl: 'hold', page: id, block: b.id, msg: `Gallery picture ${i + 1} has no alt text` }); });
+      if (b.t === 'screens') {
+        if (!b.items.length) add({ lvl: 'hold', page: id, block: b.id, msg: 'The screens block has no screen yet' });
+        b.items.forEach((s, i) => {
+          const n = `Screen ${i + 1}${s.title ? ` (${s.title})` : ''}`;
+          if (!s.src) add({ lvl: 'hold', page: id, block: b.id, msg: `${n} has no picture yet` });
+          if (!s.alt) add({ lvl: 'hold', page: id, block: b.id, msg: `${n} has no alt text` });
+          if (!s.title) add({ lvl: 'hold', page: id, block: b.id, msg: `${n} has no title` });
+          if (!s.from || !/^\d{4}-\d\d-\d\d$/.test(s.on || '')) add({ lvl: 'hold', page: id, block: b.id, msg: `${n} does not say where and when it was taken` });
+        });
+      }
       if (b.t === 'matrix' && !b.alt) add({ lvl: 'hold', page: id, block: b.id, msg: 'The matrix picture has no alt text' });
       if (b.t === 'picture' && !b.src) add({ lvl: 'hold', page: id, block: b.id, msg: 'The picture block has no picture yet' });
       if (b.t === 'picture' && b.src && !b.alt) add({ lvl: 'hold', page: id, block: b.id, msg: 'The picture has no alt text' });

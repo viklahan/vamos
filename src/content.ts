@@ -5,7 +5,7 @@ import { CALCS } from './derive.ts';
 import { PULLS } from './pullnames.ts';
 import { SOURCE_KINDS, TIERS, type Block, type Content, type Project, type Site } from './types.ts';
 
-export const BLOCK_TYPES = ['header', 'intro', 'arch', 'flow', 'graph', 'cards', 'stackfull', 'mcp', 'mix', 'stats', 'gallery', 'matrix', 'picture', 'text', 'pull', 'links'] as const;
+export const BLOCK_TYPES = ['header', 'intro', 'arch', 'flow', 'graph', 'cards', 'stackfull', 'mcp', 'mix', 'stats', 'gallery', 'matrix', 'picture', 'screens', 'text', 'pull', 'links'] as const;
 
 export interface Loaded extends Content { themeCss: Record<string, string>; sharedCss: string; dir: string }
 

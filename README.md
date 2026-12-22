@@ -42,7 +42,7 @@ others on your network).
 - Typing over a number makes it **your word**, dated, with the old value and its source kept in the note.
 - **About** holds the landing page: confirm each part Claude drafted, fill LinkedIn and email, and confirm or
   dismiss proposals from chat waiting in `inbox/`.
-- Pictures: drop them onto a gallery, picture, matrix or header, or choose a file. They go to `img/<project>/`.
+- Pictures: drop them onto a gallery, screens, picture, matrix or header, or choose a file. They go to `img/<project>/`.
 
 ## Build and publish (slice 3)
 

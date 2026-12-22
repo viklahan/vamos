@@ -62,6 +62,7 @@ export function pictures(c: Content): string[] {
     if (p.logo) out.add(p.logo);
     for (const b of p.blocks) {
       if (b.t === 'gallery') b.items.forEach(g => out.add(g.src));
+      if (b.t === 'screens') b.items.forEach(s => { if (s.src) out.add(s.src); });
       if ((b.t === 'matrix' || b.t === 'picture') && b.src) out.add(b.src);
     }
   }
