@@ -2,12 +2,12 @@
   "vamos": 1,
   "id": "gooner",
   "name": "GoonerGraphics",
-  "kicker": "Fan tool · MCP server",
-  "dek": "Ask an assistant for tonight's lineup card or the league table and get a finished flyer back. An unofficial fan tool with no club marks in it.",
-  "toc": "Matchday flyers and live football stats, asked for in plain words.",
+  "kicker": "Fan tool · Web app",
+  "dek": "Pick a fixture and a player and get a finished matchday flyer back, sized for Reddit or for an A4 printer. An unofficial fan project.",
+  "toc": "Matchday flyers for Gooners: pick a fixture, pick a player, post it.",
   "status": "In build",
   "tags": [
-    "gunners.studio",
+    "Next.js",
     "2026"
   ],
   "theme": {
@@ -30,59 +30,83 @@
     }
   ],
   "facts": {
-    "flyerKinds": {
-      "l": "Flyer kinds",
-      "v": 5,
-      "tier": "LEAD",
-      "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
-    },
-    "designs": {
-      "l": "Designs",
-      "v": 7,
-      "tier": "LEAD",
-      "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
-    },
-    "sizes": {
-      "l": "Sizes",
+    "templates": {
+      "l": "Templates",
       "v": 3,
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/goonergraphics main@dbb1586",
+        "label": "flyer schema",
+        "how": "src/lib/schema.ts: template is one of preview, spotlight, matchday"
+      },
+      "read": "2026-12-21",
+      "note": "Replaces \"Flyer kinds: 5\" from the Catalog sample, which described a Python server that is not in this repository."
     },
-    "mcpTools": {
-      "l": "MCP tools",
-      "v": 8,
-      "tier": "LEAD",
+    "kits": {
+      "l": "Kits",
+      "v": 3,
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/goonergraphics main@dbb1586",
+        "label": "flyer schema",
+        "how": "src/lib/schema.ts: theme is one of home, navy, gold"
+      },
+      "read": "2026-12-21",
+      "note": "Replaces \"Designs: 7\" from the Catalog sample."
     },
-    "dataProviders": {
-      "l": "Data providers",
-      "v": 5,
-      "tier": "LEAD",
+    "flyerSize": {
+      "l": "Flyer size, pixels",
+      "v": "1080×1350",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/goonergraphics main@dbb1586",
+        "label": "renderer",
+        "how": "src/flyer/kit.tsx: W = 1080, H = 1350"
+      },
+      "read": "2026-12-21",
+      "note": "Replaces \"Sizes: 3\" from the Catalog sample."
     },
-    "testsPassing": {
-      "l": "Tests passing",
-      "v": 135,
-      "tier": "LEAD",
+    "apiRoutes": {
+      "l": "API routes",
+      "v": 9,
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/goonergraphics main@dbb1586",
+        "label": "repository file list",
+        "how": "files matching src/app/api/**/route.ts",
+        "glob": "src/app/api/**/route.ts"
+      },
+      "read": "2026-12-21",
+      "pull": "git.count"
+    },
+    "cacheHours": {
+      "l": "Hours match data is cached",
+      "v": 24,
+      "tier": "OBSERVED",
+      "src": {
+        "k": "repo",
+        "ref": "viklahan/goonergraphics main@dbb1586",
+        "label": "cache helper",
+        "how": "src/lib/cache.ts: DAY is the default lifetime. Line-ups are kept 7 days (src/lib/football.ts)"
+      },
+      "read": "2026-12-21"
+    },
+    "fileMix": {
+      "l": "Files by type",
+      "v": "TypeScript:26 TSX:10 CSS:1 SQL:1",
+      "tier": "OBSERVED",
+      "src": {
+        "k": "repo",
+        "ref": "viklahan/goonergraphics main@dbb1586",
+        "label": "repository file list",
+        "how": "git ls-tree -r, by extension; vendor, node_modules, dist, build, pictures and fonts left out"
+      },
+      "read": "2026-12-21",
+      "pull": "git.fileMix"
     }
   },
   "blocks": [
@@ -95,114 +119,235 @@
       "t": "intro",
       "h": "What it does",
       "paras": [
-        "The server exposes football stats and a render engine as tools an AI assistant can call. Flyer types: matchday announcement, lineup, full-time result, league table and player stat card.",
-        "Free data sources each refuse something. So every capability has its own ordered list of providers. When one refuses, the server remembers the refusal for a day and moves to the next. The engine is club-agnostic. Version one ships with one club's fan themes."
+        "Pick an upcoming fixture and a player, and the Studio draws the flyer. The header, stats, line-ups and footer can all be edited before it leaves, and the preview redraws after each change. It comes out as a PNG for Reddit, an A4 PDF for print, or a copy on the clipboard.",
+        "Match data comes from API-Football, and most of it is cached for a day. Player photos can come from Wikimedia Commons, limited to licences that allow reuse, with the credit printed on the flyer. With no key connected, every flyer is stamped SAMPLE DATA."
       ],
       "stackH": "Stack",
       "stack": [
         [
-          "Server",
-          "Python 3.12, MCP SDK, pydantic"
+          "App",
+          "Next.js, React, TypeScript, Tailwind CSS"
+        ],
+        [
+          "Render",
+          "Satori to PNG, on the server"
         ],
         [
           "Data",
-          "httpx clients, five providers, cache with expiry"
+          "API-Football, Wikimedia Commons"
         ],
         [
-          "Render",
-          "Jinja2 templates to HTML, Playwright to PNG"
+          "Storage",
+          "Supabase: Postgres and file storage"
         ],
         [
-          "Config",
-          "One YAML file per club"
-        ],
-        [
-          "Ship",
-          "Docker image, Compose files per host"
+          "Print",
+          "jsPDF, in the browser"
         ]
       ],
-      "pull": "Five flyers. Seven designs. Live numbers."
+      "note": "The project’s README lists live match data, photo search and the saved archive as not yet checked live.",
+      "pull": "Pick a fixture. Pick a player. Post the flyer.",
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/goonergraphics main@dbb1586 README.md",
+          "label": "README"
+        }
+      ]
     },
     {
       "id": "goo3",
+      "t": "cards",
+      "h": "The templates",
+      "cards": [
+        [
+          "Preview",
+          "The days before a game: match header, one player, stat tiles, form bars and a head-to-head ring."
+        ],
+        [
+          "Spotlight",
+          "One player’s season: headline numbers, a table by competition and a full stat sheet."
+        ],
+        [
+          "Matchday",
+          "Game day: recent meetings, form for both sides, the rivalry record and both line-ups."
+        ]
+      ],
+      "steps": [
+        [
+          "Pick",
+          "A fixture and a player"
+        ],
+        [
+          "Fill",
+          "Stats from the cache, or from API-Football"
+        ],
+        [
+          "Edit",
+          "Change any of it, the preview redraws",
+          1
+        ],
+        [
+          "Export",
+          "PNG, A4 PDF or clipboard"
+        ]
+      ],
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/goonergraphics main@dbb1586 README.md",
+          "label": "README"
+        }
+      ]
+    },
+    {
+      "id": "goo4",
+      "t": "gallery",
+      "h": "Drawn by the Studio",
+      "items": [
+        {
+          "src": "img/gg-studio-preview.webp",
+          "alt": "Preview flyer in the home red kit: Matchday 18, ARS v OPP, an empty player panel named Demo Player, stat tiles, form bars and a head-to-head ring, stamped Sample data",
+          "cap": "Preview · home kit",
+          "w": 720,
+          "h": 900
+        },
+        {
+          "src": "img/gg-studio-spotlight.webp",
+          "alt": "Spotlight flyer in the navy kit: season so far, a table by competition and a stat sheet beside an empty player panel, stamped Sample data",
+          "cap": "Spotlight · navy kit",
+          "w": 720,
+          "h": 900
+        },
+        {
+          "src": "img/gg-studio-matchday.webp",
+          "alt": "Matchday flyer in the gold kit: ARS v OPP, recent meetings, form chips, a rivalry ring and both line-ups, stamped Sample data",
+          "cap": "Matchday · gold kit",
+          "w": 720,
+          "h": 900
+        }
+      ],
+      "note": "Rendered by the app itself. The names and numbers are demo data typed into the editor, not real stats, and each flyer says so.",
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/goonergraphics main@dbb1586 README.md",
+          "label": "README"
+        }
+      ]
+    },
+    {
+      "id": "goo5",
+      "t": "picture",
+      "src": "img/gg-studio-kits.webp",
+      "alt": "The same Preview flyer three times, in the home red, navy and gold kits",
+      "cap": "One layout in the home, navy and gold kits. Demo data.",
+      "w": 1480,
+      "h": 600,
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/goonergraphics main@dbb1586 README.md",
+          "label": "README"
+        }
+      ]
+    },
+    {
+      "id": "goo6",
+      "t": "picture",
+      "src": "img/gg-studio-editor.webp",
+      "alt": "The Studio: the rendered Matchday flyer on the left, and on the right the editor open on line-ups, rivalry and numbers, with the export buttons below",
+      "cap": "The Studio. Each editor section maps to one block on the flyer. Demo data.",
+      "w": 1440,
+      "h": 960,
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/goonergraphics main@dbb1586 README.md",
+          "label": "README"
+        }
+      ]
+    },
+    {
+      "id": "goo7",
       "t": "arch",
-      "h": "Architecture: five layers",
+      "h": "Architecture",
       "lanes": [
         [
-          "Assistant",
-          "Any MCP client",
+          "Browser",
+          "The Studio",
           0,
           [
             [
-              "Tool call",
-              "Plain words in, a tool name and arguments out"
+              "Editor",
+              "Holds the flyer and asks for a new render shortly after an edit",
+              1
+            ],
+            [
+              "Photo cut-out",
+              "The background-removal model runs in the browser"
+            ],
+            [
+              "PDF",
+              "Sets the flyer on an A4 page"
             ]
           ]
         ],
         [
           "Server",
-          "Python 3.12",
+          "Next.js routes",
           0,
           [
             [
-              "MCP server",
-              "Eight tools, over stdio or HTTP",
+              "Assembler",
+              "Fills the flyer one block at a time. A failed call becomes a warning in the Studio"
+            ],
+            [
+              "Validation",
+              "Checks every flyer against a schema before it is drawn"
+            ],
+            [
+              "Renderer",
+              "Lays the flyer out with Satori and returns a PNG",
               1
-            ],
-            [
-              "Stats service",
-              "Turns provider payloads into one answer shape"
-            ],
-            [
-              "Budget",
-              "Caps upstream requests"
             ],
             [
               "Cache",
-              "Answers kept with a lifetime per kind"
-            ],
-            [
-              "Database",
-              "Remembered refusals survive a restart"
+              "Memory, then Postgres, then the source. Serves the last good copy if a call fails"
             ]
           ]
         ],
         [
-          "Providers",
-          "Five, in a waterfall",
+          "Sources",
+          "Outside services",
           0,
           [
             [
-              "Waterfall",
-              "An ordered list per capability, from one YAML file",
-              1
+              "API-Football",
+              "Fixtures, squad, season stats, form, head-to-head and line-ups"
             ],
             [
-              "Sources",
-              "API-Football, API-Ninjas, TheSportsDB, football-data.org, SportAPI"
+              "Wikimedia Commons",
+              "Player photos under CC BY, CC BY-SA, CC0 or public domain"
             ]
           ]
         ],
         [
-          "Render",
-          "HTML to PNG",
+          "Storage",
+          "Supabase",
           0,
           [
             [
-              "Templates",
-              "Five flyer kinds in Jinja2"
+              "Postgres",
+              "Cached answers, the photo vault’s records and saved flyers"
             ],
             [
-              "Designs",
-              "Seven themes, two files each"
+              "Files",
+              "Player cut-outs and archived flyers"
             ],
             [
-              "Headless browser",
-              "Playwright draws the page offline, fonts inlined"
-            ],
-            [
-              "Fonts",
-              "Archivo, Anton, Alfa Slab One, all open licence"
+              "Access rules",
+              "The public can only read the vault and the archive. Writes go through the server"
             ]
           ]
         ],
@@ -212,199 +357,105 @@
           0,
           [
             [
-              "PNG and notes",
-              "The flyer plus where its numbers came from"
+              "PNG",
+              "For Reddit and other feeds"
+            ],
+            [
+              "A4 PDF",
+              "For print"
+            ],
+            [
+              "Share page",
+              "A saved flyer gets its own link with a preview image"
             ]
           ]
         ]
+      ],
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/goonergraphics main@dbb1586 README.md",
+          "label": "README"
+        }
       ]
     },
     {
-      "id": "goo4",
+      "id": "goo8",
       "t": "stackfull",
       "h": "Stack, in full",
       "groups": [
         [
-          "Server",
+          "App",
           [
-            "Python 3.12",
-            "MCP SDK",
-            "pydantic",
-            "httpx",
-            "PyYAML"
+            "Next.js",
+            "React",
+            "TypeScript",
+            "Tailwind CSS",
+            "Lucide"
           ]
         ],
         [
           "Render",
           [
-            "Jinja2",
-            "Playwright",
-            "Chromium"
+            "Satori (next/og)",
+            "jsPDF",
+            "@imgly/background-removal"
           ]
         ],
         [
-          "Ship",
+          "Data",
           [
-            "Docker",
-            "Compose"
+            "API-Football",
+            "Wikimedia Commons",
+            "Supabase",
+            "zod"
           ]
         ],
         [
-          "Test",
+          "Type",
           [
-            "pytest",
-            "Recorded API payloads"
+            "Anton",
+            "Oswald",
+            "Inter",
+            "JetBrains Mono"
           ]
         ]
-      ]
-    },
-    {
-      "id": "goo5",
-      "t": "mcp",
-      "h": "Works inside an AI assistant · MCP",
-      "say": "“Make tonight’s lineup card in the ticket design, story size.”",
-      "intro": "Eight tools: seven answer with live data, one draws. Every answer carries notes on where its numbers came from.",
-      "tools": [
-        [
-          "get_next_fixture",
-          "Next match, opponent, kick-off, venue"
-        ],
-        [
-          "get_fixtures",
-          "Season fixtures and results"
-        ],
-        [
-          "get_table",
-          "Current league table"
-        ],
-        [
-          "get_h2h",
-          "Recent meetings with an opponent"
-        ],
-        [
-          "get_lineup",
-          "Starting XI, substitutes, formation"
-        ],
-        [
-          "get_match",
-          "Score and events for a match"
-        ],
-        [
-          "get_player_stats",
-          "Season totals for a player"
-        ],
-        [
-          "render_flyer",
-          "Kind, design and size in, PNG out"
-        ]
-      ]
-    },
-    {
-      "id": "goo6",
-      "t": "gallery",
-      "h": "Seven designs, rendered",
-      "items": [
-        {
-          "src": "img/gg-ticket.jpg",
-          "alt": "Matchday flyer in the ticket design",
-          "cap": "Matchday · ticket",
-          "w": 432,
-          "h": 540
-        },
-        {
-          "src": "img/gg-chalkboard.jpg",
-          "alt": "Lineup flyer in the chalkboard design",
-          "cap": "Lineup · chalkboard",
-          "w": 432,
-          "h": 540
-        },
-        {
-          "src": "img/gg-backpage.jpg",
-          "alt": "Result flyer in the backpage design",
-          "cap": "Result · backpage",
-          "w": 432,
-          "h": 540
-        },
-        {
-          "src": "img/gg-floodlight.jpg",
-          "alt": "Player flyer in the floodlight design",
-          "cap": "Player · floodlight",
-          "w": 432,
-          "h": 540
-        },
-        {
-          "src": "img/gg-pitch.jpg",
-          "alt": "Table flyer in the pitch design",
-          "cap": "Table · pitch",
-          "w": 432,
-          "h": 540
-        },
-        {
-          "src": "img/gg-sash.jpg",
-          "alt": "Matchday flyer in the sash design",
-          "cap": "Matchday · sash",
-          "w": 432,
-          "h": 540
-        },
-        {
-          "src": "img/gg-scarf.jpg",
-          "alt": "Lineup flyer in the scarf design",
-          "cap": "Lineup · scarf",
-          "w": 432,
-          "h": 540
-        }
-      ],
-      "note": "Drawn by the project’s own render engine from match data recorded on 12 Nov 2026. No club marks, no photos, no outside images."
-    },
-    {
-      "id": "goo7",
-      "t": "matrix",
-      "h": "Render matrix: all 105 combinations",
-      "cols": [
-        "matchday",
-        "lineup",
-        "result",
-        "table",
-        "player"
-      ],
-      "rows": [
-        "scarf",
-        "pitch",
-        "floodlight",
-        "ticket",
-        "chalkboard",
-        "backpage",
-        "sash"
-      ],
-      "src": "img/gg-matrix.jpg",
-      "alt": "A grid of 105 small flyers: seven designs down, five kinds across, each in square, portrait and story size",
-      "iw": 1244,
-      "ih": 993,
-      "note": "Seven designs down, five flyer kinds across, each in 1:1, 4:5 and 9:16. Every tile is a real render."
-    },
-    {
-      "id": "goo8",
-      "t": "stats",
-      "left": [
-        {
-          "k": "heading",
-          "h": "By the numbers",
-          "note": "Test count is a snapshot of 12 Nov 2026."
-        }
-      ],
-      "facts": [
-        "flyerKinds",
-        "designs",
-        "sizes",
-        "mcpTools",
-        "dataProviders",
-        "testsPassing"
       ]
     },
     {
       "id": "goo9",
+      "t": "stats",
+      "left": [
+        {
+          "k": "bars",
+          "h": "Files by type",
+          "fact": "fileMix"
+        },
+        {
+          "k": "note",
+          "text": "Tracked files by type. Fonts, images, settings and docs not shown. {source}",
+          "facts": [
+            "fileMix"
+          ]
+        }
+      ],
+      "facts": [
+        "templates",
+        "kits",
+        "flyerSize",
+        "apiRoutes",
+        "cacheHours"
+      ]
+    },
+    {
+      "id": "goo10",
       "t": "links",
-      "items": []
+      "items": [
+        [
+          "Source on GitHub",
+          "https://github.com/viklahan/goonergraphics"
+        ]
+      ]
     }
   ],
   "title": "Gooner Graphics",
