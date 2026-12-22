@@ -347,6 +347,29 @@
   }
   const ipDig = (o, keys) => keys.reduce((x, k) => x?.[k], o);
   const SPLITS = new Set(['p', 'lede']);
+  let ipNewBlock = null;   // a block just added from a "+": its words are selected once the frame reloads
+  /* The "+" insert points on the page (public/desk-insert.js). */
+  const insBlog = {
+    frame: () => $('#site'),
+    groups: () => GROUPS,
+    places() {
+      const p = currentPost(), d = $('#site').contentDocument;
+      if (!p || !d) return [];
+      const el = id => d.querySelector(`[data-bblock="${CSS.escape(id)}"]`);
+      const out = [];
+      p.blocks.forEach((b, k) => { if (el(b.id)) out.push({ at: k, el: el(b.id) }); });
+      const last = p.blocks.at(-1);
+      if (last && el(last.id)) out.push({ at: p.blocks.length, el: el(last.id), end: true });
+      return out;
+    },
+    insert(at, t) {
+      editPost(q => {
+        const nb = blankBlock(t, q);
+        q.blocks.splice(Math.min(Math.max(0, at), q.blocks.length), 0, nb);
+        curBlockId = nb.id; btab = 'block'; activeSub = 'block'; ipNewBlock = nb.id;
+      });
+    },
+  };
   const ipBlog = {
     blog: true,
     frame: () => $('#site'),
@@ -1031,10 +1054,12 @@
     if (!active || !doc) return;
     mark();
     if (ctx.getMarks()) {
+      window.VamosInsert?.attach(doc, insBlog);
       window.VamosInplace?.attach(doc, ipBlog);
-      window.VamosInplace?.restore(doc, ipAt);
+      if (ipNewBlock) window.VamosInsert?.focusBlock(doc, doc.querySelector(`[data-bblock="${CSS.escape(ipNewBlock)}"]`));
+      else window.VamosInplace?.restore(doc, ipAt);
     }
-    ipAt = null;
+    ipAt = null; ipNewBlock = null;
     doc.addEventListener('click', e => {
       if (e.target.closest('header.bar, nav.back')) return;
       const onText = !!e.target.closest('[data-ed]');   // the caret stays in the page; the panel follows along
