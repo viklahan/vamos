@@ -57,7 +57,9 @@ export function prose(b: Block, p?: Project): string {
     case 'graph': t.push(b.note); break;
     case 'stats': t.push(...b.left.flatMap(s => s.k === 'note' ? [s.text] : s.k === 'heading' ? [s.note] : s.k === 'profile' ? [s.note] : [])); break;
   }
-  return t.filter(Boolean).join(' \n ').replace(/\{source\}|\{range\}/g, ' ');
+  /* Inline marks are read as their words: a link's address is not prose, so a number in it makes no claim. */
+  return t.filter(Boolean).join(' \n ').replace(/\{source\}|\{range\}/g, ' ')
+    .replace(/\]\((?:https?:\/\/|mailto:|#)[^)\s]*\)/gi, ']').replace(/\*\*|`/g, '');
 }
 
 /** Capitalised only because they open a sentence, so a number after one is a claim ("In 40 cases") and not a name ("Node 22"). */

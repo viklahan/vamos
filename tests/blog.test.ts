@@ -117,7 +117,8 @@ test('renderBlogBody emits all Beuk semantic blocks, closing card wrapper, and n
     })),
   };
 
-  const html = renderBlogBody(post, '', true);
+  // the type-on-the-page markers (data-ed) are checked in tests/inplace.test.ts
+  const html = renderBlogBody(post, '', true).replace(/ data-ed(?:-\w+)?="[^"]*"/g, '');
   assert.match(html, /<p class="lede" data-bblock="b1">/);
   assert.match(html, /<p class="label" data-bblock="b2">/);
   assert.match(html, /<aside class="pull" data-bblock="b6">.*<cite>Field log<\/cite>\s*<\/aside>/s);
@@ -362,7 +363,7 @@ test('all 5 new general-writing blocks render semantically and adaptive rules sc
     sources: [],
   };
 
-  const html = renderBlogBody(review, '', true);
+  const html = renderBlogBody(review, '', true).replace(/ data-ed(?:-\w+)?="[^"]*"/g, '');
   assert.match(html, /<section class="verdict" data-bblock="b2">.*<div class="verdict-score">9 \/ 10<\/div>/s);
   assert.match(html, /<figure class="gallery gallery-pair" data-bblock="b3">.*gallery-cap/s);
   assert.match(html, /<aside class="note" data-bblock="b4">.*<p class="note-kicker">Reflection<\/p>/s);

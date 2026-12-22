@@ -199,7 +199,7 @@ export function app(root = ROOT, buildOpts: Partial<BuildOptions> = {}, pipeOpts
         const problems = validate(c);
         if (problems.length) return send(500, 'text/plain; charset=utf-8', 'content/ has problems:\n' + problems.join('\n'));
         const html = new Renderer(c, {
-          buildDate: today(), marks: url.searchParams.get('marks') !== '0', blogHref: '/blog',
+          buildDate: today(), marks: url.searchParams.get('marks') !== '0', edit: url.searchParams.get('marks') !== '0', blogHref: '/blog',
           faviconHref: '/vamos-logo.svg', logoId: c.site.logo || 'aperture', version: getBuildVersion(ROOT).label,
           css: { shared: '<link rel="stylesheet" href="/public/catalog.css"><link rel="stylesheet" href="/public/landing.css"><link rel="stylesheet" href="/public/marks.css">', themes: Object.fromEntries(c.site.order.map(id => [id, `<link rel="stylesheet" href="/themes/${id}.css">`])) }
         }).page();

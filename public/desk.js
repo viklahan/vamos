@@ -22,6 +22,8 @@ const NAME = Object.fromEntries(PALETTE.map(([t, n]) => [t, n]).concat([['header
 let D = null;                         // what the server last gave: content, check, numbers, issues, inbox
 let page = (location.hash || '#about').slice(1), block = null, tab = 'block', marks = true, pullOut = {}, confirmKey = null, activeCard = null;
 const undo = [];                      // { kind: 'project' | 'site', id, json }
+const redo = [];                      // the same, for what Undo took back; any new change empties it
+const syncUndo = () => { $('#undo').disabled = !undo.length; const r = $('#redo'); if (r) r.disabled = !redo.length; };
 let pending = null, inflight = false, burst = null, setters = {};
 
 const SERIF_FACES = new Set(['Bitter', 'Literata', 'Cormorant Garamond', 'Instrument Serif']);
@@ -259,11 +261,12 @@ function edit(kind, id, fn, typing) {
   const cur = () => kind === 'site' ? D.site : D.projects[id];
   if (!(typing && burst?.key === key && burst.field === typing)) undo.push({ kind, id, json: JSON.stringify(cur()) });
   if (undo.length > 100) undo.shift();
+  redo.length = 0;
   burst = typing ? { key, field: typing } : null;
   fn(cur());
   pending = { kind, id };
   if (typing) {
-    $('#undo').disabled = !undo.length;
+    syncUndo();
     saved('Unsaved changes');
     syncSaveUI();
     if (typing === 'defer-redraw') keepFocus(draw);
@@ -281,7 +284,9 @@ async function flush() {
     if (!pending) { D = r; } else Object.assign(D, { items: r.items, numbers: r.numbers, issues: r.issues, problems: r.problems });
     showErr(null);
     saved(`Saved ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
-    keepFocus(draw); loadSite();
+    keepFocus(draw);
+    // words typed on the page while this save was on its way are newer than the server's page: keep them showing
+    if (!pending) loadSite();
   } catch (e) {
     showErr(e); saved('Not saved');
     pending = { kind, id };
@@ -302,11 +307,19 @@ async function discardChanges() {
   saved('Changes discarded');
   syncSaveUI();
 }
-async function doUndo() {
-  const u = undo.pop(); if (!u) return;
+/* Undo and Redo each save the state they bring back, as Undo always has. */
+async function undoRedo(from, to, said) {
+  const u = from.pop(); if (!u) return;
+  const now = u.kind === 'site' ? D.site : D.projects[u.id];
+  to.push({ kind: u.kind, id: u.id, json: JSON.stringify(now) });
   burst = null; pending = null;
-  try { D = await call('PUT', u.kind === 'site' ? '/api/site' : `/api/project/${u.id}`, JSON.parse(u.json)); saved('Undone'); syncSaveUI(); keepFocus(draw); loadSite(); } catch (e) { showErr(e); }
+  ipAt = window.VamosInplace?.capture($('#site').contentDocument) || null;
+  try { D = await call('PUT', u.kind === 'site' ? '/api/site' : `/api/project/${u.id}`, JSON.parse(u.json)); saved(said); syncSaveUI(); keepFocus(draw); loadSite(); }
+  catch (e) { to.pop(); from.push(u); showErr(e); }
+  syncUndo();
 }
+const doUndo = () => undoRedo(undo, redo, 'Undone');
+const doRedo = () => undoRedo(redo, undo, 'Redone');
 async function act(method, path, body, raw) {
   saved('Working…');
   try { const r = await call(method, path, body, raw); D = r; showErr(null); saved(r.said || 'Saved'); syncSaveUI(); keepFocus(draw); loadSite(); return r; }
@@ -326,8 +339,54 @@ function loadSite() {
   const f = $('#site');
   try { scrollY = f.contentWindow?.scrollY || 0; } catch { scrollY = 0; }
   f.dataset.keep = String(scrollY);
+  if (!ipAt) ipAt = window.VamosInplace?.capture(f.contentDocument) || null;
   f.src = `/site?marks=${marks ? 1 : 0}&t=${Date.now()}#${page}`;
 }
+
+/* ---------- typing on the page (public/desk-inplace.js) ---------- */
+let ipAt = null, ipRedraw = null;   // the caret to put back once the frame reloads; the side panel's catch-up
+/** A path from data-ed: ['p', project, ...], ['b', project, block, ...], ['a', ...] (About), ['c', ...] (Contents). */
+function ipRoot(path) {
+  const [r, ...rest] = path;
+  if (r === 'a') return { kind: 'site', id: 'site', obj: q => q.about, rest };
+  if (r === 'c') return { kind: 'site', id: 'site', obj: q => q.contents, rest };
+  if (r === 'p') return { kind: 'project', id: rest[0], obj: q => q, rest: rest.slice(1) };
+  if (r === 'b') return { kind: 'project', id: rest[0], obj: q => q.blocks.find(b => b.id === rest[1]), rest: rest.slice(2) };
+  return null;
+}
+const ipDig = (o, keys) => keys.reduce((x, k) => x?.[k], o);
+const ipCatalog = {
+  blog: false,
+  frame: () => $('#site'),
+  set(path, v) {
+    const r = ipRoot(path);
+    if (!r || (r.kind === 'project' && !D.projects[r.id])) return;
+    if (pending && (pending.kind !== r.kind || pending.id !== r.id)) flush();
+    edit(r.kind, r.id, q => { const o = ipDig(r.obj(q), r.rest.slice(0, -1)); if (o) o[r.rest[r.rest.length - 1]] = v; }, 'ip:' + JSON.stringify(path));
+    clearTimeout(ipRedraw);
+    ipRedraw = setTimeout(() => keepFocus(draw), 450);
+  },
+  splitItem(path, before, after) {
+    const r = ipRoot(path), i = r.rest[r.rest.length - 1];
+    ipAt = { path: JSON.stringify([...path.slice(0, -1), i + 1]), offset: 0 };
+    edit(r.kind, r.id, q => { const arr = ipDig(r.obj(q), r.rest.slice(0, -1)); if (Array.isArray(arr)) { arr[i] = before; arr.splice(i + 1, 0, after); } });
+  },
+  joinItem(path, text, prevLen) {
+    const r = ipRoot(path), i = r.rest[r.rest.length - 1];
+    ipAt = { path: JSON.stringify([...path.slice(0, -1), i - 1]), offset: prevLen };
+    edit(r.kind, r.id, q => { const arr = ipDig(r.obj(q), r.rest.slice(0, -1)); if (Array.isArray(arr) && i > 0) { arr[i - 1] = arr[i - 1] + text; arr.splice(i, 1); } });
+  },
+  focus(path) {
+    if (path[0] !== 'b' || path[1] !== page || block === path[2]) return;
+    block = path[2]; tab = 'block'; activeCard = 'block';
+    keepFocus(draw);
+  },
+  save: () => saveNow(),
+  undo: () => doUndo(),
+  redo: () => doRedo(),
+  focusMode: () => window.VamosColumns?.toggleFocus(),
+  escape: () => window.VamosColumns?.exitFocus(),
+};
 $('#site').addEventListener('load', () => {
   const f = $('#site'), w = f.contentWindow, doc = f.contentDocument;
   try { w.scrollTo(0, +f.dataset.keep || 0); } catch { /* nothing to scroll */ }
@@ -335,15 +394,19 @@ $('#site').addEventListener('load', () => {
   w.addEventListener('hashchange', () => { const h = w.location.hash.slice(1) || 'about'; if (h !== page) { page = h; block = null; activeCard = null; history.replaceState(null, '', '#' + page); draw(); } });
   if (!marks) return;
   mark();
+  window.VamosInplace?.attach(doc, ipCatalog);
+  window.VamosInplace?.restore(doc, ipAt);
+  ipAt = null;
   doc.addEventListener('click', e => {
     if (e.target.closest('header.bar, .swarm-runway, .tiles a, .toc a, .cta a, #swarm-replay')) return;
+    const onText = !!e.target.closest('[data-ed]');   // the caret stays in the page; the panel follows along
     const aboutCard = e.target.closest('[data-about-card]');
     if (aboutCard && page === 'about') {
       e.preventDefault();
       const key = aboutCard.dataset.aboutCard;
       activeCard = key;
       mark();
-      focusEditableCard(key);
+      if (!onText) focusEditableCard(key);
       return;
     }
     const contCard = e.target.closest('[data-contents-card]');
@@ -352,7 +415,7 @@ $('#site').addEventListener('load', () => {
       const fid = contCard.dataset.contentsCard;
       activeCard = fid;
       mark();
-      focusEditableCard('contents', fid);
+      if (!onText) focusEditableCard('contents', fid);
       return;
     }
     const b = e.target.closest('[data-block]');
@@ -363,9 +426,9 @@ $('#site').addEventListener('load', () => {
     block = b.dataset.block;
     tab = 'block';
     activeCard = cardKey;
-    draw();
+    keepFocus(draw);
     mark();
-    focusEditableCard(cardKey);
+    if (!onText) focusEditableCard(cardKey);
   }, true);
   doc.addEventListener('dragover', e => { const b = e.target.closest('[data-block]'); if (b && dropOK(b.dataset.block)) { e.preventDefault(); b.classList.add('vamos-drop'); } });
   doc.addEventListener('dragleave', e => e.target.closest?.('[data-block]')?.classList.remove('vamos-drop'));
@@ -424,7 +487,7 @@ function draw() {
   const p = P();
   $('#app').style.cssText = '';
   $('#where').textContent = p ? `No. ${String(D.site.order.indexOf(page) + 1).padStart(2, '0')} · ${p.name}` : pname(page);
-  $('#undo').disabled = !undo.length;
+  syncUndo();
   const n = l => D.items.filter(x => x.lvl === l).length;
   $('#pub').textContent = D.problems.length ? 'Publish… (content has problems)' : n('hold') ? `Publish… (${n('hold')} held)` : 'Publish…';
   $('#rail').innerHTML = rail();
@@ -1168,6 +1231,8 @@ document.addEventListener('click', async e => {
   if (t.id === 'modeBlog' && window.BlogDesk) { await saveNow(); return window.BlogDesk.enter(); }
   if (t.id === 'modeCatalog' && window.BlogDesk) { await saveNow(); window.BlogDesk.leave(); history.replaceState(null, '', '#' + (page || 'about')); draw(); loadSite(); syncSaveUI(); return; }
   if (t.id === 'undo') return window.BlogDesk?.isActive() ? window.BlogDesk.doUndo() : doUndo();
+  if (t.id === 'redo') return window.BlogDesk?.isActive() ? window.BlogDesk.doRedo() : doRedo();
+  if (t.id === 'focusBtn') return window.VamosColumns?.toggleFocus();
   if (t.id === 'marks') { marks = !marks; t.setAttribute('aria-pressed', marks); t.textContent = marks ? 'Sources shown' : 'Reader view'; return loadSite(); }
   if (t.id === 'reload') { undo.length = 0; return get(); }
   if (t.id === 'pub') { await saveNow(); modalKind = 'publish'; $('#pubwrap').dataset.open = '1'; $('#pubwrap').innerHTML = publish(); return $('#closePub').focus(); }
@@ -1464,7 +1529,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); return; }
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !e.target.closest('input,textarea')) { e.preventDefault(); if (window.BlogDesk?.isActive()) window.BlogDesk.doUndo(); else doUndo(); }
+  const k = e.key.toLowerCase(), inField = !!e.target.closest('input,textarea,select');
+  if ((e.metaKey || e.ctrlKey) && k === 'z' && !e.shiftKey && !inField) { e.preventDefault(); if (window.BlogDesk?.isActive()) window.BlogDesk.doUndo(); else doUndo(); return; }
+  if ((e.metaKey || e.ctrlKey) && ((k === 'z' && e.shiftKey) || k === 'y') && !inField) { e.preventDefault(); if (window.BlogDesk?.isActive()) window.BlogDesk.doRedo(); else doRedo(); return; }
+  if ((e.metaKey || e.ctrlKey) && k === '.') { e.preventDefault(); window.VamosColumns?.toggleFocus(); return; }
+  if (e.key === 'Escape' && document.body.classList.contains('vamos-focus') && $('#prevwrap').dataset.open !== '1' && $('#pubwrap').dataset.open !== '1') { window.VamosColumns?.exitFocus(); return; }
   if (e.key === 'Escape' && $('#prevwrap').dataset.open === '1') { closePreview(); return; }
   if (e.key === 'Escape' && $('#pubwrap').dataset.open === '1') { $('#pubwrap').dataset.open = '0'; $('#pubwrap').innerHTML = ''; }
 });

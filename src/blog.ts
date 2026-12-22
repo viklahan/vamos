@@ -557,40 +557,48 @@ function renderBlock(b: BlogBlock, sourceCount: number, basePath: string, marks:
   const ap = (marks ? ` data-bblock="${esc(b.id)}"` : '') + typoStyle(b.typo);
   const subAttr = (k: string) => (marks ? ` data-bsub="${esc(k)}"` : '') + typoStyle(b.itemTypos?.[k]);
   const inl = (s?: string) => renderInline(s || '', sourceCount);
+  /* In the desk only: where the words live, so V can type on the page (public/desk-inplace.js). Every field here
+     takes inline marks; split: Enter starts a new paragraph block; list: Enter starts the next item. */
+  const ed = (path: (string | number)[], o: { split?: boolean; list?: boolean; plain?: boolean } = {}) => marks
+    ? ` data-ed="${esc(JSON.stringify(['b', b.id, ...path]))}"${o.plain ? '' : ' data-ed-rich=""'}${o.split ? ' data-ed-split=""' : ''}${o.list ? ' data-ed-list=""' : ''}`
+    : '';
+  const items = (x: string, i: number) => `<li${ed(['items', i], { list: true })}>${inl(x)}</li>`;
+  const cite = (c?: string) => c ? `\n<cite${ed(['cite'])}>${inl(c)}</cite>` : '';
   switch (b.t) {
     case 'p':
-      return `<p${ap}>${inl(b.text)}</p>`;
+      return `<p${ap}${ed(['text'], { split: true })}>${inl(b.text)}</p>`;
     case 'lede':
-      return `<p class="lede"${ap}>${inl(b.text)}</p>`;
+      return `<p class="lede"${ap}${ed(['text'], { split: true })}>${inl(b.text)}</p>`;
     case 'h2':
-      return `<h2${ap}>${inl(b.text)}</h2>`;
+      return `<h2${ap}${ed(['text'])}>${inl(b.text)}</h2>`;
     case 'h3':
-      return `<h3${ap}>${inl(b.text)}</h3>`;
+      return `<h3${ap}${ed(['text'])}>${inl(b.text)}</h3>`;
     case 'label':
-      return `<p class="label"${ap}>${inl(b.text)}</p>`;
+      return `<p class="label"${ap}${ed(['text'])}>${inl(b.text)}</p>`;
     case 'pull': {
       const qCls = b.quoteStyle && b.quoteStyle !== 'cobalt' ? ` q-${esc(b.quoteStyle)}` : '';
-      return `<aside class="pull${qCls}"${ap}>\n<p>${inl(b.text)}</p>${b.cite ? `\n<cite>${inl(b.cite)}</cite>` : ''}\n</aside>`;
+      return `<aside class="pull${qCls}"${ap}>\n<p${ed(['text'])}>${inl(b.text)}</p>${cite(b.cite)}\n</aside>`;
     }
     case 'quote': {
       const qCls = b.quoteStyle && b.quoteStyle !== 'cobalt' ? ` class="q-${esc(b.quoteStyle)}"` : '';
-      return `<blockquote${qCls}${ap}>\n<p>${inl(b.text)}</p>${b.cite ? `\n<cite>${inl(b.cite)}</cite>` : ''}\n</blockquote>`;
+      return `<blockquote${qCls}${ap}>\n<p${ed(['text'])}>${inl(b.text)}</p>${cite(b.cite)}\n</blockquote>`;
     }
     case 'excerpt': {
       const qCls = b.quoteStyle && b.quoteStyle !== 'cobalt' ? ` q-${esc(b.quoteStyle)}` : '';
-      return `<blockquote class="excerpt${qCls}"${ap}>\n<p>${inl(b.text)}</p>${b.cite ? `\n<cite>${inl(b.cite)}</cite>` : ''}\n</blockquote>`;
+      return `<blockquote class="excerpt${qCls}"${ap}>\n<p${ed(['text'])}>${inl(b.text)}</p>${cite(b.cite)}\n</blockquote>`;
     }
     case 'ul':
-      return `<ul${ap}>\n${(b.items || []).map(x => `<li>${inl(x)}</li>`).join('\n')}\n</ul>`;
+      return `<ul${ap}>\n${(b.items || []).map(items).join('\n')}\n</ul>`;
     case 'ol':
-      return `<ol${b.start && b.start !== 1 ? ` start="${Math.max(1, Math.floor(b.start))}"` : ''}${ap}>\n${(b.items || []).map(x => `<li>${inl(x)}</li>`).join('\n')}\n</ol>`;
+      return `<ol${b.start && b.start !== 1 ? ` start="${Math.max(1, Math.floor(b.start))}"` : ''}${ap}>\n${(b.items || []).map(items).join('\n')}\n</ol>`;
     case 'ul-check':
-      return `<ul class="check"${ap}>\n${(b.items || []).map(x => `<li>${inl(x)}</li>`).join('\n')}\n</ul>`;
+      return `<ul class="check"${ap}>\n${(b.items || []).map(items).join('\n')}\n</ul>`;
     case 'ol-check':
-      return `<ol class="check"${b.start && b.start !== 1 ? ` start="${Math.max(1, Math.floor(b.start))}"` : ''}${ap}>\n${(b.items || []).map(x => `<li>${inl(x)}</li>`).join('\n')}\n</ol>`;
+      return `<ol class="check"${b.start && b.start !== 1 ? ` start="${Math.max(1, Math.floor(b.start))}"` : ''}${ap}>\n${(b.items || []).map(items).join('\n')}\n</ol>`;
     case 'example': {
       const paras = (b.items && b.items.length ? b.items : (b.text ? b.text.split(/\n\s*\n/).filter(Boolean) : []));
-      return `<div class="example"${ap}>${b.title ? `\n<p class="label">${inl(b.title)}</p>` : ''}\n${paras.map(x => `<p>${inl(x)}</p>`).join('\n')}\n</div>`;
+      const exEd = (i: number) => b.items && b.items.length ? ed(['items', i], { list: true }) : '';
+      return `<div class="example"${ap}>${b.title ? `\n<p class="label"${ed(['title'])}>${inl(b.title)}</p>` : ''}\n${paras.map((x, i) => `<p${exEd(i)}>${inl(x)}</p>`).join('\n')}\n</div>`;
     }
     case 'table': {
       const headers = b.headers || [];
@@ -610,7 +618,7 @@ function renderBlock(b: BlogBlock, sourceCount: number, basePath: string, marks:
     case 'pic': {
       const alt = b.decorative ? '' : (b.alt || '');
       const posCls = b.position === 'wide' ? ' pic-wide' : b.position === 'full' ? ' pic-full' : '';
-      return `<figure class="pic${posCls}"${ap}>${b.src ? `\n<img src="${esc(imgHref(b.src, basePath))}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">` : '\n<div class="pic-empty">Drop or upload a picture in the inspector</div>'}${b.captionText ? `\n<figcaption>${inl(b.captionText)}</figcaption>` : ''}\n</figure>`;
+      return `<figure class="pic${posCls}"${ap}>${b.src ? `\n<img src="${esc(imgHref(b.src, basePath))}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">` : '\n<div class="pic-empty">Drop or upload a picture in the inspector</div>'}${b.captionText ? `\n<figcaption${ed(['captionText'])}>${inl(b.captionText)}</figcaption>` : ''}\n</figure>`;
     }
     case 'gallery': {
       const layout = b.layout === 'strip' ? 'strip' : 'pair';
@@ -621,15 +629,15 @@ function renderBlock(b: BlogBlock, sourceCount: number, basePath: string, marks:
           const media = img.src
             ? `<img src="${esc(imgHref(img.src, basePath))}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">`
             : `<div class="gallery-empty">Photo ${i + 1} · upload in inspector</div>`;
-          return `<figure class="gallery-item"${subAttr(`gal:${i}`)}>${media}${img.caption ? `<figcaption>${inl(img.caption)}</figcaption>` : ''}</figure>`;
+          return `<figure class="gallery-item"${subAttr(`gal:${i}`)}>${media}${img.caption ? `<figcaption${ed(['images', i, 'caption'])}>${inl(img.caption)}</figcaption>` : ''}</figure>`;
         }).join('\n')
         : `<div class="gallery-empty">Add two or more photos in the inspector</div>`;
-      return `<figure class="gallery gallery-${layout}"${ap}>\n<div class="gallery-grid">\n${itemsHtml}\n</div>${b.captionText ? `\n<figcaption class="gallery-cap">${inl(b.captionText)}</figcaption>` : ''}\n</figure>`;
+      return `<figure class="gallery gallery-${layout}"${ap}>\n<div class="gallery-grid">\n${itemsHtml}\n</div>${b.captionText ? `\n<figcaption class="gallery-cap"${ed(['captionText'])}>${inl(b.captionText)}</figcaption>` : ''}\n</figure>`;
     }
     case 'note': {
       const kicker = (b.kicker || 'Reflection').trim();
       const paras = (b.text || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
-      return `<aside class="note"${ap}>\n<p class="note-kicker">${esc(kicker)}</p>${b.title ? `\n<p class="note-title">${inl(b.title)}</p>` : ''}${paras.length ? '\n' + paras.map(x => `<p>${inl(x)}</p>`).join('\n') : '\n<p></p>'}\n</aside>`;
+      return `<aside class="note"${ap}>\n<p class="note-kicker">${esc(kicker)}</p>${b.title ? `\n<p class="note-title"${ed(['title'])}>${inl(b.title)}</p>` : ''}${paras.length ? '\n' + paras.map(x => `<p>${inl(x)}</p>`).join('\n') : '\n<p></p>'}\n</aside>`;
     }
     case 'bookmark': {
       const href = safeUrl(b.url);
@@ -643,21 +651,21 @@ function renderBlock(b: BlogBlock, sourceCount: number, basePath: string, marks:
       const headingHtml = href
         ? `<a class="bookmark-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(titleText)}<span class="bookmark-arrow" aria-hidden="true">↗</span></a>`
         : `<span class="bookmark-title">${esc(titleText)}</span>`;
-      return `<aside class="bookmark"${ap}>\n${thumbHtml}\n<div class="bookmark-body">${metaText ? `\n<p class="bookmark-meta">${esc(metaText)}</p>` : ''}\n${headingHtml}${b.text ? `\n<p class="bookmark-note">${inl(b.text)}</p>` : ''}\n</div>\n</aside>`;
+      return `<aside class="bookmark"${ap}>\n${thumbHtml}\n<div class="bookmark-body">${metaText ? `\n<p class="bookmark-meta">${esc(metaText)}</p>` : ''}\n${headingHtml}${b.text ? `\n<p class="bookmark-note"${ed(['text'])}>${inl(b.text)}</p>` : ''}\n</div>\n</aside>`;
     }
     case 'timeline': {
       const entries = b.entries || [];
       const rowsHtml = entries.map((e, i) =>
-        `<li${subAttr(`tl:${i}`)}><span class="tl-label">${esc(e.label || '')}</span><div class="tl-body"><strong class="tl-head">${inl(e.heading || '')}</strong>${e.text ? `<p>${inl(e.text)}</p>` : ''}</div></li>`
+        `<li${subAttr(`tl:${i}`)}><span class="tl-label"${ed(['entries', i, 'label'], { plain: true })}>${esc(e.label || '')}</span><div class="tl-body"><strong class="tl-head"${ed(['entries', i, 'heading'])}>${inl(e.heading || '')}</strong>${e.text ? `<p${ed(['entries', i, 'text'])}>${inl(e.text)}</p>` : ''}</div></li>`
       ).join('\n');
-      return `<section class="timeline"${ap}>${b.title ? `\n<p class="label">${inl(b.title)}</p>` : ''}\n<ol class="timeline-list">\n${rowsHtml}\n</ol>\n</section>`;
+      return `<section class="timeline"${ap}>${b.title ? `\n<p class="label"${ed(['title'])}>${inl(b.title)}</p>` : ''}\n<ol class="timeline-list">\n${rowsHtml}\n</ol>\n</section>`;
     }
     case 'verdict': {
       const specs = (b.specs || []).filter(s => s.key || s.value);
       const specsHtml = specs.length
-        ? `\n<dl class="verdict-specs">\n${specs.map((s, i) => `<div${subAttr(`vsp:${i}`)}><dt>${esc(s.key)}</dt><dd>${inl(s.value)}</dd></div>`).join('\n')}\n</dl>`
+        ? `\n<dl class="verdict-specs">\n${specs.map((s, i) => `<div${subAttr(`vsp:${i}`)}><dt>${esc(s.key)}</dt><dd${(b.specs || []).indexOf(s) === i ? ed(['specs', i, 'value']) : ''}>${inl(s.value)}</dd></div>`).join('\n')}\n</dl>`
         : '';
-      return `<section class="verdict"${ap}>\n<div class="verdict-head"><div><p class="verdict-kicker">Verdict &amp; Details</p><h3 class="verdict-subject">${esc(b.subject || 'Subject title')}</h3>${b.subtitle ? `<p class="verdict-sub">${esc(b.subtitle)}</p>` : ''}</div>${b.score ? `<div class="verdict-score">${esc(b.score)}</div>` : ''}</div>${specsHtml}${b.text ? `\n<p class="verdict-summary">${inl(b.text)}</p>` : ''}\n</section>`;
+      return `<section class="verdict"${ap}>\n<div class="verdict-head"><div><p class="verdict-kicker">Verdict &amp; Details</p><h3 class="verdict-subject">${esc(b.subject || 'Subject title')}</h3>${b.subtitle ? `<p class="verdict-sub">${esc(b.subtitle)}</p>` : ''}</div>${b.score ? `<div class="verdict-score">${esc(b.score)}</div>` : ''}</div>${specsHtml}${b.text ? `\n<p class="verdict-summary"${ed(['text'])}>${inl(b.text)}</p>` : ''}\n</section>`;
     }
     case 'hr':
       return `<hr${ap} />`;
@@ -754,8 +762,8 @@ ${topBar(o.site, catalogHref, blogHref, 'Writing', logoId)}
 <article class="blog-article">
 <header class="blog-head"${o.marks ? ' data-bhead="article"' : ''}${typoStyle(post.headTypo)}>
 <p class="blog-meta"><span class="blog-fmt-label">${esc(formatLabel(format))}</span><span aria-hidden="true">·</span><span>${esc(post.category || 'Journal')}</span><span aria-hidden="true">·</span><time datetime="${esc(post.date)}">${esc(dLabel(post.date))}</time><span aria-hidden="true">·</span><span>${entry.readMinutes} min read</span></p>
-<h1>${esc(post.title)}</h1>
-${post.dek ? `<p class="blog-dek">${esc(post.dek)}</p>` : ''}
+<h1${o.marks ? ` data-ed='["post","title"]'` : ''}>${esc(post.title)}</h1>
+${post.dek ? `<p class="blog-dek"${o.marks ? ` data-ed='["post","dek"]'` : ''}>${esc(post.dek)}</p>` : ''}
 </header>
 ${leadHtml}
 <div class="blog-body">

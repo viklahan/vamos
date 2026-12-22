@@ -94,7 +94,37 @@ body{margin:0;font:14.5px/1.5 Karla,system-ui,sans-serif;background:#f4f2ec;colo
 #err button{margin-left:10px}
 
 /* 3-column workspace — cohesive warm archival paper & parchment surround, locked pane geometry */
-.work{display:grid;grid-template-columns:252px minmax(0,1fr) 400px;min-height:0;overflow:hidden}
+.work{position:relative;display:grid;grid-template-columns:var(--rail-w,252px) minmax(0,1fr) var(--side-w,400px);min-height:0;overflow:hidden;transition:grid-template-columns .18s ease}
+.cols-resizing .work{transition:none}
+.cols-left-shut #rail,.cols-right-shut #inspector{visibility:hidden;border:0;padding:0}
+/* Grips on the columns' inner edges (public/desk-columns.js) */
+.col-grip{position:absolute;top:0;bottom:0;width:10px;z-index:6;cursor:col-resize;touch-action:none;outline:none}
+.col-grip.left{left:calc(var(--rail-w,252px) - 5px)}
+.col-grip.right{right:calc(var(--side-w,400px) - 5px)}
+.col-grip::before{content:'';position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background .14s}
+.col-grip:hover::before,.col-grip:focus-visible::before,.cols-resizing .col-grip::before{background:var(--acc-fill)}
+.col-fold{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--mut);font:700 14px/1 Karla,sans-serif;cursor:pointer;opacity:0;transition:opacity .14s,background .14s}
+.col-grip:hover .col-fold,.col-grip:focus-visible .col-fold,.col-fold:focus-visible,.cols-left-shut .col-grip.left .col-fold,.cols-right-shut .col-grip.right .col-fold{opacity:1}
+.col-fold:hover{background:var(--acc-soft);color:var(--ink)}
+.cols-resizing iframe{pointer-events:none}
+.cols-resizing{cursor:col-resize;user-select:none}
+/* Focus: the page alone (Ctrl or Cmd+.) */
+.vamos-focus .work{grid-template-columns:0 minmax(0,1fr) 0}
+.vamos-focus #rail,.vamos-focus #inspector,.vamos-focus .col-grip{visibility:hidden}
+.top .r button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* The marks toolbar over the field with the caret (public/desk-inplace.js) */
+#ipbar{position:fixed;z-index:40;display:flex;align-items:center;gap:2px;padding:4px;border-radius:8px;background:#1c1917;color:#fafaf9;box-shadow:0 8px 24px rgba(28,25,23,.28);font:600 13px Karla,system-ui,sans-serif}
+#ipbar[hidden]{display:none}
+#ipbar button,#ipbar select{min-width:30px;height:28px;padding:0 8px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+#ipbar button:hover,#ipbar select:hover{background:rgba(250,250,249,.14)}
+#ipbar button.on{background:#eab308;color:#1c1917}
+#ipbar select{background:rgba(250,250,249,.08)}
+#ipbar select option{color:#1c1917}
+#ipbar .ip-link{display:inline-flex;align-items:center;gap:4px;margin-left:4px}
+#ipbar .ip-link[hidden]{display:none}
+#ipbar input{width:220px;height:28px;padding:0 8px;border:1px solid #57534e;border-radius:5px;background:#292524;color:#fafaf9;font:500 13px 'IBM Plex Mono',ui-monospace,monospace}
+#ipbar .ip-msg{padding:0 6px;font-weight:500;color:#fde68a;white-space:nowrap}
+#ipbar .ip-msg:empty{display:none}
 #rail{background:var(--card);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:14px;border-right:1px solid var(--line)}
 #inspector{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--card);border-left:1px solid var(--line)}
 #side{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:14px}
@@ -331,5 +361,5 @@ blockquote{margin:6px 0;padding:8px 12px;border:1px solid var(--line);border-rad
 .prev-stage iframe.tablet{max-width:820px;height:calc(100% - 28px);margin:14px auto;border:1px solid #c9c1b0;border-radius:12px;box-shadow:0 20px 50px rgba(28,25,23,.14)}
 .prev-stage iframe.phone{max-width:390px;height:calc(100% - 28px);margin:14px auto;border:1px solid #c9c1b0;border-radius:16px;box-shadow:0 20px 50px rgba(28,25,23,.16)}
 
-@media (max-width:1100px){body{overflow:auto}#app{height:auto}.top{flex-wrap:wrap}.work{grid-template-columns:1fr}iframe{height:80vh}#rail,#inspector{border:0}.logo-grid{grid-template-columns:1fr}}
+@media (max-width:1100px){body{overflow:auto}#app{height:auto}.top{flex-wrap:wrap}.work{grid-template-columns:1fr}.col-grip{display:none}.cols-left-shut #rail,.cols-right-shut #inspector{visibility:visible}iframe{height:80vh}#rail,#inspector{border:0}.logo-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#app,iframe{transition:none}}

@@ -12,6 +12,8 @@ export interface RenderOptions {
   css: { shared: string; themes: Record<string, string> };
   /** Add data-fact and data-tier to every number that comes from a fact (the desk shows them as dots). */
   marks?: boolean;
+  /** The desk only: mark the words V can type on the page (data-ed). A build never sets it. */
+  edit?: boolean;
   /** Local stylesheet for self-hosted web fonts (defaults to Google Fonts for the live desk). */
   fontsHref?: string;
   /** Extra head tags for built pages (description, Open Graph, schema.org JSON-LD, robots). */
@@ -62,6 +64,21 @@ export function fill(p: Project, note: string, keys: string[]): string {
   }).trim();
 }
 
+/** Inline marks for paragraphs that V writes: **bold**, *italic*, `code` and [words](https://…). Everything else is
+ *  escaped, so a field with no marks renders exactly as before. */
+export function rich(raw: string): string {
+  const tokens: string[] = [];
+  const hold = (html: string) => `\u0000${tokens.push(html) - 1}\u0000`;
+  let s = String(raw ?? '').replace(/\u0000/g, '');
+  s = s.replace(/`([^`\n]+)`/g, (_, code) => hold(`<code>${esc(code)}</code>`));
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|#[a-z0-9_-]+)\)/gi, (_, label, href) =>
+    hold(`<a href="${esc(href)}"${/^https?:/i.test(href) ? ' rel="noopener"' : ''}>${marksOnly(esc(label))}</a>`));
+  s = marksOnly(esc(s));
+  for (let i = 0; i < 4 && s.includes('\u0000'); i++) s = s.replace(/\u0000(\d+)\u0000/g, (_, n) => tokens[+n] ?? '');
+  return s;
+}
+const marksOnly = (s: string) => s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+
 export class Renderer {
   constructor(private c: Content, private o: RenderOptions) {}
   private get site(): Site { return this.c.site; }
@@ -72,6 +89,12 @@ export class Renderer {
     return this.o.marks && f ? ` data-fact="${esc(p.id + '.' + k)}" data-tier="${f.tier}"` : '';
   }
   private val(p: Project, k: string): string { const f = p.facts[k]; return f ? esc(fmt(f.v)) : ''; }
+  /** In the desk only: where a piece of text lives, so V can type on the page (public/desk-inplace.js).
+   *  rich: the field takes inline marks. list: Enter starts the next item, Backspace at the start joins the last. */
+  private ed(path: (string | number)[], o: { rich?: boolean; list?: boolean } = {}): string {
+    if (!this.o.edit) return '';
+    return ` data-ed="${esc(JSON.stringify(path))}"${o.rich ? ' data-ed-rich=""' : ''}${o.list ? ' data-ed-list=""' : ''}`;
+  }
 
   page(): string {
     const ids = ['about', 'contents', ...this.site.order];
@@ -121,8 +144,8 @@ ${this.scripts(ids)}
     return `<section class="sp t-shell cv" id="contents" data-label="Contents">
 <div class="wrap"${typoStyle(c.typo)}>
 <p class="mono">${esc(s.edition)} · ${esc(s.season)} · ${WORD[s.order.length] || s.order.length} works</p>
-<h1${cc('cH1')}>${esc(c.h1)}</h1>
-<p class="lede"${cc('cLede')}>${esc(c.lede)}</p>
+<h1${cc('cH1')}${this.ed(['c', 'h1'])}>${esc(c.h1)}</h1>
+<p class="lede"${cc('cLede')}${this.ed(['c', 'lede'])}>${esc(c.lede)}</p>
 <div class="meta mono"${cc('cMeta')}>${c.meta.map(m => `<span>${esc(m)}</span>`).join('')}<span>${esc(s.buildLabel)} · ${esc(dLabel(this.o.buildDate))}</span></div>
 <ol class="toc">
 ${s.order.map(id => { const p = this.P(id); return `<li><a class="${p.theme.cls}" href="#${esc(id)}"><span class="no">No. ${this.no(id)}</span><span class="nm">${p.logo ? `<img class="lg" src="${esc(p.logo)}" alt="">` : ''}${esc(p.name)}</span><span class="ds">${esc(p.toc)}</span><span class="st">${esc(p.tocStatus || p.status)}</span></a></li>`; }).join('\n')}
@@ -145,51 +168,51 @@ ${p.blocks.map(b => this.block(p, b)).join('\n')}
     const cardAttr = (k: string) => (this.o.marks ? ` data-card="${esc(k)}"` : '') + typoStyle(b.itemTypos?.[k]);
     switch (b.t) {
       case 'header': return `<div class="hd"${ap}>
-<div><p class="mono">Catalog No. ${this.no(p.id)} · ${esc(p.kicker)}</p>${p.logo ? `<img class="hlogo" src="${esc(p.logo)}" alt="${esc(p.logoAlt)}" width="84" height="84">` : ''}<h2>${esc(p.title || p.name)}</h2></div>
-<div><p class="dek">${esc(p.dek)}</p>
+<div><p class="mono">Catalog No. ${this.no(p.id)} · ${this.o.edit ? `<span${this.ed(['p', p.id, 'kicker'])}>${esc(p.kicker)}</span>` : esc(p.kicker)}</p>${p.logo ? `<img class="hlogo" src="${esc(p.logo)}" alt="${esc(p.logoAlt)}" width="84" height="84">` : ''}<h2${this.ed(['p', p.id, p.title ? 'title' : 'name'])}>${esc(p.title || p.name)}</h2></div>
+<div><p class="dek"${this.ed(['p', p.id, 'dek'])}>${esc(p.dek)}</p>
 <div class="tags"><span class="tag on">${esc(p.status)}</span>${p.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div></div>
 </div>`;
       case 'intro': {
         const st = (b.states || []).map((s, i) => `${i ? `<i>${i === (b.states!.length - 1) && b.states!.length > 3 ? 'or' : '→'}</i>` : ''}<span${s === 'Blocked' ? ' class="x"' : s === 'Ready' ? ' class="y"' : ''}>${esc(s)}</span>`).join('');
         return `<div class="grid"${ap}>
 <div>
-<h3>${esc(b.h)}</h3>
-${b.pull ? `<p class="pull">${esc(b.pull)}</p>` : ''}
+<h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3>
+${b.pull ? `<p class="pull"${this.ed(['b', p.id, b.id, 'pull'], { rich: true })}>${rich(b.pull)}</p>` : ''}
 ${b.verdict ? `<div class="verd" aria-label="The two headline verdicts"><span class="x">${esc(b.verdict[0])}</span><span class="y">${esc(b.verdict[1])}</span></div>` : ''}
-${b.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
-${b.states ? `<h3 style="margin-top:26px">${esc(b.statesH)}</h3>\n<div class="states">${st}</div>` : ''}
+${b.paras.map((x, i) => `<p${this.ed(['b', p.id, b.id, 'paras', i], { rich: true, list: true })}>${rich(x)}</p>`).join('\n')}
+${b.states ? `<h3 style="margin-top:26px"${this.ed(['b', p.id, b.id, 'statesH'])}>${esc(b.statesH)}</h3>\n<div class="states">${st}</div>` : ''}
 ${b.note ? `<p class="note">${esc(fill(p, b.note, b.noteFacts || []))}</p>` : ''}
-${b.plan ? `<div class="plan"><b>${esc(b.plan.h)}</b><p>${esc(b.plan.text)}</p></div>` : ''}
+${b.plan ? `<div class="plan"><b${this.ed(['b', p.id, b.id, 'plan', 'h'])}>${esc(b.plan.h)}</b><p${this.ed(['b', p.id, b.id, 'plan', 'text'], { rich: true })}>${rich(b.plan.text)}</p></div>` : ''}
 ${b.chips ? `<div class="comb">${b.chips.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
 </div>
 <div>
-<h3>${esc(b.stackH)}</h3>
+<h3${this.ed(['b', p.id, b.id, 'stackH'])}>${esc(b.stackH)}</h3>
 <ul class="stack">
-${b.stack.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('\n')}
+${b.stack.map((r, i) => `<li><b${this.ed(['b', p.id, b.id, 'stack', i, 0])}>${esc(r[0])}</b><span${this.ed(['b', p.id, b.id, 'stack', i, 1])}>${esc(r[1])}</span></li>`).join('\n')}
 </ul>
 </div>
 </div>`;
       }
-      case 'arch': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="arch">${b.lanes.map((l, idx) => `<div class="lane ${l[2] ? 'plan' : ''}"${cardAttr(`lane:${idx}`)}><div class="ll"><b>${esc(l[0])}</b><span>${esc(l[1])}</span></div><div class="bx">${l[3].map(c => `<div class="c${c[2] ? ' k' : ''}"><strong>${esc(c[0])}</strong><small>${esc(c[1])}</small></div>`).join('')}</div></div>`).join('')}</div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
+      case 'arch': return `<div class="full"${ap}><h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3><div class="arch">${b.lanes.map((l, idx) => `<div class="lane ${l[2] ? 'plan' : ''}"${cardAttr(`lane:${idx}`)}><div class="ll"><b${this.ed(['b', p.id, b.id, 'lanes', idx, 0])}>${esc(l[0])}</b><span${this.ed(['b', p.id, b.id, 'lanes', idx, 1])}>${esc(l[1])}</span></div><div class="bx">${l[3].map((c, ci) => `<div class="c${c[2] ? ' k' : ''}"><strong${this.ed(['b', p.id, b.id, 'lanes', idx, 3, ci, 0])}>${esc(c[0])}</strong><small${this.ed(['b', p.id, b.id, 'lanes', idx, 3, ci, 1])}>${esc(c[1])}</small></div>`).join('')}</div></div>`).join('')}</div>${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}</p>` : ''}</div>`;
       case 'flow': return `<div class="full"${ap}>
-${b.h ? `<h3>${esc(b.h)}</h3>` : ''}
-${this.flow(b.steps, '', b.itemTypos)}
+${b.h ? `<h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3>` : ''}
+${this.flow(b.steps, '', b.itemTypos, ['b', p.id, b.id, 'steps'])}
 ${b.pipe ? '<div class="pipe" aria-hidden="true"><i style="left:6%;animation-delay:-4.4s"></i><i style="left:28%;animation-delay:-3.3s"></i><i style="left:50%;animation-delay:-2.2s"></i><i style="left:72%;animation-delay:-1.1s"></i><i style="left:94%"></i></div>' : ''}
-${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
+${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}</p>` : ''}
 </div>`;
       case 'cards': return `<div class="full"${ap}>
-<h3>${esc(b.h)}</h3>
+<h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3>
 <div class="five">
-${b.cards.map((c, idx) => `<div${cardAttr(`card:${idx}`)}><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('\n')}
+${b.cards.map((c, idx) => `<div${cardAttr(`card:${idx}`)}><b${this.ed(['b', p.id, b.id, 'cards', idx, 0])}>${esc(c[0])}</b><span${this.ed(['b', p.id, b.id, 'cards', idx, 1])}>${esc(c[1])}</span></div>`).join('\n')}
 </div>
-${b.steps ? this.flow(b.steps, ' style="margin-top:14px"', b.itemTypos) : ''}
+${b.steps ? this.flow(b.steps, ' style="margin-top:14px"', b.itemTypos, ['b', p.id, b.id, 'steps']) : ''}
 </div>`;
-      case 'stackfull': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="sb">${b.groups.map((g, idx) => `<div${cardAttr(`sgrp:${idx}`)}><h4>${esc(g[0])}</h4><p>${g[1].map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`).join('')}</div></div>`;
-      case 'mcp': return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="mcp"><div class="mcpl"><p class="say">${esc(b.say)}</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi">${esc(b.intro)}</p></div><ul class="tools">${b.tools.map((x, idx) => `<li${cardAttr(`tool:${idx}`)}><code>${esc(x[0])}</code><span>${esc(x[1])}</span></li>`).join('')}</ul></div></div>`;
+      case 'stackfull': return `<div class="full"${ap}><h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3><div class="sb">${b.groups.map((g, idx) => `<div${cardAttr(`sgrp:${idx}`)}><h4${this.ed(['b', p.id, b.id, 'groups', idx, 0])}>${esc(g[0])}</h4><p>${g[1].map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`).join('')}</div></div>`;
+      case 'mcp': return `<div class="full"${ap}><h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3><div class="mcp"><div class="mcpl"><p class="say"${this.ed(['b', p.id, b.id, 'say'])}>${esc(b.say)}</p><p class="note">Example request. The assistant chooses which tools to call.</p><p class="mcpi"${this.ed(['b', p.id, b.id, 'intro'])}>${esc(b.intro)}</p></div><ul class="tools">${b.tools.map((x, idx) => `<li${cardAttr(`tool:${idx}`)}><code>${esc(x[0])}</code><span${this.ed(['b', p.id, b.id, 'tools', idx, 1])}>${esc(x[1])}</span></li>`).join('')}</ul></div></div>`;
       case 'mix': {
         const items = String(p.facts[b.fact]?.v || '').split(' ').filter(Boolean).map(x => x.split(':'));
         const o = (i: number) => (1 - i * .11).toFixed(2);
-        return `<div class="full"${ap}><h3>${esc(b.h)}</h3><div class="mix"${this.mark(p, b.fact)}>${items.map(([k, n], i) => `<i style="flex:${esc(n)};--o:${o(i)}" title="${esc(k)}: ${esc(n)} files"></i>`).join('')}</div><div class="mixl">${items.map(([k, n], i) => `<span><i style="--o:${o(i)}"></i>${esc(k)} <em>${esc(n)}</em></span>`).join('')}</div><p class="note">${esc(fill(p, b.note, [b.fact]))}</p></div>`;
+        return `<div class="full"${ap}><h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3><div class="mix"${this.mark(p, b.fact)}>${items.map(([k, n], i) => `<i style="flex:${esc(n)};--o:${o(i)}" title="${esc(k)}: ${esc(n)} files"></i>`).join('')}</div><div class="mixl">${items.map(([k, n], i) => `<span><i style="--o:${o(i)}"></i>${esc(k)} <em>${esc(n)}</em></span>`).join('')}</div><p class="note">${esc(fill(p, b.note, [b.fact]))}</p></div>`;
       }
       case 'stats': return `<div class="full two"${ap}>
 <div>
@@ -197,16 +220,16 @@ ${this.stats(p, b.left)}
 </div>
 <dl class="facts">${b.facts.map(k => p.facts[k] ? `<div${this.o.marks ? ` data-card="${esc(`fact:${k}`)}"` : ''}${typoStyle(p.facts[k].typo)}><dt>${esc(p.facts[k].l)}</dt><dd${this.mark(p, k)}>${this.val(p, k)}</dd></div>` : '').join('')}</dl>
 </div>`;
-      case 'gallery': return `<div class="full"${ap}><h3>${esc(b.h)}</h3>
-<div class="gal" tabindex="0" aria-label="${esc(b.h)}, scroll sideways">${b.items.map((g, idx) => `<figure${cardAttr(`pic:${idx}`)}><img src="${esc(g.src)}" alt="${esc(g.alt)}" width="${g.w}" height="${g.h}" loading="lazy"><figcaption>${esc(g.cap)}</figcaption></figure>`).join('')}</div>
-${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
-      case 'matrix': return `<div class="full"${ap}><h3>${esc(b.h)}</h3>
+      case 'gallery': return `<div class="full"${ap}><h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3>
+<div class="gal" tabindex="0" aria-label="${esc(b.h)}, scroll sideways">${b.items.map((g, idx) => `<figure${cardAttr(`pic:${idx}`)}><img src="${esc(g.src)}" alt="${esc(g.alt)}" width="${g.w}" height="${g.h}" loading="lazy"><figcaption${this.ed(['b', p.id, b.id, 'items', idx, 'cap'])}>${esc(g.cap)}</figcaption></figure>`).join('')}</div>
+${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}</p>` : ''}</div>`;
+      case 'matrix': return `<div class="full"${ap}><h3${this.ed(['b', p.id, b.id, 'h'])}>${esc(b.h)}</h3>
 <div class="mxw"><div class="mxh2"><span></span><div>${b.cols.map(x => `<em>${esc(x)}</em>`).join('')}</div></div>
 <div class="mxr"><div class="mxl">${b.rows.map(x => `<b>${esc(x)}</b>`).join('')}</div><img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.iw}" height="${b.ih}" loading="lazy"></div></div>
-${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}</div>`;
-      case 'picture': return `<figure class="full pic"${ap}>${b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.w || ''}" height="${b.h || ''}" loading="lazy">` : ''}${b.cap ? `<figcaption class="note">${esc(b.cap)}</figcaption>` : ''}</figure>`;
-      case 'text': return `<div class="full"${ap}>${b.paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
-      case 'pull': return `<div class="full"${ap}><p class="pull">${esc(b.pull)}</p>${b.cite ? `<p class="note">${esc(b.cite)}</p>` : ''}</div>`;
+${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}</p>` : ''}</div>`;
+      case 'picture': return `<figure class="full pic"${ap}>${b.src ? `<img src="${esc(b.src)}" alt="${esc(b.alt)}" width="${b.w || ''}" height="${b.h || ''}" loading="lazy">` : ''}${b.cap ? `<figcaption class="note"${this.ed(['b', p.id, b.id, 'cap'])}>${esc(b.cap)}</figcaption>` : ''}</figure>`;
+      case 'text': return `<div class="full"${ap}>${b.paras.map((x, i) => `<p${this.ed(['b', p.id, b.id, 'paras', i], { rich: true, list: true })}>${rich(x)}</p>`).join('')}</div>`;
+      case 'pull': return `<div class="full"${ap}><p class="pull"${this.ed(['b', p.id, b.id, 'pull'], { rich: true })}>${rich(b.pull)}</p>${b.cite ? `<p class="note"${this.ed(['b', p.id, b.id, 'cite'])}>${esc(b.cite)}</p>` : ''}</div>`;
       case 'graph': return this.renderGraph(b, ap);
       case 'links': return `<div class="links"${ap}>${this.links(p, b.items, b.itemTypos)}</div>`;
     }
@@ -308,9 +331,10 @@ ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
 </div>`;
   }
 
-  private flow(steps: [string, string, (0 | 1)?][], attr = '', itemTypos?: Record<string, CardTypo>): string {
+  private flow(steps: [string, string, (0 | 1)?][], attr = '', itemTypos?: Record<string, CardTypo>, at: (string | number)[] = []): string {
+    const ed = (i: number, k: number) => at.length ? this.ed([...at, i, k]) : '';
     return `<div class="flow"${attr}>
-${steps.map((s, i) => `${i ? '<div class="a">→</div>\n' : ''}<div class="n${s[2] ? ' k' : ''}"${this.o.marks ? ` data-card="step:${i}"` : ''}${typoStyle(itemTypos?.[`step:${i}`])}><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}
+${steps.map((s, i) => `${i ? '<div class="a">→</div>\n' : ''}<div class="n${s[2] ? ' k' : ''}"${this.o.marks ? ` data-card="step:${i}"` : ''}${typoStyle(itemTypos?.[`step:${i}`])}><b${ed(i, 0)}>${esc(s[0])}</b><span${ed(i, 1)}>${esc(s[1])}</span></div>`).join('')}
 </div>`;
   }
 
@@ -400,8 +424,8 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
 <p class="rec"><i aria-hidden="true"></i>${esc(a.kicker)}</p>
 <h1>${esc(this.site.owner)}</h1>
 <p class="role">${esc(a.role)} · ${esc(a.employer)}</p>
-<p class="say">${esc(a.h2)}</p>
-<p class="lede">${esc(a.lede)}</p>
+<p class="say"${this.ed(['a', 'h2'])}>${esc(a.h2)}</p>
+<p class="lede"${this.ed(['a', 'lede'], { rich: true })}>${rich(a.lede)}</p>
 <p class="where">${esc(a.location)} · ${esc(a.team)}</p>
 <div class="cta"><a class="go" href="#contents">See the work</a>${this.o.resume ? `<a href="${esc(this.o.resume)}">${this.o.resume.endsWith('.pdf') ? 'Résumé (PDF)' : 'Résumé'}</a>` : ''}${code ? `<a href="${esc(code)}">GitHub</a>` : ''}<a href="#career">Career</a><button type="button" class="replay-btn" id="swarm-replay">Replay intro</button></div>
 </div>
@@ -417,20 +441,20 @@ ${a.career.slice().reverse().map(c => `<div class="lane"><b>${esc(c.where)}</b><
 </div>
 <dl class="stats">${a.stats.map(k => fact(k) ? `<div${this.o.marks ? ` data-about-card="${esc(`fact:${k}`)}"` : ''}${typoStyle(fact(k).typo)}><dd${mark(k)}>${esc(fmt(fact(k).v))}</dd><dt>${esc(fact(k).l)}</dt></div>` : '').join('')}</dl>
 <div class="field"${ac('story')}>
-<p class="kick">${esc(a.story.h)}</p>
-<h2>${esc(a.story.title)}</h2>
-<ol>${a.story.steps.map(([k, v], idx) => `<li${ac(`story:${idx}`)}><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ol>
+<p class="kick"${this.ed(['a', 'story', 'h'])}>${esc(a.story.h)}</p>
+<h2${this.ed(['a', 'story', 'title'])}>${esc(a.story.title)}</h2>
+<ol>${a.story.steps.map(([k, v], idx) => `<li${ac(`story:${idx}`)}><b${this.ed(['a', 'story', 'steps', idx, 0])}>${esc(k)}</b><span${this.ed(['a', 'story', 'steps', idx, 1], { rich: true })}>${rich(v)}</span></li>`).join('')}</ol>
 </div>
 <div class="half">
 <div${ac('paras')}>
 <p class="kick">The other half</p>
-${a.paras.map(x => `<p>${esc(x)}</p>`).join('\n')}
+${a.paras.map((x, i) => `<p${this.ed(['a', 'paras', i], { rich: true, list: true })}>${rich(x)}</p>`).join('\n')}
 </div>
 <ul class="tiles">${this.site.order.map(id => { const p = this.P(id); return `<li><a class="tile ${p.theme.cls}" href="#${esc(id)}"><span class="no">No. ${this.no(id)}</span><span class="nm">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}${esc(p.name)}</span><span class="ds">${esc(p.toc)}</span><span class="st">${esc(p.tocStatus || p.status)}</span></a></li>`; }).join('')}</ul>
 </div>
 <div class="career" id="career">
 <p class="kick">Career</p>
-<ol>${a.career.map((c, idx) => `<li${ac(`career:${idx}`)}><time>${esc(c.when)}</time><div><h3>${esc(c.where)}</h3><p class="rl">${esc(c.role)}</p><ul>${c.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></li>`).join('')}</ol>
+<ol>${a.career.map((c, idx) => `<li${ac(`career:${idx}`)}><time${this.ed(['a', 'career', idx, 'when'])}>${esc(c.when)}</time><div><h3${this.ed(['a', 'career', idx, 'where'])}>${esc(c.where)}</h3><p class="rl"${this.ed(['a', 'career', idx, 'role'])}>${esc(c.role)}</p><ul>${c.points.map((x, pi) => `<li${this.ed(['a', 'career', idx, 'points', pi], { rich: true, list: true })}>${rich(x)}</li>`).join('')}</ul></div></li>`).join('')}</ol>
 </div>
 <div class="skills"${ac('works')}>
 <p class="kick">Works with</p>

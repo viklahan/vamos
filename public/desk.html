@@ -24,6 +24,8 @@
     <div class="r">
       <button id="saveBtn" disabled title="Save changes (Ctrl or Cmd+S)">Save</button>
       <button id="undo" disabled title="Undo (Ctrl or Cmd+Z)">Undo</button>
+      <button id="redo" disabled title="Redo (Ctrl or Cmd+Shift+Z)">Redo</button>
+      <button id="focusBtn" aria-pressed="false" title="Hide the side columns (Ctrl or Cmd+.)">Focus</button>
       <button id="marks" aria-pressed="true">Sources shown</button>
       <button id="reload" title="Read content/ again from disk">Read again</button>
       <button id="previewBtn" title="Clean reader preview of Catalog or Blog before publishing">Preview</button>
@@ -51,6 +53,8 @@
 </div>
 <div id="pubwrap" data-open="0"></div>
 <div id="prevwrap" data-open="0"></div>
+<script src="/public/desk-columns.js" defer></script>
+<script src="/public/desk-inplace.js" defer></script>
 <script src="/public/desk-blog.js" defer></script>
 <script src="/public/desk.js" defer></script>
 </body>
