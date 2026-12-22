@@ -73,7 +73,7 @@ export function plateHtml(s: Screen, no: number, o: { title: string; text: strin
     beam = `<svg class="pl-beam" viewBox="0 0 1000 ${g.sh}" aria-hidden="true" focusable="false"><polygon points="${g.beam}"/></svg>`;
     lift = `<div class="pl-lift"><img src="${src}" alt="" loading="lazy" decoding="async" style="width:${pc(10000 / c.w)};left:${pc(-c.x / c.w * 100)};top:${pc(-c.y / c.h * 100)}"></div>`;
   }
-  return `<figure class="plate ${lift ? `lifted ${g.side}${s.print === 'straight' ? ' straight' : ''}` : 'whole'}"${o.attr}${mergeStyle(vars.join(';'), o.typo)}>
+  return `<figure class="plate ${lift ? `lifted ${g.side}${s.print === 'straight' || s.print === 'light' ? ` ${s.print}` : ''}` : 'whole'}"${o.attr}${mergeStyle(vars.join(';'), o.typo)}>
 <div class="pl-stage"><div class="pl-ink">${lift ? pic('k', esc(s.alt)) + cut + pic('c', '') : pic('c', esc(s.alt))}</div>${beam}${lift}</div>
 <figcaption><span class="pl-no">Plate ${no}</span><b>${o.title}</b>${o.text ? `<span class="pl-tx">${o.text}</span>` : ''}${o.when ? `<small>${o.when}</small>` : ''}<a class="pl-open" href="${src}">See the whole screen<span class="pl-sr">: ${esc(s.title)}</span></a></figcaption>
 </figure>`;

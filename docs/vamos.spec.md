@@ -414,7 +414,7 @@ SCREENS (22 Dec 2026)
 - When only the day a picture went into a repository is known, added says so and the caption reads "From …, added …".
 - lift is a box in percent of the picture; src/plates.ts works out everything else from it (sizes, side, beam, where
   the caption goes). Without a lift the whole screen shows in colour. print: "straight" leaves light light, for a dark
-  app or a screen full of pictures. Plates are numbered through the spread.
+  app or a screen full of pictures. print: "light" is dark ink on pale paper; beuk uses it (V, 22 Dec 2026). Plates are numbered through the spread.
 - In the desk: drop screenshots on the block, drag the box on the picture (or type it), fill in the words. A picture
   over 2,000 px, or heavier than its WebP, is stored as WebP at 2,000 px. Safari can't write WebP, so there the file is
   stored as it was chosen. Replacing a picture keeps the words and the box and clears the date.

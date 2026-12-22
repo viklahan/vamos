@@ -47,6 +47,10 @@ test('the caption says where, when and whose sample it is, and plates count on t
   assert.ok(h.includes('Captured from beuk.studio, 22 Dec 2026. Shows beuk’s own sample story.'));
   assert.deepEqual([...h.matchAll(/class="pl-no">(Plate \d+)/g)].map(m => m[1]), ['Plate 1', 'Plate 2', 'Plate 3']);
 });
+test('the print V picks reaches the page, and nothing else does', () => {
+  const cls = (print?: string) => plateHtml(one({ print } as Partial<Screen>), 1, { title: '', text: '', when: '', attr: '' }).match(/class="(plate[^"]*)"/)![1];
+  assert.deepEqual([undefined, 'light', 'straight', 'x" y'].map(cls), ['plate lifted left', 'plate lifted left light', 'plate lifted left straight', 'plate lifted left']);
+});
 test('a picture whose day is only known from a repository says so', () =>
   assert.ok(page(site([one({ from: 'the X repository', added: true })])).includes('From the X repository, added 22 Dec 2026.')));
 test('the script ships only with plates, never in the desk, and parses', () => {

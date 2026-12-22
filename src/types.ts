@@ -112,8 +112,9 @@ export interface Screen {
   /** The part lifted out in colour, in percent of the picture. Left out, the whole screen is shown in colour. */
   lift?: { x: number; y: number; w: number; h: number };
   /** How the whole screen is printed. Left out: as a blueprint, light lines on the project's deep ink, which suits a
-   *  light app. 'straight' keeps light light, for a dark app or a screen full of pictures. */
-  print?: 'straight';
+   *  light app. 'straight' keeps light light, for a dark app or a screen full of pictures. 'light' is dark ink on pale paper, for a light app
+   *  that should stay light. */
+  print?: 'straight' | 'light';
   /** Which side the lift stands on. Left out: away from the part it was cut from. */
   side?: 'left' | 'right';
 }
