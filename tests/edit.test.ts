@@ -164,7 +164,7 @@ test('the desk saves, refuses what it should, takes pictures, and settles the in
   const H = { 'x-vamos': '1', 'content-type': 'application/json' };
   try {
     const c = await (await fetch(at('/api/content'))).json() as { projects: Record<string, Project>; numbers: Record<string, Record<string, string[]>>; issues: Record<string, unknown> };
-    assert.ok(c.numbers.beuk.beu2.includes('seven'));
+    assert.ok(c.numbers.beuk.beu2.includes('eight'));
     assert.ok(c.issues.about);
     const beuk = c.projects.beuk;
     beuk.dek = 'A new line.';
