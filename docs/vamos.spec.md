@@ -307,6 +307,25 @@ About page, stylish and rich enough that recruiters want to go through it.
   its test checks that every About line the sample had is still there, apart from the old three-line career.
 
 
+THE PROJECT CUBE (22 Dec 2026)
+
+- public/cube.js and public/cube.css, on Contents above the list. One side for each project, in its own theme. It is
+  built in the browser from the contents list (.toc), so it shows only what the list says and brings no claim of its
+  own. The list stays the plain way to every project, and stands alone with no script or no 3D.
+- Two buttons say what a drag does. Turn: a drag anywhere turns the whole cube, and a finger moving up or down scrolls
+  the page. Twist: a drag on a tile twists its row or column, and a drag beside the cube turns it; there a finger on the
+  cube itself does not scroll. A mouse starts on Twist, a finger on Turn. The logo buttons always turn it.
+- A tap on the front, or Enter, opens that project. On a mixed cube a tap opens the project its tile belongs to, and a
+  logo button brings up the side where that project's middle tile is.
+- Keys on Turn: arrows turn. On Twist: arrows move a marker, and past an edge turn the cube; Shift and an arrow twists.
+- Every twist is remembered, by hand or by "Mix it up", so "Put it back" always solves it. A cube solved by hand counts,
+  whichever way round it lies.
+- Six sides: with more projects it shows the first six, with fewer the spare sides open About.
+- Reduced motion: no arrival, no mixing, and turns are instant. Nothing is drawn while it is at rest.
+- CSS 3D, no library.
+- Not yet seen in a real browser when written: tests/cube.test.ts covers the turning and the puzzle.
+
+
 12. SLICE 2, AS BUILT (19 Dec 2026)
 
 - The desk writes. Routes, all refused unless the request comes from this machine and the desk page (0):
@@ -397,22 +416,3 @@ About page, stylish and rich enough that recruiters want to go through it.
     count gives the sample's 207 at 2de1f59), no accounts (README). Its Python build is back on main since 20 Dec.
   - Still V's: Quiet Shelf's file mix, beuk's import formats, which DONUT and which GoonerGraphics the spreads
     describe (their repositories now hold different builds), and access to Onvify.
-
-
-15. THE PROJECT CUBE (22 Dec 2026)
-
-- public/cube.js and public/cube.css, on Contents above the list. One side for each project, in its own theme. It is
-  built in the browser from the contents list (.toc), so it shows only what the list says and brings no claim of its
-  own. The list stays the plain way to every project, and stands alone with no script or no 3D.
-- Two buttons say what a drag does. Turn: a drag anywhere turns the whole cube, and a finger moving up or down scrolls
-  the page. Twist: a drag on a tile twists its row or column, and a drag beside the cube turns it; there a finger on the
-  cube itself does not scroll. A mouse starts on Twist, a finger on Turn. The logo buttons always turn it.
-- A tap on the front, or Enter, opens that project. On a mixed cube a tap opens the project its tile belongs to, and a
-  logo button brings up the side where that project's middle tile is.
-- Keys on Turn: arrows turn. On Twist: arrows move a marker, and past an edge turn the cube; Shift and an arrow twists.
-- Every twist is remembered, by hand or by "Mix it up", so "Put it back" always solves it. A cube solved by hand counts,
-  whichever way round it lies.
-- Six sides: with more projects it shows the first six, with fewer the spare sides open About.
-- Reduced motion: no arrival, no mixing, and turns are instant. Nothing is drawn while it is at rest.
-- CSS 3D, no library.
-- Not yet seen in a real browser when written: tests/cube.test.ts covers the turning and the puzzle.
