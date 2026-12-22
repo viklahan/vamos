@@ -121,7 +121,6 @@ ${this.about()}
 ${this.contents()}
 ${this.site.order.map(id => this.spread(id)).join('\n')}
 ${this.scripts(ids)}
-<script type="module" src="${esc(this.o.cubeSrc || '/public/cube.js')}"></script>
 </body>
 </html>
 `;
@@ -518,7 +517,8 @@ ${a.paras.map((x, i) => `<p${this.ed(['a', 'paras', i], { rich: true, list: true
 <script>
 ${CHARTS.replace('__SERIES__', JSON.stringify(series).replace(/</g, '\\u003c'))}
 </script>
-<script type="module" src="${esc(this.o.swarmSrc || '/public/about-swarm.js')}"></script>`;
+<script type="module" src="${esc(this.o.swarmSrc || '/public/about-swarm.js')}"></script>
+<script type="module" src="${esc(this.o.cubeSrc || '/public/cube.js')}"></script>`;
   }
 }
 
