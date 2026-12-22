@@ -5,3 +5,4 @@
 .mx{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
 .mx i{display:block;aspect-ratio:1;background:var(--acc);border-radius:2px}
 .toc a.t-gooner .nm{font-family:'Archivo',sans-serif;font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:29px;overflow-wrap:anywhere}
+.t-gooner .five b{font-style:normal;font-size:21px;font-weight:800}

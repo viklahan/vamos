@@ -82,7 +82,7 @@ test('a draft build: banner, noindex, self-hosted faces, only the pictures shown
   for (const f of readdirSync(join(r.out, 'fonts')).filter(f => f.endsWith('.woff2'))) assert.ok(fonts.includes(`../fonts/${f}`));
   assert.match(readFileSync(join(r.out, 'fonts', 'LICENSES.txt'), 'utf8'), /==== Inter ====/);
   const imgs = readdirSync(join(r.out, 'img'));
-  assert.ok(imgs.includes('logo-beuk.png') && imgs.includes('gg-matrix.jpg'));
+  assert.ok(imgs.includes('logo-beuk.png') && imgs.includes('gg-studio-kits.webp'));
   assert.equal(r.resume, 'resume.html');
   assert.match(html, /<a href="resume\.html">Résumé<\/a>/);
   assert.ok(r.notes.some(n => /No Edge or Chrome/.test(n)));
