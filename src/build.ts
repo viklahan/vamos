@@ -219,7 +219,7 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
   const t = trace(marked, c, o.date);
   if (t.wrong.length && !draft) throw new Refused('The built page shows numbers that do not trace to a passing fact, so nothing was written', t.wrong);
   const html = marked.replace(MARK, '');
-  if (/data-(fact|tier|block)=/.test(html)) throw new Refused('The build could not take its marks off the page');
+  if (/data-(fact|tier|block|ed)=/.test(html)) throw new Refused('The build could not take its marks off the page');
   if (/fonts\.(googleapis|gstatic)\.com/.test(html)) throw new Refused('The built page still asks Google Fonts for its faces');
   write('index.html', html);
 

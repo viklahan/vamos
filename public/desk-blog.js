@@ -98,6 +98,10 @@
   let bTimer = null;
   let lastFocusId = null;
   const bUndo = [];         // { dir, json }
+  const bRedo = [];         // what Undo took back; any new change empties it
+  let ipAt = null;          // the caret to put back once the frame reloads
+  let ipRedraw = null;
+  const syncUndo = () => { $('#undo').disabled = !bUndo.length; const r = $('#redo'); if (r) r.disabled = !bRedo.length; };
 
   const $ = s => ctx.$(s);
   const esc = s => ctx.esc(s);
@@ -244,12 +248,13 @@
       bUndo.push({ dir: e.dir, json: JSON.stringify(e.post) });
       if (bUndo.length > 80) bUndo.shift();
     }
+    bRedo.length = 0;
     bBurst = typing ? { dir: e.dir, field: typing } : null;
     fn(e.post);
     bPending = e.dir;
     clearTimeout(bTimer);
     if (typing) {
-      $('#undo').disabled = !bUndo.length;
+      syncUndo();
       ctx.saved('Unsaved changes');
       ctx.syncSaveUI?.();
       if (typing === 'defer-redraw') ctx.keepFocus(draw);
@@ -287,7 +292,8 @@
       ctx.showErr(null);
       ctx.saved(`Saved ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
       ctx.keepFocus(draw);
-      loadFrame();
+      // words typed on the page while this save was on its way are newer than the server's page: keep them showing
+      if (!bPending) loadFrame();
     } catch (err) {
       ctx.showErr(err);
       ctx.saved('Not saved');
@@ -310,21 +316,92 @@
     loadFrame();
   }
 
-  async function doUndo() {
-    const u = bUndo.pop();
+  /* Undo and Redo each save the version they bring back, as Undo always has. */
+  async function undoRedo(from, to, said) {
+    const u = from.pop();
     if (!u) return;
+    const now = posts().find(x => x.dir === u.dir);
+    if (now) to.push({ dir: u.dir, json: JSON.stringify(now.post) });
     bBurst = null;
     bPending = null;
+    ipAt = window.VamosInplace?.capture($('#site').contentDocument) || null;
     try {
       const r = await ctx.call('PUT', `/api/blog/${encodeURIComponent(u.dir)}`, JSON.parse(u.json));
       ctx.setD(r);
       curDir = r.blogPost?.dir || u.dir;
-      ctx.saved('Undone');
+      ctx.saved(said);
       ctx.syncSaveUI?.();
       ctx.keepFocus(draw);
       loadFrame();
-    } catch (e) { ctx.showErr(e); }
+    } catch (e) { if (now) to.pop(); from.push(u); ctx.showErr(e); }
+    syncUndo();
   }
+  const doUndo = () => undoRedo(bUndo, bRedo, 'Undone');
+  const doRedo = () => undoRedo(bRedo, bUndo, 'Redone');
+
+  /* ---------- typing on the page (public/desk-inplace.js) ---------- */
+  /** A path from data-ed: ['post', field] or ['b', block id, ...]. */
+  function ipTarget(q, path) {
+    if (path[0] === 'post') return { obj: q, rest: path.slice(1) };
+    return { obj: q.blocks.find(b => b.id === path[1]), rest: path.slice(2) };
+  }
+  const ipDig = (o, keys) => keys.reduce((x, k) => x?.[k], o);
+  const SPLITS = new Set(['p', 'lede']);
+  const ipBlog = {
+    blog: true,
+    frame: () => $('#site'),
+    sources: () => (currentPost()?.sources || []).length,
+    set(path, v) {
+      editPost(q => { const t = ipTarget(q, path); const o = ipDig(t.obj, t.rest.slice(0, -1)); if (o) o[t.rest[t.rest.length - 1]] = v; }, 'ip:' + JSON.stringify(path));
+      clearTimeout(ipRedraw);
+      ipRedraw = setTimeout(() => ctx.keepFocus(draw), 450);
+    },
+    splitItem(path, before, after) {
+      const i = path[path.length - 1];
+      ipAt = { path: JSON.stringify([...path.slice(0, -1), i + 1]), offset: 0 };
+      editPost(q => { const t = ipTarget(q, path); const arr = ipDig(t.obj, t.rest.slice(0, -1)); if (Array.isArray(arr)) { arr[i] = before; arr.splice(i + 1, 0, after); } });
+    },
+    joinItem(path, text, prevLen) {
+      const i = path[path.length - 1];
+      ipAt = { path: JSON.stringify([...path.slice(0, -1), i - 1]), offset: prevLen };
+      editPost(q => { const t = ipTarget(q, path); const arr = ipDig(t.obj, t.rest.slice(0, -1)); if (Array.isArray(arr) && i > 0) { arr[i - 1] = arr[i - 1] + text; arr.splice(i, 1); } });
+    },
+    /** Enter in a paragraph: the words after the caret start a new paragraph block just below. */
+    splitBlock(path, before, after) {
+      const post = currentPost(); if (!post) return;
+      const nid = nextBlockId(post);
+      ipAt = { path: JSON.stringify(['b', nid, 'text']), offset: 0 };
+      curBlockId = nid; btab = 'block'; activeSub = 'block';
+      editPost(q => { const i = q.blocks.findIndex(b => b.id === path[1]); if (i < 0) return; q.blocks[i].text = before; q.blocks.splice(i + 1, 0, { id: nid, t: 'p', text: after }); });
+    },
+    prevBlockEl(el) {
+      const post = currentPost(); const id = el.closest('[data-bblock]')?.dataset.bblock;
+      const i = post?.blocks.findIndex(b => b.id === id);
+      const prev = i > 0 ? post.blocks[i - 1] : null;
+      if (!prev || !SPLITS.has(prev.t)) return null;
+      return el.ownerDocument.querySelector(`[data-bblock="${CSS.escape(prev.id)}"]`);
+    },
+    /** Backspace at the start of a paragraph: it joins the paragraph above. */
+    joinBlock(path, text, prevLen) {
+      const post = currentPost(); if (!post) return;
+      const i = post.blocks.findIndex(b => b.id === path[1]);
+      const prev = post.blocks[i - 1];
+      if (!prev) return;
+      ipAt = { path: JSON.stringify(['b', prev.id, 'text']), offset: prevLen };
+      curBlockId = prev.id;
+      editPost(q => { const j = q.blocks.findIndex(b => b.id === path[1]); if (j < 1) return; q.blocks[j - 1].text = (q.blocks[j - 1].text || '') + text; q.blocks.splice(j, 1); });
+    },
+    focus(path) {
+      if (path[0] !== 'b' || (btab === 'block' && curBlockId === path[1])) return;
+      curBlockId = path[1]; btab = 'block'; activeSub = 'block';
+      ctx.keepFocus(draw);
+    },
+    save: () => flushBlog(),
+    undo: () => doUndo(),
+    redo: () => doRedo(),
+    focusMode: () => window.VamosColumns?.toggleFocus(),
+    escape: () => window.VamosColumns?.exitFocus(),
+  };
 
   async function uploadBlogPic(file, slug) {
     if (!file.type.startsWith('image/')) throw new Error(`${file.name} is not a picture`);
@@ -373,7 +450,7 @@
     $('#where').textContent = entry
       ? `${fmtInfo(postFmt(entry.post)).name} · ${entry.post.title}`
       : 'Writing · Blog Desk';
-    $('#undo').disabled = !bUndo.length;
+    syncUndo();
 
     $('#rail').innerHTML = renderRail(entry);
     renderBlogBar(entry);
@@ -926,6 +1003,7 @@
     const entry = currentEntry();
     try { f.dataset.keep = String(f.contentWindow?.scrollY || 0); } catch { f.dataset.keep = '0'; }
     f.classList.toggle('phone', viewport === 'phone');
+    if (!ipAt) ipAt = window.VamosInplace?.capture(f.contentDocument) || null;
     if (!entry) {
       f.src = `/blog?t=${Date.now()}`;
       return;
@@ -952,16 +1030,22 @@
   function onFrameLoad(doc) {
     if (!active || !doc) return;
     mark();
+    if (ctx.getMarks()) {
+      window.VamosInplace?.attach(doc, ipBlog);
+      window.VamosInplace?.restore(doc, ipAt);
+    }
+    ipAt = null;
     doc.addEventListener('click', e => {
       if (e.target.closest('header.bar, nav.back')) return;
+      const onText = !!e.target.closest('[data-ed]');   // the caret stays in the page; the panel follows along
       const headEl = e.target.closest('[data-bhead]');
       if (headEl) {
         e.preventDefault();
         btab = 'article';
         activeSub = headEl.dataset.bhead;
-        draw();
+        ctx.keepFocus(draw);
         mark();
-        ctx.focusEditableCard?.(activeSub, activeSub === 'article' ? 'aTitle' : 'aLeadAlt');
+        if (!onText) ctx.focusEditableCard?.(activeSub, activeSub === 'article' ? 'aTitle' : 'aLeadAlt');
         return;
       }
       const srcEl = e.target.closest('[data-bsrc]');
@@ -981,9 +1065,9 @@
       curBlockId = el.dataset.bblock;
       btab = 'block';
       activeSub = subEl?.dataset.bsub || 'block';
-      draw();
+      ctx.keepFocus(draw);
       mark();
-      ctx.focusEditableCard?.(activeSub);
+      if (!onText) ctx.focusEditableCard?.(activeSub);
     }, true);
 
     doc.addEventListener('dragover', e => {
@@ -1510,5 +1594,6 @@
     onChange,
     onClick,
     doUndo,
+    doRedo,
   };
 })();
