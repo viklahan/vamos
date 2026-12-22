@@ -345,6 +345,41 @@ function loadSite() {
 
 /* ---------- typing on the page (public/desk-inplace.js) ---------- */
 let ipAt = null, ipRedraw = null;   // the caret to put back once the frame reloads; the side panel's catch-up
+let ipNewBlock = null;              // a block just added from a "+": its words are selected once the frame reloads
+/* The "+" insert points on the page (public/desk-insert.js). The header stays first, and the links stay last. */
+const insCatalog = {
+  frame: () => $('#site'),
+  groups: () => [{ label: '', items: PALETTE }],
+  places() {
+    const p = P(), sec = $('#site').contentDocument?.getElementById(page);
+    if (!p || !sec) return [];
+    const el = id => sec.querySelector(`[data-block="${CSS.escape(id)}"]`);
+    const out = [];
+    p.blocks.forEach((b, k) => { if (k >= 1 && el(b.id)) out.push({ at: k, el: el(b.id) }); });
+    const last = p.blocks.at(-1);
+    if (last && last.t !== 'links' && el(last.id)) out.push({ at: p.blocks.length, el: el(last.id), end: true });
+    return out;
+  },
+  insert(at, t) {
+    const p = P(); if (!p) return;
+    confirmKey = null;
+    const nb = blank(t, p);
+    block = nb.id; tab = 'block'; activeCard = 'block'; ipNewBlock = nb.id;
+    edit('project', p.id, q => { q.blocks.splice(Math.min(Math.max(1, at), q.blocks.length), 0, nb); });
+  },
+};
+/** A block's line in the page outline: its kind, then its own heading or first words. */
+function outlineLabel(p, b) {
+  const s = b.t === 'header' ? (p.title || p.name) : b.h || b.paras?.[0] || b.pull || b.cap || b.say || b.left?.find(x => x.h)?.h || '';
+  const t = String(s).replace(/\*\*|`|\[([^\]]*)\]\([^)]*\)/g, '$1');
+  return t.length > 46 ? t.slice(0, 45) + '…' : t;
+}
+function outline(p) {
+  const n = p.blocks.length;
+  return `<h2 style="margin-top:16px">On this page</h2>
+  <ol class="ol" aria-label="Blocks on this page">${p.blocks.map((b, i) => `<li class="ob ${b.id === block ? 'on' : ''}" data-oblock="${esc(b.id)}"${i ? ' draggable="true"' : ''}><button class="go" data-goblock="${esc(b.id)}" ${b.id === block ? 'aria-current="true"' : ''}><span class="nm">${esc(NAME[b.t] || b.t)}</span><small>${esc(outlineLabel(p, b))}</small></button>${i ? `<span class="mv"><button data-omv="-1" data-oid="${esc(b.id)}" ${i <= 1 ? 'disabled' : ''} aria-label="Move ${esc(NAME[b.t] || b.t)} up">↑</button><button data-omv="1" data-oid="${esc(b.id)}" ${i >= n - 1 ? 'disabled' : ''} aria-label="Move ${esc(NAME[b.t] || b.t)} down">↓</button></span>` : ''}</li>`).join('')}</ol>
+  <p class="small">Drag a block, or use its arrows, to change its place. The header stays first.</p>`;
+}
 /** A path from data-ed: ['p', project, ...], ['b', project, block, ...], ['a', ...] (About), ['c', ...] (Contents). */
 function ipRoot(path) {
   const [r, ...rest] = path;
@@ -394,9 +429,11 @@ $('#site').addEventListener('load', () => {
   w.addEventListener('hashchange', () => { const h = w.location.hash.slice(1) || 'about'; if (h !== page) { page = h; block = null; activeCard = null; history.replaceState(null, '', '#' + page); draw(); } });
   if (!marks) return;
   mark();
+  window.VamosInsert?.attach(doc, insCatalog);
   window.VamosInplace?.attach(doc, ipCatalog);
-  window.VamosInplace?.restore(doc, ipAt);
-  ipAt = null;
+  if (ipNewBlock) window.VamosInsert?.focusBlock(doc, doc.getElementById(page)?.querySelector(`[data-block="${CSS.escape(ipNewBlock)}"]`));
+  else window.VamosInplace?.restore(doc, ipAt);
+  ipAt = null; ipNewBlock = null;
   doc.addEventListener('click', e => {
     if (e.target.closest('header.bar, .swarm-runway, .tiles a, .toc a, .cta a, #swarm-replay')) return;
     const onText = !!e.target.closest('[data-ed]');   // the caret stays in the page; the panel follows along
@@ -500,6 +537,7 @@ function rail() {
   const row = (id, no, drag) => `<li class="pr ${id === page ? 'on' : ''}" data-page="${esc(id)}" ${drag ? 'draggable="true"' : ''}><button class="go" data-go="${esc(id)}" ${id === page ? 'aria-current="page"' : ''}><span class="no">${no}</span><span class="nm">${esc(pname(id))}</span>${holds(id) ? `<span class="hc" title="Things that hold back publish">${holds(id)}</span>` : ''}</button>${drag ? `<span class="mv"><button data-mv="-1" data-id="${esc(id)}" aria-label="Move ${esc(pname(id))} up">↑</button><button data-mv="1" data-id="${esc(id)}" aria-label="Move ${esc(pname(id))} down">↓</button></span>` : ''}</li>`;
   return `<h2>Pages</h2><ol class="pl">${row('about', '', 0)}${row('contents', '', 0)}${o.map((id, i) => row(id, String(i + 1).padStart(2, '0'), 1)).join('')}</ol>
   <p class="small">Drag a project, or use its arrows, to change the contents order.</p>
+  ${P() ? outline(P()) : ''}
   ${out.length ? `<h2 style="margin-top:16px">Not in the contents</h2><ol class="pl">${out.map(id => `<li class="pr ${id === page ? 'on' : ''}"><button class="go" data-go="${esc(id)}"><span class="nm">${esc(pname(id))}</span></button><span class="mv"><button data-addorder="${esc(id)}" aria-label="Add ${esc(pname(id))} to the contents">＋</button></span></li>`).join('')}</ol>` : ''}
   <h2 style="margin-top:16px">New project</h2>
   <label class="fld"><span>Id (letters and digits)</span><input id="newId" autocomplete="off"></label>
@@ -1281,6 +1319,10 @@ document.addEventListener('click', async e => {
   }
   if (t.id === 'newProj') { const r = await act('POST', '/api/project', { id: $('#newId').value.trim(), name: $('#newName').value.trim() }); if (r?.made) go(r.made); return; }
   if (t.dataset.goblock !== undefined) { confirmKey = null; if (t.dataset.goblock) { block = t.dataset.goblock; tab = 'block'; draw(); $('#site').contentDocument?.querySelector(`[data-block="${CSS.escape(block)}"]`)?.scrollIntoView({ block: 'center' }); } else if (t.dataset.gofact) { tab = 'sources'; draw(); document.querySelector(`#side [data-fact="${CSS.escape(t.dataset.gofact)}"]`)?.scrollIntoView({ block: 'center' }); } return; }
+  if (t.dataset.omv && p) {
+    const id = t.dataset.oid, d = +t.dataset.omv;
+    return edit('project', p.id, q => { const bl = q.blocks, i = bl.findIndex(x => x.id === id), j = i + d; if (i >= 1 && j >= 1 && j < bl.length) [bl[i], bl[j]] = [bl[j], bl[i]]; });
+  }
   if (t.dataset.act && p) {
     const b = blk(); if (!b) return;
     if (t.dataset.act === 'none') { confirmKey = null; block = null; return draw(); }
@@ -1536,6 +1578,24 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('vamos-focus') && $('#prevwrap').dataset.open !== '1' && $('#pubwrap').dataset.open !== '1') { window.VamosColumns?.exitFocus(); return; }
   if (e.key === 'Escape' && $('#prevwrap').dataset.open === '1') { closePreview(); return; }
   if (e.key === 'Escape' && $('#pubwrap').dataset.open === '1') { $('#pubwrap').dataset.open = '0'; $('#pubwrap').innerHTML = ''; }
+});
+/* Drag a block in the page outline to give it a new place. */
+let dragBlock = null;
+document.addEventListener('dragstart', e => { const r = e.target.closest?.('.ob[draggable]'); if (r) { dragBlock = r.dataset.oblock; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragBlock); } catch { /* old engine */ } } });
+document.addEventListener('dragover', e => { const r = e.target.closest?.('.ob'); if (dragBlock && r && r.dataset.oblock !== P()?.blocks[0]?.id) { e.preventDefault(); document.querySelectorAll('.ob.drop').forEach(x => x !== r && x.classList.remove('drop')); r?.classList.add('drop'); } });
+document.addEventListener('dragend', () => { dragBlock = null; document.querySelectorAll('.ob.drop,.ob.dragging').forEach(x => x.classList.remove('drop', 'dragging')); });
+document.addEventListener('drop', e => {
+  const r = e.target.closest?.('.ob'); if (!r || !dragBlock) return;
+  e.preventDefault();
+  const from = dragBlock, to = r.dataset.oblock; dragBlock = null;
+  document.querySelectorAll('.ob.drop').forEach(x => x.classList.remove('drop'));
+  if (from === to || !P()) return;
+  edit('project', page, q => {
+    const bl = q.blocks, i = bl.findIndex(x => x.id === from); if (i < 1) return;
+    const [m] = bl.splice(i, 1);
+    const j = Math.max(1, bl.findIndex(x => x.id === to) + (bl.findIndex(x => x.id === to) >= i ? 1 : 0));
+    bl.splice(j, 0, m);
+  });
 });
 /* Drag a project in the rail to reorder. */
 let dragId = null;
