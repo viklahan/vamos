@@ -389,7 +389,8 @@ About page, stylish and rich enough that recruiters want to go through it.
 - deploy.yml: npm ci (package-lock.json now lists three), typecheck and tests, then the covenant check. Held on a
   push: a warning, nothing built. Held on a run started by hand, or a check that did not finish: the run fails. The
   secrets are looked for in a step of their own, because a step's if: can't read them.
-- Reads, 21 Dec 2026 (in content/): 62 held back before, 50 after.
+- LinkedIn and the contact email on About: given by V in chat, 21 Dec 2026.
+- Reads, 21 Dec 2026 (in content/): 62 held back before, 48 after (these two included).
   - MeadowBee, main@eef3be4: 59 commits, 7 days old, 45 UI components (src/components/*.tsx), 23 test files
     (**/*.test.{ts,tsx}). Both globs give the sample's 28 and 7 at 37b5fd6 (17 Dec), so they count the same thing.
     6 public MCP tools, read through Claude's Meadowbee connector.

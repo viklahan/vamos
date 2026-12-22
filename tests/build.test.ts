@@ -49,7 +49,7 @@ function settleAll(dir: string): Content {
   }
   const a = c.site.about;
   a.drafted = [];
-  a.elsewhere = a.elsewhere.map(r => r[2] === 'REQUEST' ? [r[0], r[0] === 'Email' ? 'me@example.com' : 'https://www.linkedin.com/in/example', 'OBSERVED', '', ''] : r);
+  a.elsewhere = a.elsewhere.map(r => r[0] === 'Email' || r[0] === 'LinkedIn' ? [r[0], r[0] === 'Email' ? 'me@example.com' : 'https://www.linkedin.com/in/example', 'OBSERVED', '', ''] : r);
   writeFileSync(join(dir, 'content', 'site.json'), JSON.stringify(c.site, null, 2));
   return load(join(dir, 'content'), join(dir, 'public'));
 }

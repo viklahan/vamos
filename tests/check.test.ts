@@ -73,11 +73,13 @@ test('the imported sample: what holds and what passes, as recorded on 19 Dec 202
   for (const k of ['perDay', 'commits', 'busiestDay', 'fileMix', 'typescriptFiles']) assert.ok(!holds('beuk').some(x => x.fact === k), k);
   // Every Onvify number holds: the sample names no repository for them.
   assert.ok(Object.keys(c.projects.onvify.facts).every(k => holds('onvify').some(x => x.fact === k)));
-  // The landing page waits on V's read of the parts Claude drafted, and on LinkedIn and a contact address;
-  // not on the résumé (made at build time). Its numbers are V's word, and the product count is worked out.
+  // The landing page waits on V's read of the parts Claude drafted. V gave LinkedIn and the contact address on
+  // 21 Dec 2026. It does not wait on the résumé (made at build time). Its numbers are V's word, and the product count is worked out.
   const about = holds('about').map(x => x.msg);
   assert.equal(about.filter(m => /drafted by Claude/.test(m)).length, c.site.about.drafted!.length);
-  assert.deepEqual(about.filter(m => !/drafted by Claude/.test(m)).map(m => m.split(':')[0]), ['LinkedIn', 'Email']);
+  assert.deepEqual(about.filter(m => !/drafted by Claude/.test(m)), []);
+  for (const r of c.site.about.elsewhere) if (r[0] === 'LinkedIn' || r[0] === 'Email') Object.assign(r, { 1: '', 2: 'REQUEST' });
+  assert.deepEqual(check(c, T).filter(x => x.page === 'about' && x.lvl === 'hold' && !/drafted by Claude/.test(x.msg)).map(x => x.msg.split(':')[0]), ['LinkedIn', 'Email'], 'an empty address still holds');
   assert.ok(items.some(x => x.page === 'about' && x.lvl === 'word' && x.fact === 'years'));
 });
 
