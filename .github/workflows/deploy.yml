@@ -9,7 +9,11 @@ on:
       - 'public/**'
       - 'src/**'
       - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: vamos-prod-deploy
@@ -28,16 +32,68 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
-      - name: Run covenant check and test suite
-        run: npm test
+      - name: Run typecheck and test suite
+        run: |
+          npm run typecheck
+          npm test
+
+      # While the covenant check holds anything back there is no site to build. A push then ends here, with the list,
+      # and nothing is deployed. A run you start by hand asks for a deploy, so there it fails instead.
+      - name: Covenant check
+        id: covenant
+        shell: bash
+        run: |
+          code=0
+          npm run --silent check > check.txt || code=$?
+          cat check.txt
+          held=$(sed -n 's/^Held back (\([0-9][0-9]*\))$/\1/p' check.txt)
+          if [ -z "$held" ]; then
+            echo "::error::The covenant check did not finish (exit $code)."
+            exit 1
+          fi
+          { echo '## Covenant check'; echo '```'; cat check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$held" -eq 0 ] && [ "$code" -eq 0 ]; then
+            echo "clear=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "clear=false" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "::error::Not deployed: $held held back. npm run check lists them."
+            exit 1
+          fi
+          echo "::warning::Not built or deployed: $held held back. npm run check lists them."
 
       - name: Build production Catalog + Blog site
+        if: steps.covenant.outputs.clear == 'true'
         run: npm run site
 
+      # A step's if: can't read secrets, so this step reads them and says only whether they are all there.
+      - name: Look for the server's settings
+        id: target
+        if: steps.covenant.outputs.clear == 'true'
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          SSH_HOST: ${{ secrets.HETZNER_HOST }}
+          SSH_USER: ${{ secrets.HETZNER_USER }}
+          REMOTE_PATH: ${{ secrets.HETZNER_PATH }}
+        run: |
+          missing=
+          [ -n "$SSH_HOST" ] || missing="$missing HETZNER_HOST"
+          [ -n "$SSH_USER" ] || missing="$missing HETZNER_USER"
+          [ -n "$SSH_KEY" ] || missing="$missing HETZNER_SSH_KEY"
+          [ -n "$REMOTE_PATH" ] || missing="$missing HETZNER_PATH"
+          if [ -n "$missing" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Built, not deployed. These repository secrets are not set:$missing"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy dist/ to Hetzner Cloud
-        if: ${{ secrets.HETZNER_HOST != '' && secrets.HETZNER_SSH_KEY != '' && secrets.HETZNER_PATH != '' }}
+        if: steps.covenant.outputs.clear == 'true' && steps.target.outputs.ready == 'true'
         env:
           SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
           SSH_HOST: ${{ secrets.HETZNER_HOST }}

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { load, validate, BLOCK_TYPES } from './content.ts';
 import { Renderer } from './render.ts';
 import { check, numbersIn, factIssues } from './check.ts';
+import { checkPosts } from './claims.ts';
 import { Refused, saveProject, saveSite, newProject, deleteProject, deleteProjectFact, deleteSiteFact, savePicture, inbox, settle, reread, isFile, MAX_UPLOAD } from './store.ts';
 import { FONTS } from './fonts.ts';
 import { build, type BuildOptions } from './build.ts';
@@ -110,11 +111,12 @@ export function app(root = ROOT, buildOpts: Partial<BuildOptions> = {}, pipeOpts
       const c = load(join(root, 'content'), join(root, 'public'));
       const problems = validate(c);
       const t = today();
+      const blog = listBlogPosts(root);
       /* What the inspector shows beside each field: the numbers each block's text holds, and each fact's issues. */
       const numbers = problems.length ? {} : Object.fromEntries(Object.values(c.projects).map(p => [p.id, Object.fromEntries(p.blocks.map(b => [b.id, numbersIn(p, b)]))]));
       const issues = problems.length ? {} : Object.fromEntries([...Object.values(c.projects).map(p => [p.id, p] as const), ['about', { facts: c.site.about.facts } as unknown as Project] as const]
         .map(([id, p]) => [id, Object.fromEntries(Object.entries(p.facts).map(([k, f]) => [k, factIssues(p, k, f, t)]))]));
-      return { site: c.site, projects: c.projects, problems, items: problems.length ? [] : check(c, t), today: t, inbox: inbox(root), fonts: FONTS, blocks: BLOCK_TYPES, blog: listBlogPosts(root), blogBlocks: BLOG_BLOCK_TYPES, blogFormats: BLOG_FORMATS, blogCategories: BLOG_CATEGORIES, blogNoteKickers: BLOG_NOTE_KICKERS, blogFontPresets: BLOG_FONT_PRESETS, blogQuoteStyles: BLOG_QUOTE_STYLES, logos: VAMOS_LOGOS, projectLogos: PROJECT_LOGOS, version: getBuildVersion(ROOT), pipeline: pipelineStatus(root, pipeOpts.env), numbers, issues };
+      return { site: c.site, projects: c.projects, problems, items: problems.length ? [] : [...check(c, t), ...checkPosts(blog)], today: t, inbox: inbox(root), fonts: FONTS, blocks: BLOCK_TYPES, blog, blogBlocks: BLOG_BLOCK_TYPES, blogFormats: BLOG_FORMATS, blogCategories: BLOG_CATEGORIES, blogNoteKickers: BLOG_NOTE_KICKERS, blogFontPresets: BLOG_FONT_PRESETS, blogQuoteStyles: BLOG_QUOTE_STYLES, logos: VAMOS_LOGOS, projectLogos: PROJECT_LOGOS, version: getBuildVersion(ROOT), pipeline: pipelineStatus(root, pipeOpts.env), numbers, issues };
     };
     try {
       if (req.method !== 'GET' && req.method !== 'HEAD') {

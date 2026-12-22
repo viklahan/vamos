@@ -80,5 +80,7 @@ Vamos ships both **The Catalog** (`dist/index.html`) and **The Blog** (`dist/blo
      - `npm run ship` — build Catalog + Blog, commit & push to `main`, and rsync `dist/` to Hetzner.
      - `npm run deploy` — build and rsync `dist/` directly to Hetzner (`-- --dry-run` to preview).
      - `npm run publish -- --direct` — build and commit/push directly to `main` (omit `--direct` for a PR).
-4. **Automatic CI/CD**: `.github/workflows/deploy.yml` runs tests, builds `dist/`, and rsyncs to Hetzner on every push to `main` once you add `HETZNER_HOST`, `HETZNER_USER`, `HETZNER_SSH_KEY`, `HETZNER_PATH` (and optional `HETZNER_PORT`) in your repository's GitHub Secrets.
+   Published posts are held to the same check as the spreads: a post that breaks a required editorial rule, or makes a
+   claim with no source, can't be published, and one edited that way later stops the build, publish and deploy.
+4. **Automatic CI/CD**: `.github/workflows/deploy.yml` runs the tests and the covenant check on every push to `main`. While anything is held back it stops there with a warning and deploys nothing (a run started by hand fails instead). With nothing held it builds `dist/` and rsyncs it to Hetzner, once you add `HETZNER_HOST`, `HETZNER_USER`, `HETZNER_SSH_KEY`, `HETZNER_PATH` (and optional `HETZNER_PORT`) in your repository's GitHub Secrets.
 

@@ -369,3 +369,31 @@ About page, stylish and rich enough that recruiters want to go through it.
   folders changed.
 - Not done: the 1600 and 800 px WebP copies of pictures (2.5). They need an image tool, and the only one on hand
   without a new dependency is the browser, which could not be tested here. Pictures are copied as stored.
+
+
+14. LAUNCH BLOCKERS, AS FIXED (21 Dec 2026)
+
+- The 3D intro's opening line (the swarm) is made from About facts: about.intro lists their keys, and each is said
+  as its value and its own label ("15,000 devices across remote deployments."). They are ticked under "The numbers"
+  in the desk. The check and the trace cover them, and the trace refuses any other number in that line.
+- Blog posts obey the covenant (claims.ts). A number in a post passes when its own sentence, table row or spec row
+  cites a listed source ([^1]), or when V marks it as his word (post.ties: block id, then the number). A quote or
+  excerpt block needs one or the other too, under the key "quote". The title, summary and lead caption (block
+  "head") can't carry a citation, so a number there passes when the article backs the same number. A source needs a
+  title, and an address or a publisher. Pictures need alt text unless marked decorative. The score on a verdict card
+  is V's opinion and is not read as a claim.
+- Publishing a draft refuses on any failed required rule or open claim. A published post may be saved with one open,
+  as a spread may, but it then holds back every build, publish and deploy (page "blog/<folder>" in the check).
+  Drafts hold nothing back. "My word" is dropped when the number or quotation it was given to leaves the block.
+- The number check no longer takes a word that only opens a sentence for a name, so "In 40 cases" is a claim.
+- deploy.yml: npm ci (package-lock.json now lists three), typecheck and tests, then the covenant check. Held on a
+  push: a warning, nothing built. Held on a run started by hand, or a check that did not finish: the run fails. The
+  secrets are looked for in a step of their own, because a step's if: can't read them.
+- Reads, 21 Dec 2026 (in content/): 62 held back before, 50 after.
+  - MeadowBee, main@eef3be4: 59 commits, 7 days old, 45 UI components (src/components/*.tsx), 23 test files
+    (**/*.test.{ts,tsx}). Both globs give the sample's 28 and 7 at 37b5fd6 (17 Dec), so they count the same thing.
+    6 public MCP tools, read through Claude's Meadowbee connector.
+  - Quiet Shelf, main@6771f2d: 151 commits, 5 services (app/services/*/router.py), 282 test functions (the same
+    count gives the sample's 207 at 2de1f59), no accounts (README). Its Python build is back on main since 20 Dec.
+  - Still V's: Quiet Shelf's file mix, beuk's import formats, which DONUT and which GoonerGraphics the spreads
+    describe (their repositories now hold different builds), and access to Onvify.

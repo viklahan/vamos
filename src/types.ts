@@ -164,6 +164,8 @@ export interface Site {
     /** Numbers on the landing page. A fact worked out from "@order" counts the projects in the contents order. */
     facts: Record<string, Fact>;
     stats: string[];
+    /** The facts the 3D intro's opening line shows, by key. Left out, the line shows no numbers. */
+    intro?: string[];
     story: { h: string; title: string; steps: [string, string][] };
     career: { start: number; end: number | null; when: string; where: string; role: string; points: string[] }[];
     works: [string, string[]][];

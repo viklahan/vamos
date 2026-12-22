@@ -363,6 +363,9 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
     const a = this.site.about, now = Number(this.o.buildDate.slice(0, 4));
     const fact = (k: string) => a.facts[k];
     const mark = (k: string) => this.o.marks && a.facts[k] ? ` data-fact="${esc('about.' + k)}" data-tier="${a.facts[k].tier}"` : '';
+    /* The 3D intro's opening line. Its numbers are facts, said in the facts' own labels, so it can't claim more than they do. */
+    const lower = (l: string) => /^[A-Z][a-z]/.test(l) ? l[0].toLowerCase() + l.slice(1) : l;
+    const intro = (a.intro || []).filter(fact).map(k => `<span${mark(k)}>${esc(fmt(fact(k).v))}</span> ${esc(lower(fact(k).l))}. `).join('');
     const from = Math.min(...a.career.map(c => c.start)), to = now + 1, span = to - from;
     const pct = (y: number) => ((y - from) / span * 100).toFixed(2);
     const years: number[] = []; for (let y = from; y <= now; y += 2) years.push(y);
@@ -375,7 +378,7 @@ ${s.rows.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join(
 <div class="swarm-hud">
 <div class="swarm-beat swarm-beat-1" id="swarm-beat-1">
 <p class="swarm-kicker">${esc(a.kicker)} · ${esc(a.team)}</p>
-<p class="swarm-signal-line">15,000 live devices. 3,000 traced on one site. Move to fracture the signal.</p>
+<p class="swarm-signal-line">${intro}Move to fracture the signal.</p>
 </div>
 <div class="swarm-beat swarm-beat-2" id="swarm-beat-2">
 <p class="swarm-role-line">${esc(a.role)} · ${esc(a.employer)}</p>

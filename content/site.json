@@ -119,6 +119,10 @@
       "team",
       "built"
     ],
+    "intro": [
+      "devices",
+      "site"
+    ],
     "story": {
       "h": "From the field",
       "title": "Recording gaps on a live site",
