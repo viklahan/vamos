@@ -30,21 +30,21 @@
   "facts": {
     "perDay": {
       "l": "Commits per day",
-      "v": "2026-12-15:3 2026-12-16:4 2026-12-17:13 2026-12-18:14 2026-12-19:1",
+      "v": "2026-12-15:3 2026-12-16:4 2026-12-17:13 2026-12-18:14 2026-12-19:13 2026-12-20:5 2026-12-21:7",
       "tier": "OBSERVED",
       "src": {
         "k": "repo",
-        "ref": "viklahan/meadowbee main@d888107",
+        "ref": "viklahan/meadowbee main@eef3be4",
         "label": "repository history",
         "how": "git log --format=%as, counted per day"
       },
-      "read": "2026-12-19",
-      "note": "Was 2026-12-15:3 2026-12-16:4 2026-12-17:13 … (OBSERVED, viklahan/meadowbee main@907962f) before the read on 2026-12-19.",
+      "read": "2026-12-21",
+      "note": "Was 2026-12-15:3 2026-12-16:4 2026-12-17:13 … (OBSERVED, viklahan/meadowbee main@d888107) before the read on 2026-12-21.",
       "pull": "git.perDay"
     },
     "daysOld": {
       "l": "Days old",
-      "v": 5,
+      "v": 7,
       "tier": "DERIVED",
       "src": {
         "k": "derived",
@@ -54,11 +54,11 @@
         ],
         "calc": "days"
       },
-      "read": "2026-12-19"
+      "read": "2026-12-21"
     },
     "commits": {
       "l": "Commits",
-      "v": 35,
+      "v": 59,
       "tier": "DERIVED",
       "src": {
         "k": "derived",
@@ -68,34 +68,50 @@
         ],
         "calc": "sum"
       },
-      "read": "2026-12-19"
+      "read": "2026-12-21"
     },
     "uiComponents": {
       "l": "UI components",
-      "v": 28,
-      "tier": "LEAD",
+      "v": 45,
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/meadowbee main@eef3be4",
+        "label": "repository file list",
+        "how": "files matching src/components/*.tsx",
+        "glob": "src/components/*.tsx"
+      },
+      "pull": "git.count",
+      "note": "Was 28 (LEAD, Catalog sample, no source named) before the read on 2026-12-21.",
+      "read": "2026-12-21"
     },
     "testFiles": {
       "l": "Test files",
-      "v": 7,
-      "tier": "LEAD",
+      "v": 23,
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/meadowbee main@eef3be4",
+        "label": "repository file list",
+        "how": "files matching **/*.test.{ts,tsx}",
+        "glob": "**/*.test.{ts,tsx}"
+      },
+      "pull": "git.count",
+      "note": "Was 7 (LEAD, Catalog sample, no source named) before the read on 2026-12-21.",
+      "read": "2026-12-21"
     },
     "mcpTools": {
-      "l": "MCP tools",
+      "l": "Public MCP tools",
       "v": 6,
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "mcp",
+        "ref": "MeadowBee MCP server, tool list as Claude’s Meadowbee connector shows it",
+        "label": "MCP server, tool list",
+        "how": "tools/list, through the connector: meadowbee_check_spelling, meadowbee_generate_study_sheet, meadowbee_get_sticker_pack, meadowbee_get_word_clues, meadowbee_get_word_of_the_day, meadowbee_start_spelling_quiz"
+      },
+      "read": "2026-12-21",
+      "note": "Was 6, labelled “MCP tools” (LEAD, Catalog sample, no source named). viklahan/meadowbee-mcp main@e791e64 registers 13 tools in all; the other seven need a family’s own sign-in, so the public server leaves them out."
     }
   },
   "blocks": [
@@ -307,7 +323,7 @@
       "left": [
         {
           "k": "area",
-          "h": "Four days, cumulative commits",
+          "h": "Commits, cumulative",
           "fact": "perDay"
         },
         {
@@ -330,5 +346,13 @@
     }
   ],
   "logo": "img/logo-meadow.png",
-  "logoAlt": "MeadowBee logo: an illustrated smiling bee in round glasses and a tan cardigan holding a honey dipper inside a warm cream circle"
+  "logoAlt": "MeadowBee logo: an illustrated smiling bee in round glasses and a tan cardigan holding a honey dipper inside a warm cream circle",
+  "ties": {
+    "mea3": {
+      "six": "mcpTools"
+    },
+    "mea4": {
+      "six": "mcpTools"
+    }
+  }
 }

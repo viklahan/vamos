@@ -10,6 +10,7 @@ import { FONTS_LINK, dLabel } from './render.ts';
 import { typoStyle } from './fonts.ts';
 import { Refused, MAX_UPLOAD } from './store.ts';
 import { renderVamosLogoSvg, type VamosLogoId } from './brand.ts';
+import { claimsIn, covenantRule, postHolds, type Claim } from './claims.ts';
 import type { CardTypo, Site } from './types.ts';
 
 export type BlogPostFormat = 'thought' | 'essay' | 'deep-dive' | 'review';
@@ -205,6 +206,8 @@ export interface BlogPost {
   leadPic?: { src: string; alt: string; decorative?: boolean; caption?: string };
   blocks: BlogBlock[];
   sources: BlogSource[];
+  /** Claims V marked as his word: block id (or "head" for the title and summary), then the number, or "quote". */
+  ties?: Record<string, Record<string, 'v'>>;
 }
 
 export interface BlogPostEntry {
@@ -215,6 +218,8 @@ export interface BlogPostEntry {
   words: number;
   readMinutes: number;
   rules: BlogRuleResult[];
+  /** Every number and quotation in the post, and how each is backed (claims.ts). */
+  claims: Claim[];
 }
 
 export interface BlogRuleResult {
@@ -875,7 +880,7 @@ export function listBlogPosts(root: string): BlogPostEntry[] {
       const post = JSON.parse(readFileSync(jsonPath, 'utf8')) as BlogPost;
       const draft = dir.startsWith('_');
       const words = countWords(post);
-      entries.push({ dir, draft, post, words, readMinutes: readMinutes(words), rules: checkBlogPost(post) });
+      entries.push({ dir, draft, post, words, readMinutes: readMinutes(words), rules: [...checkBlogPost(post), covenantRule(post)], claims: claimsIn(post) });
     } catch { /* ignore unreadable folder */ }
   }
   entries.sort((a, b) => {
@@ -908,7 +913,7 @@ function starterScaffold(format: BlogPostFormat): { dek: string; blocks: BlogBlo
         dek: 'A brief observation worth setting down before it fades.',
         blocks: [
           { id: 'b1', t: 'lede', text: 'Start with the moment, question, or small realization that sparked this note.' },
-          { id: 'b2', t: 'p', text: 'Expand the thought in a paragraph or two. Use **bold**, *italic*, or [links](https://example.com) naturally.' },
+          { id: 'b2', t: 'p', text: 'Expand the thought in a short paragraph. Use **bold**, *italic*, or [links](https://example.com) naturally.' },
           { id: 'b3', t: 'note', kicker: 'Reflection', title: 'Open question', text: 'What still feels unresolved or worth returning to later?' },
         ],
         sources: [],
@@ -1002,6 +1007,17 @@ export function createBlogDraft(
   return getBlogPost(root, dir)!;
 }
 
+/** "My word" is for the claim it was given to: once that number or quotation leaves the block, the mark goes too. */
+function pruneTies(p: BlogPost): void {
+  if (!p.ties) return;
+  const claims = claimsIn(p), kept: Record<string, Record<string, 'v'>> = {};
+  for (const [block, map] of Object.entries(p.ties)) for (const [key, by] of Object.entries(map || {}))
+    if (by === 'v' && claims.some(c => c.block === block && c.key === key)) (kept[block] ||= {})[key] = 'v';
+  if (Object.keys(kept).length) p.ties = kept; else delete p.ties;
+}
+
+/** Save a post, draft or published. A published post may be saved with something open, as a spread may: the check
+ *  then lists it (claims.ts, checkPosts) and nothing builds, publishes or deploys until it is settled. */
 export function saveBlogPost(root: string, dirKey: string, post: BlogPost): BlogPostEntry {
   const cur = getBlogPost(root, dirKey);
   if (!cur) throw new Refused(`No blog post "${dirKey}"`);
@@ -1014,6 +1030,7 @@ export function saveBlogPost(root: string, dirKey: string, post: BlogPost): Blog
   };
   const problems = validateBlogPost(clean);
   if (problems.length) throw new Refused('Not saved: the post has problems', problems);
+  pruneTies(clean);
 
   let targetDir = cur.dir;
   const desired = cur.draft ? `_draft-${clean.slug}` : `${clean.date}-${clean.slug}`;
@@ -1031,8 +1048,8 @@ export function publishBlogDraft(root: string, dirKey: string): BlogPostEntry {
   const cur = getBlogPost(root, dirKey);
   if (!cur) throw new Refused(`No blog post "${dirKey}"`);
   if (!cur.draft) return cur;
-  const problems = validateBlogPost(cur.post);
-  if (problems.length) throw new Refused('Cannot publish: fix post errors first', problems);
+  const holds = postHolds(cur.post);
+  if (holds.length) throw new Refused(`Not published: ${holds.length} ${holds.length === 1 ? 'thing holds' : 'things hold'} this post back`, holds.map(h => h.msg));
   const targetDir = `${cur.post.date}-${cur.post.slug}`;
   const dest = join(root, 'content', 'blog', targetDir);
   if (existsSync(dest)) throw new Refused(`A published post already exists at "${targetDir}"`);

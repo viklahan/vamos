@@ -278,6 +278,7 @@
           const fresh = r.blog.find(x => x.dir === (r.blogPost?.dir || dir));
           if (fresh) {
             e.rules = fresh.rules;
+            e.claims = fresh.claims;
             e.words = fresh.words;
             e.readMinutes = fresh.readMinutes;
           }
@@ -777,7 +778,24 @@
       }
     }
     h += `</div>`;
-    return h;
+    return h + renderClaims(entry, b.id);
+  }
+
+  /* The covenant on a post: each number and quotation is cited in its own sentence, or marked as V's word. */
+  function renderClaims(entry, at) {
+    const claims = (entry.claims || []).filter(c => c.block === at);
+    if (!claims.length) return '';
+    const name = c => c.key === 'quote' ? 'This quotation' : `“${c.key}”`;
+    return `<h4>Claims in the text</h4><p class="small">${at === 'head'
+      ? 'A number in the title or summary passes when the article backs the same number, or when it is your word.'
+      : 'Each number or quotation needs a source. Cite one in the same sentence with <code>[^1]</code>, or say it is your word.'}</p>`
+      + claims.map((c, i) => c.ok === 'cited'
+        ? `<div class="rule ok"><span class="rk">Backed</span><div><b>${esc(name(c))}</b><span>Has a source.</span></div></div>`
+        : BF(`bClaim${i}`, name(c), c.ok, v => editPost(q => {
+          q.ties = q.ties || {};
+          q.ties[at] = q.ties[at] || {};
+          if (v) q.ties[at][c.key] = 'v'; else delete q.ties[at][c.key];
+        }), { kind: 'select', opts: [['', 'No source yet'], ['v', 'My word']] })).join('');
   }
 
   function convertBlockType(blockId, newType) {
@@ -848,6 +866,7 @@
         ${BF('aLeadCap', 'Lead caption', lead.caption || '', v => E(q => { q.leadPic = { ...lead, caption: v }; }, 'aLeadCap'))}
       ` : ''}
       </div>
+      ${renderClaims(entry, 'head')}
       <h4>Lifecycle</h4>
       <div class="bar">
         ${entry.draft
@@ -1453,9 +1472,15 @@
     saveNow: () => flushBlog(),
     discard: () => discardBlog(),
     currentEntry,
-    enter(dir) {
+    /** Open the writing desk, on a post and a place in it: a block, "head" (title and summary), or its rules. */
+    enter(dir, at) {
       active = true;
       if (dir) curDir = dir;
+      if (at !== undefined) {
+        const block = at && at !== 'head' ? at : null;
+        curBlockId = block; activeSub = block ? 'block' : null;
+        btab = block ? 'block' : at === 'head' ? 'article' : 'sources';
+      }
       if (!curDir && posts().length) curDir = posts()[0].dir;
       confirmDelete = false;
       $('#modeCatalog')?.classList.remove('on');

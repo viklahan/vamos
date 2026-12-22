@@ -15,13 +15,14 @@ import { fileURLToPath } from 'node:url';
 import { load, validate, factKeys } from './content.ts';
 
 const PKG_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-import { check, factIssues, type Item } from './check.ts';
+import { check, factIssues, NUM, type Item } from './check.ts';
+import { checkPosts } from './claims.ts';
 import { Renderer, themeRule } from './render.ts';
 import { resume } from './resume.ts';
 import { facesIn, selfHost, type Fetcher } from './webfonts.ts';
 import { findBrowser, printPdf } from './browser.ts';
 import { Refused } from './store.ts';
-import { esc, parse, all } from './html.ts';
+import { esc, parse, all, hasCls, isEl, type Node } from './html.ts';
 import { listBlogPosts, blogPictures, renderBlogIndexPage, renderBlogPostPage } from './blog.ts';
 import { getBuildVersion, standaloneLogoSvg } from './brand.ts';
 import type { Content, Project } from './types.ts';
@@ -71,22 +72,28 @@ export function pictures(c: Content): string[] {
 export function shownFacts(c: Content): string[] {
   const out: string[] = [];
   for (const id of c.site.order) for (const b of c.projects[id].blocks) if (b.t === 'stats' || b.t === 'mix') for (const k of factKeys(b)) out.push(`${id}.${k}`);
-  for (const k of c.site.about.stats) if (c.site.about.facts[k]) out.push(`about.${k}`);
+  for (const k of [...c.site.about.stats, ...(c.site.about.intro || [])]) if (c.site.about.facts[k]) out.push(`about.${k}`);
   return [...new Set(out)];
 }
 
 /** The second pass (6.2): every number the page shows from a fact carries its mark, and every marked fact passes.
+ *  The 3D intro's opening line may hold no number of its own: each one there must be a marked fact.
  *  Returns what is wrong, and how many were traced. */
 export function trace(html: string, c: Content, date: string): { wrong: string[]; traced: number } {
   const wrong: string[] = [];
   const marked = new Set<string>();
   const about = { facts: c.site.about.facts } as unknown as Project;
-  for (const e of all(parse(html), x => 'data-fact' in x.attrs)) {
-    const ref = e.attrs['data-fact'], i = ref.indexOf('.'), page = ref.slice(0, i), key = ref.slice(i + 1);
+  const page = parse(html);
+  const unmarked = (n: Node): string => !isEl(n) ? n : 'data-fact' in n.attrs ? ' ' : n.kids.map(unmarked).join('');
+  for (const e of all(page, x => hasCls(x, 'swarm-signal-line'))) {
+    for (const m of unmarked(e).matchAll(NUM)) wrong.push(`The 3D intro shows "${m[0]}", which is not tied to a fact`);
+  }
+  for (const e of all(page, x => 'data-fact' in x.attrs)) {
+    const ref = e.attrs['data-fact'], i = ref.indexOf('.'), id = ref.slice(0, i), key = ref.slice(i + 1);
     marked.add(ref);
-    const p = page === 'about' ? about : c.projects[page], f = p?.facts[key];
+    const p = id === 'about' ? about : c.projects[id], f = p?.facts[key];
     if (!f) { wrong.push(`${ref}: shown, but there is no such fact`); continue; }
-    if (page === 'about' && f.src.from?.includes('@order')) { if (f.v !== c.site.order.length) wrong.push(`${f.l}: does not match the contents order`); continue; }
+    if (id === 'about' && f.src.from?.includes('@order')) { if (f.v !== c.site.order.length) wrong.push(`${f.l}: does not match the contents order`); continue; }
     if (f.tier !== 'OBSERVED' && f.tier !== 'DERIVED') wrong.push(`${f.l} (${ref}): shown, but it is ${f.tier}`);
     for (const [lvl, msg] of factIssues(p, key, f, date)) if (lvl === 'hold') wrong.push(msg);
   }
@@ -119,7 +126,9 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
   const c = load(join(root, 'content'), join(root, 'public'));
   const problems = validate(c);
   if (problems.length) throw new Refused('content/ has problems, so nothing was built', problems);
-  const items = check(c, o.date);
+  /* Published posts go out with the site, so they are held to the same check as the spreads. */
+  const allBlog = listBlogPosts(root);
+  const items = [...check(c, o.date), ...checkPosts(allBlog)];
   const holds = items.filter(x => x.lvl === 'hold');
   if (holds.length && !draft) throw new Refused(`${holds.length} ${holds.length === 1 ? 'thing holds' : 'things hold'} back publish, so nothing was built. A draft build (npm run site:draft) shows the site as it stands.`, holds.map(h => `${h.page}: ${h.msg}`));
   const notes: string[] = [];
@@ -215,7 +224,6 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
   write('index.html', html);
 
   /* Static Writing / Blog pages (drafts with "_" prefix are always excluded from static builds). */
-  const allBlog = listBlogPosts(root);
   const posts = allBlog.filter(e => !e.draft);
   const blogDrafts = allBlog.length - posts.length;
   write('blog/index.html', renderBlogIndexPage(posts, {

@@ -7,7 +7,7 @@ import type { Block, Content, Fact, Project } from './types.ts';
 export type Level = 'hold' | 'word' | 'look';
 export interface Item { lvl: Level; page: string; block?: string; fact?: string; msg: string }
 
-const NUM = /\b(\d[\d,.]*|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b/gi;
+export const NUM = /\b(\d[\d,.]*|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b/gi;
 const WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const STALE_DAYS = 30;
 
@@ -60,20 +60,29 @@ export function prose(b: Block, p?: Project): string {
   return t.filter(Boolean).join(' \n ').replace(/\{source\}|\{range\}/g, ' ');
 }
 
+/** Capitalised only because they open a sentence, so a number after one is a claim ("In 40 cases") and not a name ("Node 22"). */
+const OPENERS = new Set('A About Across After All Almost An And Another Around As At Before Between But By Every First For From Having In Into Its Just Last Less Like More Most My Nearly No Of On Only Or Our Out Over Roughly Since So Some Than That The Their Then There These They This Those To Under Until Up We When With Within'.split(' '));
+
 /** Numbers that make a claim. Left out: a version after a name ("Node 22", "OAuth 2.1"), a number joined to a
- *  word ("two-step"), a date ("12 Nov 2026"), a ratio ("4:5"), and numbers that the block's own facts show. */
-export function numbersIn(p: Project, b: Block): string[] {
-  const text = prose(b, p), found = new Set<string>();
+ *  word ("two-step"), a date ("12 Nov 2026"), a ratio ("4:5"), and numbers that the block's own facts show (numbersIn). */
+export function claimedNumbers(text: string): string[] {
+  const found = new Set<string>();
   for (const m of text.matchAll(NUM)) {
     const before = text.slice(Math.max(0, m.index! - 24), m.index!), after = text.slice(m.index! + m[0].length, m.index! + m[0].length + 2);
-    if (/[A-Z][\w./]*\s$/.test(before) && /\d/.test(m[0])) continue;
+    const name = /([A-Z][\w./]*)\s$/.exec(before)?.[1];
+    if (name && !OPENERS.has(name) && /\d/.test(m[0])) continue;
     if (/^-[a-z]/i.test(after)) continue;
     if (/^\d+$/.test(m[0]) && (/^\s?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.test(text.slice(m.index! + m[0].length, m.index! + m[0].length + 5)) || /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) $/.test(before) || /^(19|20)\d\d$/.test(m[0]))) continue;
     if (/:$/.test(before) || /^:\d/.test(after)) continue;
     found.add(m[0].toLowerCase().replace(/[.,]$/, ''));
   }
+  return [...found];
+}
+
+export function numbersIn(p: Project, b: Block): string[] {
+  const found = claimedNumbers(prose(b, p));
   const known = new Set(factKeys(b).flatMap(k => { const f = p.facts[k]; return f ? String(f.v).toLowerCase().split(/[\s:]+/).concat([String(fmt(f.v)).toLowerCase()]) : []; }));
-  return [...found].filter(n => { const d = String(WORDS[n] ?? n.replace(/,/g, '')); return !known.has(d) && !known.has(n); });
+  return found.filter(n => { const d = String(WORDS[n] ?? n.replace(/,/g, '')); return !known.has(d) && !known.has(n); });
 }
 
 export function check(c: Content, today: string): Item[] {
@@ -108,7 +117,7 @@ export function check(c: Content, today: string): Item[] {
   }
   const a = c.site.about;
   const fakeP = { facts: a.facts } as unknown as Project;
-  for (const k of a.stats) {
+  for (const k of new Set([...a.stats, ...(a.intro || [])])) {
     const f = a.facts[k];
     if (!f) { add({ lvl: 'hold', page: 'about', msg: `The landing page shows a fact "${k}" that does not exist` }); continue; }
     if (f.src.from?.includes('@order')) {

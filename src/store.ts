@@ -159,6 +159,7 @@ export function deleteSiteFact(root: string, key: string): void {
   if (!c.site.about.facts[key]) throw new Refused(`No fact "${key}" on About`);
   delete c.site.about.facts[key];
   c.site.about.stats = (c.site.about.stats || []).filter(k => k !== key);
+  if (c.site.about.intro) c.site.about.intro = c.site.about.intro.filter(k => k !== key);
   mustBeValid(c);
   writeJson(root, 'content/site.json', c.site);
 }

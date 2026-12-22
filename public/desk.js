@@ -416,7 +416,7 @@ function syncBrand() {
 
 /* ---------- drawing the desk ---------- */
 const holds = pg => D.items.filter(x => x.page === pg && x.lvl === 'hold').length;
-const pname = id => id === 'contents' ? 'Contents' : id === 'about' ? 'About' : D.projects[id]?.name || id;
+const pname = id => id === 'contents' ? 'Contents' : id === 'about' ? 'About' : id.startsWith('blog/') ? (D.blog || []).find(e => `blog/${e.dir}` === id)?.post.title || id : D.projects[id]?.name || id;
 function draw() {
   if (!D) return;
   syncBrand();
@@ -833,6 +833,7 @@ function about() {
     ${F('aLede', 'Opening paragraph', a.lede, E((q, v) => q.lede = v, 'aLede'), { kind: 'text', rows: 6 })}
     </div>
     <h4>The numbers (${Object.keys(a.facts).length})</h4><div class="ticks">${Object.entries(a.facts).map(([k, f]) => `<label><input type="checkbox" data-atick="${esc(k)}" ${a.stats.includes(k) ? 'checked' : ''}> ${esc(f.l)}</label>`).join('')}</div>
+    <p class="small">In the 3D intro’s opening line, in each number’s own words:</p><div class="ticks">${Object.entries(a.facts).map(([k, f]) => `<label><input type="checkbox" data-aintro="${esc(k)}" ${(a.intro || []).includes(k) ? 'checked' : ''}> ${esc(f.l)}</label>`).join('')}</div>
     ${Object.keys(a.facts).map(k => factCard('site', 'site', a.facts, k)).join('')}
     <div class="card">
       <div class="fh"><b>Add an About fact</b></div>
@@ -1146,6 +1147,7 @@ document.addEventListener('change', async e => {
   if (x.type === 'file') { const fs = [...x.files]; if (x.dataset.up && fs.length) await addPictures(fs); return; }
   if (x.dataset.tick) { const k = x.dataset.tick, fld = x.dataset.field; edit('project', page, q => { const b = q.blocks.find(y => y.id === block); const cur = b[fld] || []; b[fld] = x.checked ? [...cur, k] : cur.filter(y => y !== k); if (!b[fld].length && fld === 'noteFacts') delete b[fld]; }, `tick_${fld}_${k}`); return; }
   if (x.dataset.atick) { const k = x.dataset.atick; edit('site', 'site', q => { q.about.stats = x.checked ? [...q.about.stats, k] : q.about.stats.filter(y => y !== k); }, `atick_${k}`); return; }
+  if (x.dataset.aintro) { const k = x.dataset.aintro; edit('site', 'site', q => { const on = (q.about.intro || []).filter(y => y !== k); q.about.intro = x.checked ? [...on, k] : on; }, `aintro_${k}`); return; }
   const s = setters[x.dataset.f]; if (!s) return;
   if (x.type === 'checkbox') s.set(x.checked); else if (x.tagName === 'SELECT') s.set(x.value);
 });
@@ -1191,6 +1193,7 @@ document.addEventListener('click', async e => {
   }
   if (t.dataset.goto !== undefined) {
     $('#pubwrap').dataset.open = '0'; $('#pubwrap').innerHTML = '';
+    if (t.dataset.goto.startsWith('blog/') && window.BlogDesk) { await saveNow(); return window.BlogDesk.enter(t.dataset.goto.slice(5), t.dataset.blk || ''); }
     if (window.BlogDesk?.isActive()) window.BlogDesk.leave();
     return go(t.dataset.goto, t.dataset.blk || null);
   }
@@ -1311,6 +1314,7 @@ document.addEventListener('click', async e => {
       return edit('site', 'site', q => {
         delete q.about.facts[key];
         q.about.stats = (q.about.stats || []).filter(k => k !== key);
+        if (q.about.intro) q.about.intro = q.about.intro.filter(k => k !== key);
       });
     }
     return edit('project', p.id, q => { detachProjectFact(q, key, D.today); });

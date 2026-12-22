@@ -437,7 +437,8 @@ test('API creates format-specific drafts, exposes formats/categories, and dist/ 
     const galImg = saveBlogPicture(dir, 'kyoto-tea-house', 'tea.png', Buffer.from('89504e470d0a1a0a', 'hex'));
     const bmImg = saveBlogPicture(dir, 'kyoto-tea-house', 'book.png', Buffer.from('89504e470d0a1a0a', 'hex'));
     const post = created.blogPost.post;
-    post.blocks.push(
+    /* Before the closing section: a picture inside it holds a review back. */
+    post.blocks.splice(2, 0,
       { id: 'bgal', t: 'gallery', layout: 'pair', images: [{ src: galImg, alt: 'Tea' }] },
       { id: 'bbm', t: 'bookmark', title: 'Guide', url: 'https://example.com', thumb: bmImg },
     );

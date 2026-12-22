@@ -294,7 +294,7 @@ test('Catalog and Blog renderers emit click-to-focus attributes only in marks mo
     ],
     sources: [{ id: 's1', title: 'Source one', typo: { font: 'Karla', size: 'sm' } }],
   };
-  const entry: BlogPostEntry = { dir: '_draft-typo-check', draft: true, post, words: 25, readMinutes: 1, rules: [] };
+  const entry: BlogPostEntry = { dir: '_draft-typo-check', draft: true, post, words: 25, readMinutes: 1, rules: [], claims: [] };
   const blogClean = renderBlogPostPage(entry, { site, marks: false });
   assert.doesNotMatch(blogClean, /data-bhead=/);
   assert.doesNotMatch(blogClean, /data-bsub=/);
