@@ -31,14 +31,17 @@
   "facts": {
     "fileMix": {
       "l": "Files by type",
-      "v": "Python:65 JSX:56 CSS:49 HTML:46 Markdown:35 TypeScript:21",
-      "tier": "LEAD",
+      "v": "Python:76 JSX:56 CSS:50 HTML:47 Markdown:37 TypeScript:27 TSX:19",
+      "tier": "OBSERVED",
       "src": {
         "k": "repo",
-        "label": "repository file list"
+        "ref": "viklahan/quietshelf main@6771f2d",
+        "label": "repository file list",
+        "how": "git ls-tree -r, by extension; vendor, node_modules, dist, build, pictures and fonts left out"
       },
-      "read": "2026-12-18",
-      "note": "Matches the tree at viklahan/quietshelf 2de1f59 (7 Dec 2026) exactly. Main was rebuilt on 18 Dec and put back on 20 Dec, with a new React front end beside it. Read on 2026-12-21, main@6771f2d has Python 76, JSX 56, CSS 50, HTML 47, Markdown 37, TypeScript 27 for the same kinds. Not refreshed until you choose."
+      "read": "2026-12-22",
+      "pull": "git.fileMix",
+      "note": "Was Python:65 JSX:56 CSS:49 HTML:46 Markdown:35 TypeScript:21, which matches 2de1f59 (7 Dec 2026). TSX is shown too now: 19 files, against 2 at 2de1f59."
     },
     "perDay": {
       "l": "Commits per day",
@@ -320,7 +323,7 @@
       "t": "mix",
       "h": "What the repository is made of",
       "fact": "fileMix",
-      "note": "Tracked files by type. Fonts and images not shown. {source}"
+      "note": "Tracked files by type. Fonts, images and smaller kinds not shown. {source}"
     },
     {
       "id": "qui7",

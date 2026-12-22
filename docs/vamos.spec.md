@@ -283,9 +283,8 @@ them until a source is recorded.
 - Onvify: every fact (82 cases, 11 gates, 552 rows, 204 runnable, 1,403 cases cross-referenced, 25 specs,
   97 unit tests, 6 MCP tools, the per-profile counts, commits per month). The sample names "the probe's
   profile tables" for some, with no path. The Onvify repository was not reachable from here.
-- beuk: server tests passing (2,204) needs a run; test files (593) needs its glob; import formats (7) needs
-  a file that lists them. Prose numbers to tie: "seven manuscript formats", "Forty route modules", "Eleven
-  tools", "35 SQL migrations" (the last two now have facts: 11 tools and 35 migrations were read today).
+- beuk: settled. Server tests passing (2,204) came off the page on 22 Dec, with no run to read it from. Import
+  formats is 8, from the README. Test files, route modules, tools and migrations have facts with their reads.
 - About: LinkedIn and a public contact address wait on V.
 
 

@@ -88,7 +88,7 @@ test('a draft build: banner, noindex, self-hosted faces, only the pictures shown
   assert.ok(r.notes.some(n => /No Edge or Chrome/.test(n)));
   const cv = readFileSync(join(r.out, 'resume.html'), 'utf8');
   assert.match(cv, /Vikrant Lahankar/);
-  assert.doesNotMatch(cv, /2,204/, 'server tests passing is a LEAD and never reaches the résumé');
+  assert.doesNotMatch(cv, /Cloud inference cost/, 'a LEAD on DONUT never reaches the résumé');
   assert.match(cv, /2,669/, 'beuk commits are worked out from an observed series');
 });
 
@@ -108,12 +108,13 @@ test('once every claim passes, the build writes dist/ with nothing held, and eve
 
 test('the trace finds a number shown without its mark', () => {
   const c = load('content');
+  c.projects.beuk.facts.importFormats.tier = 'LEAD';
   const html = new Renderer(c, { buildDate: DATE, marks: true, css: { shared: '', themes: {} } }).page();
   const ok = trace(html, c, DATE);
   assert.ok(ok.traced > 20);
   const cut = html.replace(/ data-fact="beuk\.testFiles" data-tier="OBSERVED"/, '');
   assert.ok(trace(cut, c, DATE).wrong.some(w => w.startsWith('beuk.testFiles')));
-  assert.ok(ok.wrong.some(w => /Server tests passing/.test(w)), 'a LEAD shown on the page is caught');
+  assert.ok(ok.wrong.some(w => /Import formats/.test(w)), 'a LEAD shown on the page is caught');
 });
 
 test('numbers in a spread header are checked too', () => {

@@ -83,15 +83,6 @@
         "calc": "max"
       }
     },
-    "serverTestsPassing": {
-      "l": "Server tests passing",
-      "v": 2204,
-      "tier": "LEAD",
-      "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
-    },
     "testFiles": {
       "l": "Test files",
       "v": 593,
@@ -135,12 +126,16 @@
     },
     "importFormats": {
       "l": "Import formats",
-      "v": 7,
-      "tier": "LEAD",
+      "v": 8,
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "help",
+        "ref": "viklahan/beuk main@6e7788f README.md",
+        "label": "README",
+        "how": "“Import a manuscript”: Word, OpenDocument, a web page, Markdown, plain text, RTF, PDF and EPUB"
+      },
+      "read": "2026-12-22",
+      "note": "Was 7 (LEAD, Catalog sample, no source named)."
     },
     "sqlMigrations": {
       "l": "SQL migrations",
@@ -183,7 +178,7 @@
       "h": "What it does",
       "paras": [
         "The studio keeps a shelf of manuscripts and a typesetting editor. Export builds an EPUB and runs it through EPUBCheck, lays out a cover wrap, and renders print PDFs including PDF/X. An export job ends as done or as failed with a reason. It never reports a pass it did not earn.",
-        "Imports accept seven manuscript formats. A weekly paper and a school of short courses run alongside the product."
+        "Imports accept eight manuscript formats. A weekly paper and a school of short courses run alongside the product."
       ],
       "stackH": "Stack",
       "stack": [
@@ -456,7 +451,6 @@
       "facts": [
         "commits",
         "busiestDay",
-        "serverTestsPassing",
         "testFiles",
         "typescriptFiles",
         "mcpTools",
@@ -482,6 +476,9 @@
   "logo": "img/logo-beuk.png",
   "logoAlt": "Beuk logo: a lowercase b whose stem is a book spine",
   "ties": {
+    "beu2": {
+      "eight": "importFormats"
+    },
     "beu3": {
       "35": "sqlMigrations",
       "forty": "routeModules",
