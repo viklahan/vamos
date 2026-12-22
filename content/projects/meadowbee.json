@@ -120,6 +120,30 @@
       "t": "header"
     },
     {
+      "id": "mea8",
+      "t": "screens",
+      "h": "The front door",
+      "items": [
+        {
+          "src": "img/meadowbee/landing-night.webp",
+          "alt": "MeadowBee’s landing page after dark: glowing bees swarm around the word moonbeam above the sign-in card.",
+          "w": 2000,
+          "h": 1250,
+          "title": "The meadow at night",
+          "text": "A swarm carries in a word before anyone signs in. Type your own and the bees spell that.",
+          "from": "MeadowBee, build 9",
+          "on": "2026-12-18",
+          "print": "straight",
+          "lift": {
+            "x": 19,
+            "y": 17,
+            "w": 48,
+            "h": 32
+          }
+        }
+      ]
+    },
+    {
       "id": "mea2",
       "t": "intro",
       "h": "What it does",
@@ -161,6 +185,64 @@
         "Word bank",
         "Badges",
         "Parent Hub"
+      ]
+    },
+    {
+      "id": "mea9",
+      "t": "screens",
+      "h": "In practice",
+      "items": [
+        {
+          "src": "img/meadowbee/voice-bee.webp",
+          "alt": "The Voice Spelling Bee round: five clue buttons, a row of empty letter boxes, and a green Tap and Spell Aloud button.",
+          "w": 2000,
+          "h": 1250,
+          "title": "Voice Spelling Bee",
+          "text": "Hear the word, ask for it slowly, in a sentence, or by its history, then spell it aloud or type it.",
+          "from": "MeadowBee, build 9",
+          "on": "2026-12-18",
+          "sample": "a made-up speller called Clover",
+          "lift": {
+            "x": 24.9,
+            "y": 30.7,
+            "w": 49.1,
+            "h": 30
+          }
+        },
+        {
+          "src": "img/meadowbee/meadow-map.webp",
+          "alt": "The Meadow Spelling Adventure Map: stage cards with gold stars along a path through Clover Valley and Honeybrook Ridge.",
+          "w": 2000,
+          "h": 1250,
+          "title": "Meadow map",
+          "text": "Stars open the next stage, and each chapter ends in a boss round with a gift.",
+          "from": "MeadowBee, build 9",
+          "on": "2026-12-18",
+          "sample": "a made-up speller called Clover",
+          "lift": {
+            "x": 49.2,
+            "y": 49.5,
+            "w": 37.6,
+            "h": 27
+          }
+        },
+        {
+          "src": "img/meadowbee/sticker-pack.webp",
+          "alt": "The sticker pack page: print and download buttons above cards for Zinnia Bee, Clover Bunny, Sunny Chick and Pippin Fox.",
+          "w": 2000,
+          "h": 1250,
+          "title": "Sticker pack",
+          "text": "A sheet of characters and badges to print, or to save one at a time.",
+          "from": "MeadowBee, build 9",
+          "on": "2026-12-18",
+          "sample": "a made-up speller called Clover",
+          "lift": {
+            "x": 11.4,
+            "y": 63.2,
+            "w": 38,
+            "h": 33
+          }
+        }
       ]
     },
     {

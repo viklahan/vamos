@@ -236,7 +236,7 @@ ${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}<
 ${b.items.map((s, i) => s.src ? plateHtml(s, before + i + 1, {
           title: this.o.edit ? `<span${this.ed(['b', p.id, b.id, 'items', i, 'title'])}>${esc(s.title)}</span>` : esc(s.title),
           text: s.text ? (this.o.edit ? `<span${this.ed(['b', p.id, b.id, 'items', i, 'text'], { rich: true })}>${rich(s.text)}</span>` : rich(s.text)) : '',
-          when: esc([s.from && s.on ? `Captured from ${s.from}, ${dLabel(s.on)}.` : '', s.sample ? `Shows ${s.sample}.` : ''].filter(Boolean).join(' ')),
+          when: esc([s.from && s.on ? (s.added ? `From ${s.from}, added ${dLabel(s.on)}.` : `Captured from ${s.from}, ${dLabel(s.on)}.`) : '', s.sample ? `Shows ${s.sample}.` : ''].filter(Boolean).join(' ')),
           attr: this.o.marks ? ` data-card="pic:${i}"` : '', typo: b.itemTypos?.[`pic:${i}`]
         }) : '').join('\n')}
 ${b.note ? `<p class="note"${this.ed(['b', p.id, b.id, 'note'])}>${esc(b.note)}</p>` : ''}</div>`;

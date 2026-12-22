@@ -105,6 +105,8 @@ export interface Screen {
   from: string;
   /** YYYY-MM-DD it was taken. */
   on: string;
+  /** Set when only the day it went into a repository is known: from names the repository, and the caption says "added". */
+  added?: true;
   /** What the picture shows when that isn't real use, e.g. "beuk’s own sample story". The caption says so. */
   sample?: string;
   /** The part lifted out in colour, in percent of the picture. Left out, the whole screen is shown in colour. */

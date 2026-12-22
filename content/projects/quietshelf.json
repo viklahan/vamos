@@ -120,6 +120,31 @@
       "t": "header"
     },
     {
+      "id": "qui9",
+      "t": "screens",
+      "h": "A story, mapped",
+      "items": [
+        {
+          "src": "img/quietshelf/story-map.webp",
+          "alt": "Quiet Shelf’s Story Map: character cards pinned to a dark corkboard, joined by threads labelled family, sibling and mentor.",
+          "w": 2000,
+          "h": 1250,
+          "title": "Story Map",
+          "text": "Paste a story and the people in it land on a corkboard, joined by what the page says about them.",
+          "from": "quietshelf.studio",
+          "on": "2026-12-22",
+          "sample": "a short made-up story",
+          "print": "straight",
+          "lift": {
+            "x": 11.6,
+            "y": 38.3,
+            "w": 45,
+            "h": 41.6
+          }
+        }
+      ]
+    },
+    {
       "id": "qui2",
       "t": "intro",
       "h": "What it does",
@@ -151,6 +176,48 @@
         ]
       ],
       "pull": "Hand over the hard part."
+    },
+    {
+      "id": "qui10",
+      "t": "screens",
+      "h": "On the shelf",
+      "items": [
+        {
+          "src": "img/quietshelf/blurb.webp",
+          "alt": "Quiet Shelf’s Blurb page: back-cover copy set on a mocked-up back cover with a barcode, and tabs for three takes.",
+          "w": 2000,
+          "h": 1250,
+          "title": "Blurb",
+          "text": "Back-cover copy, set on a back cover so it can be judged as one. Other takes wait behind it.",
+          "from": "quietshelf.studio",
+          "on": "2026-12-22",
+          "sample": "a short made-up story",
+          "print": "straight",
+          "lift": {
+            "x": 36.3,
+            "y": 39,
+            "w": 27.5,
+            "h": 60.6
+          }
+        },
+        {
+          "src": "img/quietshelf/format.webp",
+          "alt": "Quiet Shelf’s Format page: four theme cards, Classic Literary, Cozy, Modern Clean and Children’s, each showing a line set in its own type.",
+          "w": 2000,
+          "h": 1250,
+          "title": "Format",
+          "text": "Pick a feeling and see it set in type before the book is built.",
+          "from": "quietshelf.studio",
+          "on": "2026-12-22",
+          "print": "straight",
+          "lift": {
+            "x": 28.2,
+            "y": 9.7,
+            "w": 43.7,
+            "h": 34.6
+          }
+        }
+      ]
     },
     {
       "id": "qui3",

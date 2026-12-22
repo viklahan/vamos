@@ -411,6 +411,7 @@ SCREENS (22 Dec 2026)
   when it was taken (from, on) and, when it shows made-up data, whose (sample). The check holds back a screen with no
   picture, title, alt text, place or date, and reads the words for numbers like any other block. It cannot tell a
   capture from a mock-up. That stays V's word.
+- When only the day a picture went into a repository is known, added says so and the caption reads "From …, added …".
 - lift is a box in percent of the picture; src/plates.ts works out everything else from it (sizes, side, beam, where
   the caption goes). Without a lift the whole screen shows in colour. print: "straight" leaves light light, for a dark
   app or a screen full of pictures. Plates are numbered through the spread.
@@ -420,3 +421,7 @@ SCREENS (22 Dec 2026)
 - Motion: the lift rises out of the plate the first time it is seen. Not with reduced motion, not in the desk, and
   without JavaScript every plate stands finished and its link opens the picture.
 - beuk's four are from beuk.studio, signed out, showing its own sample story, 22 Dec 2026, on a 1440 x 900 window.
+- MeadowBee's four come from its own repository (public/tour), taken on 18 Dec 2026: the build stamp in the pictures and
+  the commit are ten minutes apart. The speller, Clover, is made up. Quiet Shelf's three are from quietshelf.studio,
+  22 Dec 2026, with a short story written for the pictures; the ones in its repository show an older build.
+  GoonerGraphics' one was already on its page, from its README. DONUT and Onvify have no captures yet.

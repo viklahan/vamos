@@ -43,10 +43,12 @@ test('with nothing lifted the whole screen shows in colour', () => {
 test('the caption says where, when and whose sample it is, and plates count on through the spread', () => {
   const c = site([one({ sample: 'beuk’s own sample story' }), one()]);
   c.projects.beuk.blocks.splice(3, 0, { id: 'beuU', t: 'screens', h: '', items: [one()] } as Block);
-  const h = page(c);
+  const h = page(c).match(/<section[^>]*id="beuk"[\s\S]*?<\/section>/)![0];
   assert.ok(h.includes('Captured from beuk.studio, 22 Dec 2026. Shows beuk’s own sample story.'));
   assert.deepEqual([...h.matchAll(/class="pl-no">(Plate \d+)/g)].map(m => m[1]), ['Plate 1', 'Plate 2', 'Plate 3']);
 });
+test('a picture whose day is only known from a repository says so', () =>
+  assert.ok(page(site([one({ from: 'the X repository', added: true })])).includes('From the X repository, added 22 Dec 2026.')));
 test('the script ships only with plates, never in the desk, and parses', () => {
   assert.ok(page(site([one()])).includes('pl-view'));
   assert.ok(!page(site([one()]), { edit: true }).includes('pl-view'));
