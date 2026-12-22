@@ -397,3 +397,16 @@ About page, stylish and rich enough that recruiters want to go through it.
     count gives the sample's 207 at 2de1f59), no accounts (README). Its Python build is back on main since 20 Dec.
   - Still V's: Quiet Shelf's file mix, beuk's import formats, which DONUT and which GoonerGraphics the spreads
     describe (their repositories now hold different builds), and access to Onvify.
+
+
+15. THE PROJECT CUBE (22 Dec 2026)
+
+- public/cube.js and public/cube.css, on Contents above the list. One side for each project, in its own theme. It is
+  built in the browser from the contents list (.toc), so it shows only what the list says and brings no claim of its
+  own. The list stays the plain way to every project, and stands alone with no script or no 3D.
+- Drag, arrow keys or the logo buttons turn it; a tap on the front, or Enter, opens that project. A finger moving up
+  or down scrolls the page. "Mix it up" twists it and remembers every twist, so "Put it back" always solves it.
+- Six sides: with more projects it shows the first six, with fewer the spare sides open About.
+- Reduced motion: no arrival, no mixing, and turns are instant. Nothing is drawn while it is at rest.
+- CSS 3D, no library.
+- Not yet seen in a real browser when written: tests/cube.test.ts covers the turning and the puzzle.
