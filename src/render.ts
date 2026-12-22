@@ -119,10 +119,16 @@ ${this.o.banner ? `<div class="draftbar">${esc(this.o.banner)}</div>\n` : ''}${t
 ${this.about()}
 ${this.contents()}
 ${this.site.order.map(id => this.spread(id)).join('\n')}
-${this.scripts(ids)}
+${this.scripts(ids)}${this.plates()}
 </body>
 </html>
 `;
+  }
+
+  /** The plates' script, on a page that has any; the desk edits them, so it goes without. */
+  plates(): string {
+    const any = this.site.order.some(id => this.P(id).blocks.some(b => b.t === 'screens'));
+    return any && !this.o.edit ? `\n<script>\n${PLATES}\n</script>` : '';
   }
 
   bar(): string {
@@ -526,7 +532,7 @@ ${a.paras.map((x, i) => `<p${this.ed(['a', 'paras', i], { rich: true, list: true
 </script>
 <script>
 ${CHARTS.replace('__SERIES__', JSON.stringify(series).replace(/</g, '\\u003c'))}
-</script>${!this.o.edit && this.site.order.some(id => this.P(id).blocks.some(b => b.t === 'screens')) ? `\n<script>\n${PLATES}\n</script>` : ''}
+</script>
 <script type="module" src="${esc(this.o.swarmSrc || '/public/about-swarm.js')}"></script>`;
   }
 }
