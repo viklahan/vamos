@@ -12,7 +12,7 @@ const KINDS = { repo: 'Repository', help: 'Help file or README', mcp: 'MCP serve
 const PULLS = { '': 'Not refreshed by a re-read', 'git.perDay': 'Commits per day (git log)', 'git.fileMix': 'File mix (git ls-tree)', 'git.count': 'A count of files (git ls-tree and a glob)', 'mcp.tools': 'MCP tool count (tools/list)' };
 const PALETTE = [
   ['text', 'Text', 'A paragraph or two'], ['pull', 'Pull quote', 'One line, set large'], ['intro', 'What it does + stack', 'Two columns, like every spread'],
-  ['picture', 'Picture', 'One picture, with alt text'], ['gallery', 'Gallery', 'A row of pictures that scrolls sideways'], ['flow', 'Flow', 'Steps joined by arrows'],
+  ['picture', 'Picture', 'One picture, with alt text'], ['gallery', 'Gallery', 'A row of pictures that scrolls sideways'], ['screens', 'Screens', 'Real screenshots as blueprints, one part lifted out in colour'], ['flow', 'Flow', 'Steps joined by arrows'],
   ['arch', 'Architecture lanes', 'Layers with their parts'], ['graph', 'Code graph (Graphify)', 'Subsystem dependency map & hub modules'], ['cards', 'Cards', 'A row of short cards'], ['stackfull', 'Stack, in full', 'Groups of chips'],
   ['mcp', 'MCP tools', 'An example ask and the tool list'], ['mix', 'File mix', 'From a file-mix fact'], ['stats', 'Charts and facts', 'A facts grid and charts'],
   ['matrix', 'Picture matrix', 'A picture with row and column labels'], ['links', 'Links', 'Buttons at the foot of the spread']
@@ -477,7 +477,7 @@ $('#site').addEventListener('load', () => {
 });
 const P = () => D.projects[page];
 const blk = () => P()?.blocks.find(b => b.id === block);
-const dropOK = id => { const b = P()?.blocks.find(x => x.id === id); return b && ['gallery', 'picture', 'matrix', 'header'].includes(b.t); };
+const dropOK = id => { const b = P()?.blocks.find(x => x.id === id); return b && ['gallery', 'screens', 'picture', 'matrix', 'header'].includes(b.t); };
 function mark() {
   const doc = $('#site').contentDocument; if (!doc) return;
   doc.querySelectorAll('.vamos-on,.vamos-held,.vamos-sub-on').forEach(x => x.classList.remove('vamos-on', 'vamos-held', 'vamos-sub-on'));
@@ -577,7 +577,7 @@ function blockTab(p) {
   const b = blk();
   const i = b ? p.blocks.indexOf(b) : -1;
   const palette = at => `<div class="pal" role="menu">${PALETTE.map(([t, n, s]) => `<button role="menuitem" data-add="${t}" data-at="${at}"><b>${esc(n)}</b><span>${esc(s)}</span></button>`).join('')}</div>`;
-  if (!b) return `<p class="small">Click any part of the spread to edit it. Drop pictures straight onto a gallery, picture, matrix or header.</p>
+  if (!b) return `<p class="small">Click any part of the spread to edit it. Drop pictures straight onto a gallery, screens, picture, matrix or header.</p>
     ${D.projectLogos?.[p.id] ? `<div class="card"><div class="fh"><b>Project logo</b>${p.logo ? `<img src="/${esc(p.logo)}" alt="" width="34" height="34" style="border-radius:7px;object-fit:contain">` : ''}</div><button type="button" class="primary" data-openlogo="${esc(p.id)}">Browse ${D.projectLogos[p.id].length} logo samples…</button></div>` : ''}
     <h4>Add a block at the end</h4>${palette(p.blocks.length - (p.blocks.at(-1)?.t === 'links' ? 1 : 0))}${checkList(p.id)}`;
   const E = (fn, typing) => edit('project', p.id, q => fn(q.blocks.find(x => x.id === b.id), q), typing);
@@ -737,6 +737,21 @@ function blockTab(p) {
         + b.items.map((g, k) => {
           const sk = `pic:${k}`;
           return `<div class="b-subcard${activeCard === sk ? ' card-focus' : ''}" data-edit-card="${sk}"${typoPreviewAttr(b.itemTypos?.[sk])}><div class="fh"><b>Picture ${k + 1}</b><span class="mv"><button type="button" data-gmv="-1" data-gi="${k}" ${k === 0 ? 'disabled' : ''} aria-label="Move picture up">↑</button><button type="button" data-gmv="1" data-gi="${k}" ${k === b.items.length - 1 ? 'disabled' : ''} aria-label="Move picture down">↓</button></span></div>${itemTypo(sk)}<div class="pics"><img src="/${esc(g.src)}" alt=""></div>${T('gAlt' + k, `Alt text`, g.alt, (x, v) => x.items[k].alt = v)}${T('gCap' + k, `Caption`, g.cap, (x, v) => x.items[k].cap = v)}<button type="button" data-gdel="${k}">Remove picture ${k + 1}</button></div>`;
+        }).join('')
+        + T('bNote', 'Note', b.note || '', (x, v) => { if (v) x.note = v; else delete x.note; }, { kind: 'text', rows: 2 });
+      break;
+    case 'screens':
+      h += T('bH', 'Heading', b.h, (x, v) => x.h = v) + `<p class="small">Real screenshots only. Say where and when each was taken: the page prints it.</p><label class="file">Add screenshots<input type="file" accept="image/*" multiple data-up="screens"></label>`
+        + b.items.map((s, k) => {
+          const sk = `pic:${k}`, I = (id, label, key, o) => T(`${id}${k}`, label, s[key] || '', (x, v) => { if (v || key === 'title' || key === 'alt' || key === 'from' || key === 'on') x.items[k][key] = v; else delete x.items[k][key]; }, o);
+          const L = (id, label, key) => T(`${id}${k}`, label, String(s.lift[key]), (x, v) => { const n = Number(v); if (v.trim() && Number.isFinite(n) && x.items[k].lift) x.items[k].lift[key] = n; });
+          return `<div class="b-subcard${activeCard === sk ? ' card-focus' : ''}" data-edit-card="${sk}"${typoPreviewAttr(b.itemTypos?.[sk])}><div class="fh"><b>Screen ${k + 1}</b><span class="mv"><button type="button" data-gmv="-1" data-gi="${k}" ${k === 0 ? 'disabled' : ''} aria-label="Move screen up">↑</button><button type="button" data-gmv="1" data-gi="${k}" ${k === b.items.length - 1 ? 'disabled' : ''} aria-label="Move screen down">↓</button></span></div>${itemTypo(sk)}`
+            + (s.src ? `<p class="small">Drag a box over the part to lift out.</p>${window.VamosPlates.picker(k, esc(s.src), s.lift)}` : '')
+            + (s.lift ? `<div class="row4">${L('scX', 'Left %', 'x')}${L('scY', 'Top %', 'y')}${L('scW', 'Wide %', 'w')}${L('scH', 'High %', 'h')}</div>` : `<p class="small">Nothing is lifted, so the whole screen shows in colour.</p>`)
+            + I('scT', 'Title', 'title') + I('scTx', 'What it shows', 'text', { kind: 'text', rows: 2 }) + I('scA', 'Alt text', 'alt', { kind: 'text', rows: 2 })
+            + `<div class="row2">${I('scF', 'Taken from', 'from', { ph: 'beuk.studio' })}${I('scO', 'Taken on', 'on', { kind: 'date' })}</div>` + F(`scQ${k}`, 'I only know the day it was added to that repository', !!s.added, v => E(x => { if (v) x.items[k].added = true; else delete x.items[k].added; }), { kind: 'check' }) + I('scS', 'If it shows sample data, whose', 'sample', { ph: 'the app’s own sample story' })
+            + `<div class="row2">${F(`scP${k}`, 'Print', s.print || '', v => E(x => { if (v) x.items[k].print = v; else delete x.items[k].print; }), { kind: 'select', opts: [['', 'Blueprint (light screens)'], ['light', 'Light print (light screens)'], ['straight', 'Straight (dark screens)']] })}${F(`scD${k}`, 'Lift stands on the', s.side || '', v => E(x => { if (v) x.items[k].side = v; else delete x.items[k].side; }), { kind: 'select', opts: [['', 'Best side'], ['left', 'Left'], ['right', 'Right']] })}</div>`
+            + `<div class="bar"><label class="file" style="margin:0">Replace the picture<input type="file" accept="image/*" data-up="screen:${k}"></label>${s.lift ? `<button type="button" data-nolift="${k}">Lift nothing</button>` : ''}<button type="button" data-gdel="${k}">Remove</button></div></div>`;
         }).join('')
         + T('bNote', 'Note', b.note || '', (x, v) => { if (v) x.note = v; else delete x.note; }, { kind: 'text', rows: 2 });
       break;
@@ -1210,24 +1225,34 @@ async function go(pg, b = null) {
   draw();
   try { $('#site').contentWindow.location.hash = page; } catch { /* not loaded yet */ }
 }
-async function addPictures(files) {
+async function addPictures(files, swap = null) {
   const p = P(), b = blk(); if (!p || !b || !files.length) return;
   try {
     const ups = [];
-    for (const f of b.t === 'gallery' ? files : files.slice(0, 1)) ups.push(await upload(f, p.id));
+    for (const f of swap === null && (b.t === 'gallery' || b.t === 'screens') ? files : files.slice(0, 1)) {
+      const r = b.t === 'screens' ? await window.VamosPlates.ready(f) : { file: f };
+      ups.push({ ...await upload(r.file, p.id), dark: r.dark });
+    }
     edit('project', p.id, q => {
       const x = q.blocks.find(y => y.id === b.id);
       if (x.t === 'gallery') x.items.push(...ups.map(u => ({ src: u.src, alt: '', cap: u.name, w: u.w, h: u.h })));
+      else if (x.t === 'screens') {
+        const look = u => ({ src: u.src, w: u.w, h: u.h, ...(u.dark ? { print: 'straight' } : {}) });
+        /* A new capture keeps the words and the box, but not the date: that belonged to the old one. */
+        if (swap !== null) { if (x.items[swap]) { delete x.items[swap].print; Object.assign(x.items[swap], look(ups[0]), { on: '' }); } }
+        else x.items.push(...ups.map(u => ({ ...look(u), alt: '', title: u.name, from: x.items.at(-1)?.from || '', on: '' })));
+      }
       else if (x.t === 'picture') Object.assign(x, { src: ups[0].src, alt: '', w: ups[0].w, h: ups[0].h });
       else if (x.t === 'matrix') Object.assign(x, { src: ups[0].src, alt: '', iw: ups[0].w, ih: ups[0].h });
       else if (x.t === 'header') { q.logo = ups[0].src; q.logoAlt = ''; }
     });
   } catch (e) { showErr(e); }
 }
+if (window.VamosPlates) window.VamosPlates.onLift = (k, lift) => { const p = P(); if (p && blk()?.t === 'screens') edit('project', p.id, q => { const s = q.blocks.find(x => x.id === block)?.items?.[k]; if (s) s.lift = lift; }); };
 function blank(t, p) {
   const firstFact = Object.keys(p.facts)[0] || '';
   const base = { text: { paras: ['New paragraph.'] }, pull: { pull: 'A line set large.' }, intro: { h: 'What it does', paras: ['What it does.'], stackH: 'Stack', stack: [['App', 'What it is built with']] },
-    picture: { src: '', alt: '', w: 0, h: 0 }, gallery: { h: 'Pictures', items: [] }, flow: { h: 'How it flows', steps: [['Step one', 'What happens'], ['Step two', 'What happens', 1]] },
+    picture: { src: '', alt: '', w: 0, h: 0 }, gallery: { h: 'Pictures', items: [] }, screens: { h: 'On screen', items: [] }, flow: { h: 'How it flows', steps: [['Step one', 'What happens'], ['Step two', 'What happens', 1]] },
     arch: { h: 'Architecture', lanes: [['Layer', 'Where it runs', 0, [['Part', 'What it does']]]] }, graph: { h: 'Codebase structure & dependency graph', ref: '', mode: 'EXTRACTED', nodes: [], edges: [], hubs: [] }, cards: { h: 'Cards', cards: [['Card', 'What it says']] }, stackfull: { h: 'Stack, in full', groups: [['App', []]] },
     mcp: { h: 'Works inside an AI assistant · MCP', say: 'An example ask.', intro: 'What the server does.', tools: [] }, mix: { h: 'What the repository is made of', fact: firstFact, note: '{source}' },
     stats: { left: [], facts: [] }, matrix: { h: 'Every size', cols: [], rows: [], src: '', alt: '', iw: 0, ih: 0 }, links: { items: [] } }[t];
@@ -1245,7 +1270,7 @@ document.addEventListener('change', async e => {
   const x = e.target;
   if (x.id === 'shipDry') { shipDryRun = x.checked; return; }
   if (window.BlogDesk?.isActive()) { await window.BlogDesk.onChange(e); return; }
-  if (x.type === 'file') { const fs = [...x.files]; if (x.dataset.up && fs.length) await addPictures(fs); return; }
+  if (x.type === 'file') { const fs = [...x.files]; if (x.dataset.up && fs.length) await addPictures(fs, x.dataset.up.startsWith('screen:') ? +x.dataset.up.slice(7) : null); return; }
   if (x.dataset.tick) { const k = x.dataset.tick, fld = x.dataset.field; edit('project', page, q => { const b = q.blocks.find(y => y.id === block); const cur = b[fld] || []; b[fld] = x.checked ? [...cur, k] : cur.filter(y => y !== k); if (!b[fld].length && fld === 'noteFacts') delete b[fld]; }, `tick_${fld}_${k}`); return; }
   if (x.dataset.atick) { const k = x.dataset.atick; edit('site', 'site', q => { q.about.stats = x.checked ? [...q.about.stats, k] : q.about.stats.filter(y => y !== k); }, `atick_${k}`); return; }
   if (x.dataset.aintro) { const k = x.dataset.aintro; edit('site', 'site', q => { const on = (q.about.intro || []).filter(y => y !== k); q.about.intro = x.checked ? [...on, k] : on; }, `aintro_${k}`); return; }
@@ -1345,7 +1370,9 @@ document.addEventListener('click', async e => {
   }
   if (t.dataset.add && p) { confirmKey = null; const nb = blank(t.dataset.add, p), at = Math.max(1, +t.dataset.at); block = nb.id; return edit('project', p.id, q => { q.blocks.splice(at, 0, nb); }); }
 
-  /* Gallery picture CRUD */
+  if (t.dataset.nolift !== undefined && p) return edit('project', p.id, q => { const s = q.blocks.find(x => x.id === block)?.items?.[+t.dataset.nolift]; if (s) delete s.lift; });
+
+  /* Gallery picture CRUD (screens too) */
   if (t.dataset.gdel !== undefined && p) return edit('project', p.id, q => { const b = q.blocks.find(x => x.id === block); if (!b?.items) return; const n = b.items.length, idx = +t.dataset.gdel; b.items.splice(idx, 1); delMapTypo(b, 'itemTypos', 'pic', idx, n); });
   if (t.dataset.gmv !== undefined && p) {
     const i = +t.dataset.gi, d = +t.dataset.gmv;

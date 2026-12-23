@@ -147,6 +147,7 @@ The sample's parts, as blocks. Fact fields name keys in the project's facts.
 11. picture      one upload, alt, caption.
 12. gallery      a sideways row of uploads (GoonerGraphics' seven designs).
 13. matrix       a picture with row and column labels (GoonerGraphics' render matrix).
+    screens      real screenshots as plates, one part lifted out (see "Screens", before 14).
 14. timeline     dated rows (the About career).
 15. links        buttons at the foot.
 Contents and About are pages, not projects. Their fields are in site.json.
@@ -368,6 +369,33 @@ About page, stylish and rich enough that recruiters want to go through it.
   folders changed.
 - Not done: the 1600 and 800 px WebP copies of pictures (2.5). They need an image tool, and the only one on hand
   without a new dependency is the browser, which could not be tested here. Pictures are copied as stored.
+
+
+SCREENS (22 Dec 2026)
+
+- A "screens" block shows real screenshots of the app as catalogue plates. The whole screen is printed as a blueprint
+  in the project's own ink and paper (theme.acc and theme.card), one part is cut out of it, and that part stands
+  beside it in full colour and larger, with a beam joining the two. Pointing at a plate, or reaching its link by
+  keyboard, brings the real colours back; opening it shows the whole screen.
+- Nothing is drawn. The blueprint is CSS blending over the same picture file, and the lifted part is a crop of it, so
+  a plate costs one picture. The covenant holds for pictures too: the block takes captures only, each says where and
+  when it was taken (from, on) and, when it shows made-up data, whose (sample). The check holds back a screen with no
+  picture, title, alt text, place or date, and reads the words for numbers like any other block. It cannot tell a
+  capture from a mock-up. That stays V's word.
+- When only the day a picture went into a repository is known, added says so and the caption reads "From …, added …".
+- lift is a box in percent of the picture; src/plates.ts works out everything else from it (sizes, side, beam, where
+  the caption goes). Without a lift the whole screen shows in colour. print: "straight" leaves light light, for a dark
+  app or a screen full of pictures. print: "light" is dark ink on pale paper; beuk uses it (V, 22 Dec 2026). Plates are numbered through the spread.
+- In the desk: drop screenshots on the block, drag the box on the picture (or type it), fill in the words. A picture
+  over 2,000 px, or heavier than its WebP, is stored as WebP at 2,000 px. Safari can't write WebP, so there the file is
+  stored as it was chosen. Replacing a picture keeps the words and the box and clears the date.
+- Motion: the lift rises out of the plate the first time it is seen. Not with reduced motion, not in the desk, and
+  without JavaScript every plate stands finished and its link opens the picture.
+- beuk's four are from beuk.studio, signed out, showing its own sample story, 22 Dec 2026, on a 1440 x 900 window.
+- MeadowBee's four come from its own repository (public/tour), taken on 18 Dec 2026: the build stamp in the pictures and
+  the commit are ten minutes apart. The speller, Clover, is made up. Quiet Shelf's three are from quietshelf.studio,
+  22 Dec 2026, with a short story written for the pictures; the ones in its repository show an older build.
+  GoonerGraphics' one was already on its page, from its README. DONUT and Onvify have no captures yet.
 
 
 14. LAUNCH BLOCKERS, AS FIXED (21 Dec 2026)

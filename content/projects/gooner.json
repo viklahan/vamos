@@ -115,6 +115,33 @@
       "t": "header"
     },
     {
+      "id": "goo6",
+      "t": "screens",
+      "h": "The Studio",
+      "items": [
+        {
+          "src": "img/gg-studio-editor.webp",
+          "alt": "The Studio: the rendered Matchday flyer on the left, and on the right the editor open on line-ups, rivalry and numbers, with the export buttons below",
+          "w": 1440,
+          "h": 960,
+          "title": "The flyer and its editor",
+          "text": "Each editor section maps to one block on the flyer, and the preview redraws after each change.",
+          "from": "the GoonerGraphics repository",
+          "on": "2026-12-19",
+          "sample": "demo data typed into the editor",
+          "added": true,
+          "print": "straight",
+          "side": "left",
+          "lift": {
+            "x": 14.7,
+            "y": 10.2,
+            "w": 42.8,
+            "h": 80.3
+          }
+        }
+      ]
+    },
+    {
       "id": "goo2",
       "t": "intro",
       "h": "What it does",
@@ -244,22 +271,6 @@
       "cap": "One layout in the home, navy and gold kits. Demo data.",
       "w": 1480,
       "h": 600,
-      "origin": [
-        {
-          "k": "help",
-          "ref": "viklahan/goonergraphics main@dbb1586 README.md",
-          "label": "README"
-        }
-      ]
-    },
-    {
-      "id": "goo6",
-      "t": "picture",
-      "src": "img/gg-studio-editor.webp",
-      "alt": "The Studio: the rendered Matchday flyer on the left, and on the right the editor open on line-ups, rivalry and numbers, with the export buttons below",
-      "cap": "The Studio. Each editor section maps to one block on the flyer. Demo data.",
-      "w": 1440,
-      "h": 960,
       "origin": [
         {
           "k": "help",

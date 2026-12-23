@@ -86,6 +86,7 @@ export type Block = BlockCommon & (
   | { id: string; t: 'gallery'; h: string; items: { src: string; alt: string; cap: string; w: number; h: number }[]; note?: Text }
   | { id: string; t: 'matrix'; h: string; cols: string[]; rows: string[]; src: string; alt: string; iw: number; ih: number; note?: Text }
   | { id: string; t: 'picture'; src: string; alt: string; cap?: string; w: number; h: number }
+  | { id: string; t: 'screens'; h: string; items: Screen[]; note?: Text }
   | { id: string; t: 'text'; paras: string[] }
   | { id: string; t: 'pull'; pull: string; cite?: string }
   | { id: string; t: 'graph'; h: string; ref: string; mode?: string;
@@ -94,6 +95,29 @@ export type Block = BlockCommon & (
       hubs?: { path: string; inDegree: number }[]; note?: Text }
   /** Outside links only. The next, previous and Contents links are made from the contents order. */
   | { id: string; t: 'links'; items: [string, string][] });
+
+/** One screen of the real app (plates.ts). Never a drawing or a mock-up: from and on say where and when it was taken. */
+export interface Screen {
+  src: string; alt: string; w: number; h: number;
+  title: string;
+  text?: string;
+  /** Where it was taken, as the caption says it: "beuk.studio". */
+  from: string;
+  /** YYYY-MM-DD it was taken. */
+  on: string;
+  /** Set when only the day it went into a repository is known: from names the repository, and the caption says "added". */
+  added?: true;
+  /** What the picture shows when that isn't real use, e.g. "beuk’s own sample story". The caption says so. */
+  sample?: string;
+  /** The part lifted out in colour, in percent of the picture. Left out, the whole screen is shown in colour. */
+  lift?: { x: number; y: number; w: number; h: number };
+  /** How the whole screen is printed. Left out: as a blueprint, light lines on the project's deep ink, which suits a
+   *  light app. 'straight' keeps light light, for a dark app or a screen full of pictures. 'light' is dark ink on pale paper, for a light app
+   *  that should stay light. */
+  print?: 'straight' | 'light';
+  /** Which side the lift stands on. Left out: away from the part it was cut from. */
+  side?: 'left' | 'right';
+}
 
 /** One lane: label, its note, planned or not, and its parts [name, what, key]. */
 export type Lane = [string, string, 0 | 1, [string, string, (0 | 1)?][]];
