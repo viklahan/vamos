@@ -152,7 +152,7 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
   const write = (rel: string, data: string | Buffer) => { const p = join(out, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, data); files.push(rel.split(sep).join('/')); };
 
   /* Stylesheets and faces. */
-  const shared = readFileSync(join(root, 'public', 'catalog.css'), 'utf8') + '\n' + readFileSync(join(root, 'public', 'landing.css'), 'utf8');
+  const shared = readFileSync(join(root, 'public', 'catalog.css'), 'utf8') + '\n' + readFileSync(join(root, 'public', 'landing.css'), 'utf8') + (existsSync(join(root, 'public', 'cube.css')) ? '\n' + readFileSync(join(root, 'public', 'cube.css'), 'utf8') : '');
   write('css/site.css', shared);
   const blogCssFile = existsSync(join(root, 'public', 'blog.css')) ? join(root, 'public', 'blog.css') : join(PKG_ROOT, 'public', 'blog.css');
   const blogCssText = existsSync(blogCssFile) ? readFileSync(blogCssFile, 'utf8') : '';
@@ -210,10 +210,14 @@ export async function build(root: string, o: BuildOptions): Promise<BuildResult>
     swarmRel = 'js/about-swarm.js';
   }
 
+  /* The project cube on Contents: one small script, no library. Without it the list stands alone. */
+  const cubeFile = join(root, 'public', 'cube.js');
+  if (existsSync(cubeFile)) write('js/cube.js', readFileSync(cubeFile));
+
   /* The site, rendered with marks, traced, then stripped of them. */
   const banner = draft ? `Draft build, ${o.date}. ${holds.length} ${holds.length === 1 ? 'thing holds' : 'things hold'} back publish. Not for publishing.` : undefined;
   const marked = new Renderer(c, {
-    buildDate: o.date, marks: true, fontsHref: 'css/fonts.css', head: head(c, draft), resume: resumeHref, banner, swarmSrc: swarmRel, blogHref: 'blog/',
+    buildDate: o.date, marks: true, fontsHref: 'css/fonts.css', head: head(c, draft), resume: resumeHref, banner, swarmSrc: swarmRel, cubeSrc: 'js/cube.js', blogHref: 'blog/',
     faviconHref: 'img/vamos-logo.svg', logoId, version: ver,
     css: { shared: '<link rel="stylesheet" href="css/site.css">', themes: Object.fromEntries(c.site.order.map(id => [id, c.themeCss[id] ? `<link rel="stylesheet" href="css/themes/${id}.css">` : ''])) }
   }).page();

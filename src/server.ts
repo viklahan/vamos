@@ -201,7 +201,7 @@ export function app(root = ROOT, buildOpts: Partial<BuildOptions> = {}, pipeOpts
         const html = new Renderer(c, {
           buildDate: today(), marks: url.searchParams.get('marks') !== '0', edit: url.searchParams.get('marks') !== '0', blogHref: '/blog',
           faviconHref: '/vamos-logo.svg', logoId: c.site.logo || 'aperture', version: getBuildVersion(ROOT).label,
-          css: { shared: '<link rel="stylesheet" href="/public/catalog.css"><link rel="stylesheet" href="/public/landing.css"><link rel="stylesheet" href="/public/marks.css">', themes: Object.fromEntries(c.site.order.map(id => [id, `<link rel="stylesheet" href="/themes/${id}.css">`])) }
+          css: { shared: '<link rel="stylesheet" href="/public/catalog.css"><link rel="stylesheet" href="/public/landing.css"><link rel="stylesheet" href="/public/cube.css"><link rel="stylesheet" href="/public/marks.css">', themes: Object.fromEntries(c.site.order.map(id => [id, `<link rel="stylesheet" href="/themes/${id}.css">`])) }
         }).page();
         return send(200, TYPES['.html'], html);
       }

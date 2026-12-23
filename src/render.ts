@@ -25,6 +25,8 @@ export interface RenderOptions {
   banner?: string;
   /** Path to the 3D About swarm ES module (defaults to /public/about-swarm.js). */
   swarmSrc?: string;
+  /** Path to the project cube's ES module (defaults to /public/cube.js). */
+  cubeSrc?: string;
   /** Optional href for the Writing / Blog page (omitted when undefined so golden render stays exact). */
   blogHref?: string;
   /** Optional SVG favicon path. */
@@ -154,6 +156,7 @@ ${this.scripts(ids)}${this.plates()}
 <h1${cc('cH1')}${this.ed(['c', 'h1'])}>${esc(c.h1)}</h1>
 <p class="lede"${cc('cLede')}${this.ed(['c', 'lede'])}>${esc(c.lede)}</p>
 <div class="meta mono"${cc('cMeta')}>${c.meta.map(m => `<span>${esc(m)}</span>`).join('')}<span>${esc(s.buildLabel)} · ${esc(dLabel(this.o.buildDate))}</span></div>
+<div class="cube" id="cube"></div>
 <ol class="toc">
 ${s.order.map(id => { const p = this.P(id); return `<li><a class="${p.theme.cls}" href="#${esc(id)}"><span class="no">No. ${this.no(id)}</span><span class="nm">${p.logo ? `<img class="lg" src="${esc(p.logo)}" alt="">` : ''}${esc(p.name)}</span><span class="ds">${esc(p.toc)}</span><span class="st">${esc(p.tocStatus || p.status)}</span></a></li>`; }).join('\n')}
 </ol>
@@ -533,7 +536,8 @@ ${a.paras.map((x, i) => `<p${this.ed(['a', 'paras', i], { rich: true, list: true
 <script>
 ${CHARTS.replace('__SERIES__', JSON.stringify(series).replace(/</g, '\\u003c'))}
 </script>
-<script type="module" src="${esc(this.o.swarmSrc || '/public/about-swarm.js')}"></script>`;
+<script type="module" src="${esc(this.o.swarmSrc || '/public/about-swarm.js')}"></script>
+<script type="module" src="${esc(this.o.cubeSrc || '/public/cube.js')}"></script>`;
   }
 }
 
