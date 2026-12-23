@@ -69,6 +69,9 @@ test('a build refuses while anything holds back publish, and leaves no dist/', a
 
 test('a draft build: banner, noindex, self-hosted faces, only the pictures shown, résumé without held numbers', async () => {
   const dir = repo();
+  const donut = JSON.parse(readFileSync(join(dir, 'content/projects/donut.json'), 'utf8'));
+  donut.facts.cloudInferenceCost.tier = 'LEAD'; donut.resume = ['cloudInferenceCost'];
+  writeFileSync(join(dir, 'content/projects/donut.json'), JSON.stringify(donut));
   const r = await build(dir, { date: DATE, draft: true, fetcher, browser: null });
   assert.equal(r.out, join(dir, 'drafts', 'site'));
   const html = readFileSync(join(r.out, 'index.html'), 'utf8');
@@ -88,7 +91,7 @@ test('a draft build: banner, noindex, self-hosted faces, only the pictures shown
   assert.ok(r.notes.some(n => /No Edge or Chrome/.test(n)));
   const cv = readFileSync(join(r.out, 'resume.html'), 'utf8');
   assert.match(cv, /Vikrant Lahankar/);
-  assert.doesNotMatch(cv, /Cloud inference cost/, 'a LEAD on DONUT never reaches the résumé');
+  assert.doesNotMatch(cv, /Cloud cost per frame/, 'a LEAD on DONUT never reaches the résumé');
   assert.match(cv, /2,669/, 'beuk commits are worked out from an observed series');
 });
 

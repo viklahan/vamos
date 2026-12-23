@@ -3,9 +3,9 @@
   "id": "donut",
   "name": "DONUT",
   "kicker": "Edge AI · Video analytics",
-  "dek": "Watches camera streams, detects what is in frame, and raises alerts. All inference runs on one small edge computer, so a frame costs nothing to analyze.",
+  "dek": "Watches camera streams, detects what is in frame, and raises alerts. All inference runs on one small edge computer, so there is no cloud bill per frame.",
   "toc": "Camera analytics that runs its own inference on one small edge computer.",
-  "status": "Running",
+  "status": "Built",
   "tags": [
     "v2 planned",
     "2026"
@@ -23,43 +23,67 @@
     "mono": "JetBrains Mono",
     "dark": true
   },
-  "sources": [],
+  "sources": [
+    {
+      "k": "repo",
+      "ref": "viklahan/donut main",
+      "at": "661bc60"
+    }
+  ],
   "facts": {
     "pipelineStages": {
       "l": "Pipeline stages",
       "v": 5,
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "help",
+        "ref": "viklahan/donut main@661bc60 README.md",
+        "label": "README",
+        "how": "the diagram: cameras, edge analyzer, API, PostgreSQL, dashboard"
+      },
+      "read": "2026-12-22",
+      "note": "Was 5 (LEAD, Catalog sample, no source named). Same value, now with a read."
     },
     "services": {
       "l": "Services",
       "v": 3,
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/donut main@661bc60",
+        "label": "repository file list",
+        "how": "files matching deploy/systemd/*.service",
+        "glob": "deploy/systemd/*.service"
+      },
+      "read": "2026-12-22",
+      "pull": "git.count",
+      "note": "Was 3 (LEAD, Catalog sample, no source named). The three are the analyzer, the API and the live relay. The API serves the dashboard."
     },
     "apiResources": {
       "l": "API resources",
-      "v": 5,
-      "tier": "LEAD",
+      "v": 8,
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "repo",
+        "ref": "viklahan/donut main@661bc60",
+        "label": "repository API routes",
+        "how": "backend/app/main.py and backend/app/routers/: health, auth, cameras, detections, alerts, settings, stats, frames"
+      },
+      "read": "2026-12-22",
+      "note": "Was 5 (LEAD, Catalog sample, no source named)."
     },
     "cloudInferenceCost": {
-      "l": "Cloud inference cost",
+      "l": "Cloud cost per frame",
       "v": "$0",
-      "tier": "LEAD",
+      "tier": "OBSERVED",
       "src": {
-        "k": "sample",
-        "ref": "Catalog sample, no source named"
-      }
+        "k": "help",
+        "ref": "viklahan/donut main@661bc60 docs/jetson-setup.md",
+        "label": "setup guide",
+        "how": "the cost table: local YOLO on the Jetson is $0.00 per frame, hardware and power aside"
+      },
+      "read": "2026-12-22",
+      "note": "Was $0 (LEAD, Catalog sample, no source named). Same value, now with a read."
     }
   },
   "blocks": [
@@ -72,8 +96,8 @@
       "t": "intro",
       "h": "What it does",
       "paras": [
-        "An analyzer pulls frames from a live stream, runs object detection on the GPU, and posts each detection to a local API. The API stores it and serves cameras, detections, alerts with acknowledgement, and stats to a dashboard.",
-        "The first version sent frames to a paid cloud vision API. I replaced that with a local model compiled for the device's GPU. Same pipeline, no per-frame bill."
+        "An analyzer pulls frames from each camera, runs object detection on the GPU, and posts what it finds to a local API. The API stores it and serves cameras, detections, alerts with acknowledgement, and stats to a dashboard.",
+        "The first version sent frames to a paid cloud vision API. I replaced that with a local model compiled for the device's GPU, so there is no bill per frame."
       ],
       "stackH": "Stack",
       "stack": [
@@ -95,18 +119,29 @@
         ],
         [
           "Dashboard",
-          "React 19"
+          "React 19, served by the API"
+        ],
+        [
+          "Live view",
+          "go2rtc relay, RTSP to WebRTC"
         ],
         [
           "Runtime",
           "Jetson Orin Nano, systemd units"
         ]
       ],
-      "pull": "Stream in, detections out, nothing leaves the box.",
+      "pull": "Stream in, detections out, every frame analyzed on the box.",
       "plan": {
         "h": "Built vs planned",
-        "text": "Built: the single-box pipeline below, managed as system services that survive a reboot. Planned: the same parts as workloads on a small Kubernetes cluster, with agents that operate the system."
-      }
+        "text": "Built: the single-box pipeline below, managed as system services that start on boot. Planned: the same parts as workloads on a small Kubernetes cluster, with agents that operate the system."
+      },
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/donut main@661bc60 README.md",
+          "label": "README"
+        }
+      ]
     },
     {
       "id": "don3",
@@ -115,7 +150,7 @@
       "steps": [
         [
           "Camera stream",
-          "HLS video over the network"
+          "HLS or RTSP video over the network"
         ],
         [
           "Edge analyzer",
@@ -124,7 +159,7 @@
         ],
         [
           "REST API",
-          "Key-authenticated. Cameras, detections, alerts, stats, health"
+          "Cameras, detections, alerts, settings, stats, frames"
         ],
         [
           "PostgreSQL",
@@ -132,11 +167,18 @@
         ],
         [
           "Dashboard",
-          "Cameras, detections, alert acknowledgement"
+          "Live wall, alerts, review, cameras"
         ]
       ],
       "pipe": true,
-      "note": "Analyzer, API and dashboard each run as their own service on the same device. The analyzer talks to the API over HTTP, so any stage can move to another machine without a rewrite."
+      "note": "As of the Jetson build of 2 Nov 2026. The analyzer, the API and the live relay each run as their own service on the same device, and the API serves the dashboard. The analyzer talks to the API over HTTP.",
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/donut main@661bc60 README.md",
+          "label": "README"
+        }
+      ]
     },
     {
       "id": "don4",
@@ -150,7 +192,7 @@
           [
             [
               "Camera stream",
-              "HLS over the network"
+              "HLS or RTSP over the network"
             ]
           ]
         ],
@@ -161,7 +203,7 @@
           [
             [
               "Frame capture",
-              "OpenCV pulls frames from the stream"
+              "OpenCV grabs frames from HLS. RTSP streams stay open on the hardware decoder"
             ],
             [
               "YOLO11n engine",
@@ -169,8 +211,12 @@
               1
             ],
             [
+              "Alert rules",
+              "Turn counts and people in the roadway into a level"
+            ],
+            [
               "Poster",
-              "Sends each detection to the API over HTTP"
+              "Sends each result to the API over HTTP"
             ]
           ]
         ],
@@ -181,12 +227,12 @@
           [
             [
               "Endpoints",
-              "health, cameras, detections, alerts, stats",
+              "health, auth, cameras, detections, alerts, settings, stats, frames",
               1
             ],
             [
-              "Key check",
-              "Every route but health needs an API key"
+              "Access",
+              "A device key for machines, a signed-in session for people. No camera data without one"
             ]
           ]
         ],
@@ -196,20 +242,20 @@
           0,
           [
             [
-              "Camera",
+              "Cameras",
               "Registered streams"
             ],
             [
-              "Detection",
-              "What was seen, and when"
+              "Detections",
+              "What was seen, when, and what a person corrected"
             ],
             [
-              "Alert",
-              "Raised, then acknowledged"
+              "Alerts",
+              "Raised, acknowledged, resolved"
             ],
             [
-              "APIKey, WebhookConfig",
-              "Access and outbound hooks"
+              "Users, sessions, keys",
+              "Passwords, session tokens and device keys are stored as hashes"
             ]
           ]
         ],
@@ -220,18 +266,18 @@
           [
             [
               "Operator view",
-              "Cameras, detections, alert acknowledgement"
+              "Overview, live wall, alerts, review and cameras"
             ]
           ]
         ],
         [
           "Runtime",
-          "systemd today",
+          "systemd",
           0,
           [
             [
               "Three services",
-              "Analyzer, API and dashboard restart on boot"
+              "Analyzer, API and live relay start on boot and restart if they stop"
             ]
           ]
         ],
@@ -250,6 +296,13 @@
             ]
           ]
         ]
+      ],
+      "origin": [
+        {
+          "k": "help",
+          "ref": "viklahan/donut main@661bc60 README.md",
+          "label": "README"
+        }
       ]
     },
     {
@@ -264,7 +317,8 @@
             "Ultralytics",
             "TensorRT",
             "PyTorch with CUDA",
-            "OpenCV"
+            "OpenCV",
+            "GStreamer"
           ]
         ],
         [
@@ -292,7 +346,8 @@
           "Runtime",
           [
             "Jetson Orin Nano",
-            "systemd"
+            "systemd",
+            "go2rtc"
           ]
         ]
       ]
@@ -306,7 +361,7 @@
           "h": "Where each stage runs",
           "rows": [
             [
-              "Today",
+              "As built",
               "Five stages, one device, three long-running services"
             ],
             [
@@ -333,7 +388,12 @@
       "items": []
     }
   ],
-  "tocStatus": "Running · v2 planned",
+  "tocStatus": "Built · v2 planned",
   "logo": "img/logo-donut-optic.svg",
-  "logoAlt": "DONUT logo: a cream camera-lens torus with a rose-pink scanning arc and optical reticle inside a dark espresso tile"
+  "logoAlt": "DONUT logo: a cream camera-lens torus with a rose-pink scanning arc and optical reticle inside a dark espresso tile",
+  "ties": {
+    "don4": {
+      "three": "services"
+    }
+  }
 }

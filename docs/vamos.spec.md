@@ -423,5 +423,6 @@ SCREENS (22 Dec 2026)
     6 public MCP tools, read through Claude's Meadowbee connector.
   - Quiet Shelf, main@6771f2d: 151 commits, 5 services (app/services/*/router.py), 282 test functions (the same
     count gives the sample's 207 at 2de1f59), no accounts (README). Its Python build is back on main since 20 Dec.
-  - Still V's: Quiet Shelf's file mix, beuk's import formats, which DONUT and which GoonerGraphics the spreads
-    describe (their repositories now hold different builds), and access to Onvify.
+  - Settled with V on 22 Dec: Quiet Shelf's file mix and beuk's import formats are read at their repositories,
+    GoonerGraphics describes the Studio on its main, and DONUT describes the Jetson build, pinned at 661bc60
+    (2 Nov 2026), because main holds a different build since 20 Dec. Still V's: access to Onvify.
